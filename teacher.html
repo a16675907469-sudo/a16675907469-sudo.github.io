@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>window.__TEACHER=1;</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>边境守城·复刻版</title>
@@ -545,6 +546,9 @@ body.land .sealwall{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
   background:linear-gradient(180deg,#7EC850,#5FA83A);box-shadow:0 2px 0 var(--greenD)}
 .sv-btn:active{transform:translateY(1px);box-shadow:none}
 .sv-del{border:none;background:#F6EFE2;color:#B3A18A;border-radius:50%;width:26px;height:26px;font-size:13px;font-weight:900;cursor:pointer}
+.sv-lock{font-size:11px;font-weight:900;color:#3E7C4F;background:#E8F5E3;border:1.5px solid #BFE0AE;border-radius:999px;padding:1px 6px}
+.sv-warn{font-size:10.5px;font-weight:900;color:#C2571F;background:#FFF0E4;border:1.5px solid #F2C9A6;border-radius:999px;padding:1px 6px}
+.sv-reset{border:none;background:#FFF2CC;color:#B98200;border-radius:50%;width:26px;height:26px;font-size:12px;font-weight:900;cursor:pointer}
 .save-new{width:100%;border:2.5px dashed #D9C7A6;background:#fff;color:#8A6B2E;font-weight:900;font-size:15px;border-radius:18px;
   padding:14px;font-family:inherit;cursor:pointer;box-shadow:0 4px 10px rgba(120,95,60,.07)}
 .save-new:active{background:#FFFAEE}
@@ -3447,6 +3451,7 @@ window.openClassBackup = openClassBackup;
 window.restoreClassBackup = restoreClassBackup;
 
 PAGES.saves = function(){
+  migratePwdMeta();
   const list = saveList();
   app.innerHTML = `
   <div class="saves-bg" style="background-image:url(${ART_UI.home})"></div>
@@ -3463,16 +3468,17 @@ PAGES.saves = function(){
       return `<div class="savecard ${cur?'cur':''}" data-id="${s.id}">
         <div class="sv-ava">🛡️</div>
         <div class="info">
-          <div class="name">${s.name}<span class="acct-num">#${s.no || (s.id.replace(/\D/g,'')||'0000').slice(-4)}</span>${cur?'<span class="sv-cur">当前</span>':''}</div>
+          <div class="name">${escT(s.name)}<span class="${s.pwd?'sv-lock':'sv-warn'}">${s.pwd?'🔒 已上锁':'⚠️ 未设密码'}</span>${cur?'<span class="sv-cur">当前</span>':''}</div>
           <div class="meta">Lv.${d.level||1} · 第 ${d.highestLayer||1} 层 · 英雄 ${(d.heroes||[]).length} 位</div>
         </div>
+        ${IS_TEACHER()?`<button class="sv-reset" data-act="reset" title="老师重置这个账号的密码">🔓</button>`:''}
         <button class="sv-btn" data-act="enter">进入</button>
         <button class="sv-del" data-act="del">✕</button>
       </div>`;
     }).join(''):`<p class="small center mt8">还没有存档，先注册一个吧</p>`}
     </div>
     ${list.length<SAVE_SLOTS
-      ? `<button class="save-new mt8" data-act="new">＋ 新玩家在此注册存档（${list.length}/${SAVE_SLOTS}）</button>`
+      ? `<button class="save-new mt8" data-act="new">＋ 注册新账号（${list.length}/${SAVE_SLOTS}）</button>`
       : `<p class="small center mt8">存档位已满（${SAVE_SLOTS}/${SAVE_SLOTS}），删一个才能再建</p>`}
     <button class="btn secondary mt8" style="width:100%" data-act="import">📥 已玩过？导入换机码 / 备份文件</button>
     <button class="btn secondary mt8" style="width:100%" data-act="classbk">📦 还原班级旧存档（${CLASS_BACKUP_DATE} 备份 · ${CLASS_BACKUP.length} 个账户）</button>
@@ -3491,51 +3497,193 @@ PAGES.saves = function(){
     if(act==='backup'){ exportAllSaves(); return; }
     if(act==='restoreall'){ importAllSaves(); return; }
     if(act==='trash'){ openTrash(); return; }
-    if(act==='new'){
-      modal(`<h2>新建存档</h2><label>将军名字</label><input id="saveName" maxlength="8" placeholder="输入名字">
-      <div class="row mt16"><button class="btn secondary" onclick="closeModal()">取消</button><button class="btn" id="createSave">创建</button></div>`);
-      document.getElementById('createSave').onclick = ()=>{
-        const name = document.getElementById('saveName').value.trim()||'将军';
-        const id = 's'+Date.now();
-        const list = saveList(); list.push({id, name, created:Date.now()});
-        Storage.set('saves', list);
-        writeSaveData(id, sanitizeSave(freshSaveData(name)));
-        Storage.set('currentSave', id);
-        D = migrateSave(saveData(id) || freshSaveData(name));
-        try{ if(typeof hsState==='function') hsState(D); }catch(e){}
-        try{ if(typeof mailInit==='function') mailInit(D); }catch(e){}
-        try{ if(typeof ensureInvitedPool==='function') ensureInvitedPool(D); }catch(e){}
-        writeSaveData(id, D);
-        closeModal();
-        buildShell(); go('home');
-      };
-    } else {
+    if(act==='new'){ openRegAcc(); return; }
+    if(act==='import'){ openImport(); return; }
+    if(act==='classbk'){ openClassBackup(); return; }
+    if(act==='backup'){ exportAllSaves(); return; }
+    if(act==='restoreall'){ importAllSaves(); return; }
+    if(act==='trash'){ openTrash(); return; }
+    if(act==='reset'){ openTeacherReset(b.closest('.savecard').dataset.id); return; }
+    {
       const card = b.closest('.savecard'); const id = card.dataset.id;
-      if(act==='enter'){
-        Storage.set('currentSave', id);
-        D = migrateSave(saveData(id) || freshSaveData('将军'));
-        try{ if(typeof hsState==='function') hsState(D); }catch(e){}
-        try{ if(typeof mailInit==='function') mailInit(D); }catch(e){}
-        try{ if(typeof ensureInvitedPool==='function') ensureInvitedPool(D); }catch(e){}
-        writeSaveData(id, D);
-        buildShell(); go('home');
-      } else if(act==='del'){
-        modal(`<h2>删除存档</h2><p>确定删除「${saveList().find(s=>s.id===id)?.name}」吗？进度不可恢复。</p>
-        <div class="row mt16"><button class="btn secondary" onclick="closeModal()">取消</button><button class="btn danger" id="delSave">删除</button></div>`);
-        document.getElementById('delSave').onclick = ()=>{
-          const meta = saveList().find(s=>s.id===id) || {};
-          trashPush({id, name:meta.name||'未命名', no:meta.no||'', save:Storage.get('save_'+id, null)});
-          Storage.set('saves', saveList().filter(s=>s.id!==id));
-          Storage.del('save_'+id);
-          Storage.del('save_'+id+'__bak');
-          if(currentSaveId()===id) Storage.del('currentSave');
-          closeModal(); PAGES.saves();
-          toast('已移入回收站，7 天内可恢复');
-        };
-      }
+      if(act==='enter'){ gateEnter(id); }
+      else if(act==='del'){ gateDel(id); }
     }
   }));
 };
+
+/* ---------- 账号密码：注册 / 登录 / 改密 / 老师重置 ---------- */
+function IS_TEACHER(){ return !!window.__TEACHER; }
+function escT(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pwdOk(v){ return /^[0-9]{4,8}$/.test(String(v||'')); }
+function accMetaOf(id){ return saveList().find(function(s){ return s.id===id; }) || null; }
+function accSetMetaPwd(id, h){
+  const list = saveList(); const m = list.find(function(s){ return s.id===id; });
+  if(m){ m.pwd = h; Storage.set('saves', list); }
+}
+function accLocked(){
+  const m = accMetaOf(currentSaveId());
+  return !!(m && m.pwd);
+}
+function accNameNum(name){ return String(name||'').replace(/\s+/g,''); }
+
+/* 老存档：以前密码只记在存档里（D.pwd），这里搬到账号列表，登录才能校验 */
+function migratePwdMeta(){
+  const list = saveList(); let ch = false;
+  list.forEach(function(s){
+    if(!s.pwd){
+      const d = Storage.get('save_'+s.id, null);
+      if(d && d.pwd){ s.pwd = d.pwd; ch = true; }
+    }
+  });
+  if(ch) Storage.set('saves', list);
+}
+function accBoot(id){
+  const m = accMetaOf(id) || {};
+  Storage.set('currentSave', id);
+  D = migrateSave(saveData(id) || freshSaveData(m.name||'将军'));
+  if(m.pwd) D.pwd = m.pwd;
+  try{ if(typeof hsState==='function') hsState(D); }catch(e){}
+  try{ if(typeof mailInit==='function') mailInit(D); }catch(e){}
+  try{ if(typeof ensureInvitedPool==='function') ensureInvitedPool(D); }catch(e){}
+  writeSaveData(id, D);
+  closeModal();
+  buildShell(); go('home');
+}
+/* 登录：有密码就验，没密码先让他设一个 */
+function gateEnter(id){
+  const m = accMetaOf(id);
+  if(!m){ toast('找不到这个账号'); return; }
+  if(!m.pwd){ openSetPwd(id); return; }
+  modal(`<h2>🔐 输入密码</h2>
+    <p class="small">账号：<b>${escT(m.name)}</b></p>
+    <input id="pwdIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="密码" style="margin-top:12px">
+    <p class="small" id="pwdErr" style="color:#c2571f;min-height:17px;margin-top:6px"></p>
+    <div class="row" style="gap:8px">
+      <button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button>
+      <button class="btn" style="flex:1" id="pwdGo">进入</button>
+    </div>
+    <p class="small center mt8" style="opacity:.7">忘了密码找老师重置</p>`);
+  const go1 = function(){
+    const v = document.getElementById('pwdIn').value || '';
+    const e = document.getElementById('pwdErr');
+    if(!v){ e.textContent = '先输密码'; return; }
+    if(accHash(v) !== m.pwd){ e.textContent = '密码不对，再试一次'; document.getElementById('pwdIn').value=''; return; }
+    accBoot(id);
+  };
+  document.getElementById('pwdGo').onclick = go1;
+  document.getElementById('pwdIn').onkeydown = function(ev){ if(ev.key==='Enter') go1(); };
+  setTimeout(function(){ const el=document.getElementById('pwdIn'); if(el&&el.focus) el.focus(); }, 80);
+}
+/* 首次设密码（老账号、班级还原的账号都会走这里） */
+function openSetPwd(id){
+  const m = accMetaOf(id) || {};
+  modal(`<h2>🔐 给这个账号设密码</h2>
+    <p class="small">账号：<b>${escT(m.name||'')}</b> · 还没有密码，这台设备上谁都能点进去。</p>
+    <p class="small" style="color:#8b8069">设一个 4~8 位数字，自己记住；忘了找老师重置。</p>
+    <input id="np1" type="password" inputmode="numeric" maxlength="8" placeholder="新密码（4~8 位数字）" style="margin-top:12px">
+    <input id="np2" type="password" inputmode="numeric" maxlength="8" placeholder="再输一次" style="margin-top:8px">
+    <p class="small" id="npErr" style="color:#c2571f;min-height:17px;margin-top:6px"></p>
+    <div class="row" style="gap:8px">
+      <button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button>
+      <button class="btn" style="flex:1" id="npGo">设好并进入</button>
+    </div>`);
+  document.getElementById('npGo').onclick = function(){
+    const a = (document.getElementById('np1').value||'').trim();
+    const b = (document.getElementById('np2').value||'').trim();
+    const e = document.getElementById('npErr');
+    if(!pwdOk(a)){ e.textContent = '密码要 4~8 位数字'; return; }
+    if(a !== b){ e.textContent = '两次输入不一样'; return; }
+    const list = saveList(); const mm = list.find(function(s){ return s.id===id; });
+    if(!mm){ e.textContent = '找不到这个账号'; return; }
+    mm.pwd = accHash(a); Storage.set('saves', list);
+    toast('密码已设好，记牢');
+    accBoot(id);
+  };
+}
+/* 注册：账号名 + 密码，账号名不能重 */
+function openRegAcc(){
+  modal(`<h2>注册新账号</h2>
+    <p class="small" style="color:#8b8069">账号名就是登录名，起一个自己记得住的，别人不能用同一个。</p>
+    <label>账号名（2~10 个字）</label>
+    <input id="accName" maxlength="10" placeholder="比如 小明、三班07" style="margin-top:6px">
+    <label style="margin-top:10px">密码（4~8 位数字）</label>
+    <input id="accPw" type="password" inputmode="numeric" maxlength="8" placeholder="4~8 位数字" style="margin-top:6px">
+    <label style="margin-top:10px">再输一次密码</label>
+    <input id="accPw2" type="password" inputmode="numeric" maxlength="8" placeholder="再输一次" style="margin-top:6px">
+    <p class="small" id="accErr" style="color:#c2571f;min-height:17px;margin-top:6px"></p>
+    <div class="row" style="gap:8px">
+      <button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button>
+      <button class="btn" style="flex:1" id="createSave">创建</button>
+    </div>`);
+  document.getElementById('createSave').onclick = function(){
+    const name = (document.getElementById('accName').value||'').trim();
+    const a = (document.getElementById('accPw').value||'').trim();
+    const b = (document.getElementById('accPw2').value||'').trim();
+    const e = document.getElementById('accErr');
+    if(name.length < 2){ e.textContent = '账号名至少 2 个字'; return; }
+    if(accNameNum(name).length !== name.length){ e.textContent = '账号名里不要加空格'; return; }
+    if(saveList().some(function(s){ return s.name === name; })){ e.textContent = '这个账号名已经有人用了，换一个'; return; }
+    if(!pwdOk(a)){ e.textContent = '密码要 4~8 位数字'; return; }
+    if(a !== b){ e.textContent = '两次输入不一样'; return; }
+    let id = 'a' + accHash(name).slice(1);
+    while(saveList().some(function(s){ return s.id === id; })) id = id + 'x';
+    const list = saveList();
+    list.push({id: id, name: name, pwd: accHash(a), created: Date.now()});
+    Storage.set('saves', list);
+    writeSaveData(id, sanitizeSave(freshSaveData(name)));
+    toast('账号建好了，密码记牢');
+    accBoot(id);
+  };
+}
+/* 删除：要密码 */
+function gateDel(id){
+  const m = accMetaOf(id) || {};
+  if(!m.pwd){
+    modal(`<h2>删除存档</h2><p>确定删除「${escT(m.name||'')}」吗？进度不可恢复。</p>
+    <div class="row mt16"><button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button><button class="btn danger" style="flex:1" id="delSave">删除</button></div>`);
+    document.getElementById('delSave').onclick = function(){ doDelSave(id); };
+    return;
+  }
+  modal(`<h2>删除存档</h2>
+    <p>删除「${escT(m.name||'')}」要先输入它的密码。</p>
+    <input id="pwdIn" type="password" inputmode="numeric" maxlength="8" placeholder="密码" style="margin-top:10px">
+    <p class="small" id="pwdErr" style="color:#c2571f;min-height:17px;margin-top:6px"></p>
+    <div class="row" style="gap:8px">
+      <button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button>
+      <button class="btn danger" style="flex:1" id="pwdGo">删除</button>
+    </div>`);
+  document.getElementById('pwdGo').onclick = function(){
+    const v = document.getElementById('pwdIn').value || '';
+    if(accHash(v) !== m.pwd){ document.getElementById('pwdErr').textContent = '密码不对'; return; }
+    doDelSave(id);
+  };
+}
+function doDelSave(id){
+  const meta = accMetaOf(id) || {};
+  trashPush({id: id, name: meta.name||'未命名', no: meta.no||'', save: Storage.get('save_'+id, null)});
+  Storage.set('saves', saveList().filter(function(s){ return s.id !== id; }));
+  Storage.del('save_'+id);
+  Storage.del('save_'+id+'__bak');
+  if(currentSaveId() === id) Storage.del('currentSave');
+  closeModal(); PAGES.saves();
+  toast('已移入回收站，7 天内可恢复');
+}
+/* 老师端：清掉某个账号的密码，学生下次进来重新设 */
+function openTeacherReset(id){
+  const m = accMetaOf(id) || {};
+  modal(`<h2>🔓 重置密码</h2>
+    <p>把「${escT(m.name||'')}」的密码清掉？学生下次进入时会要求重新设一个。</p>
+    <div class="row mt16"><button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button><button class="btn orange" style="flex:1" id="rstGo">重置</button></div>`);
+  document.getElementById('rstGo').onclick = function(){
+    const list = saveList(); const mm = list.find(function(s){ return s.id===id; });
+    if(mm){ delete mm.pwd; Storage.set('saves', list); }
+    const d = Storage.get('save_'+id, null);
+    if(d && d.pwd){ delete d.pwd; Storage.set('save_'+id, d); }
+    closeModal(); PAGES.saves();
+    toast('密码已重置，学生下次进来会要求设新的');
+  };
+}
 
 /* ---------- 外壳（顶栏+资源条+页面容器） ---------- */
 function buildShell(){
@@ -5198,7 +5346,7 @@ PAGES.home = function(){
     <div class="acct-row">
       <div class="acct-ava">${avatarHTML(46)}</div>
       <div style="flex:1;min-width:0">
-        <div class="acct-name">${D.name}<span class="acct-num">#${num}</span></div>
+        <div class="acct-name">${D.name}<span class="${accLocked()?'sv-lock':'sv-warn'}">${accLocked()?'🔒 已上锁':'⚠️ 未设密码'}</span></div>
         <div class="acct-sub">Lv.${D.level} · 最高第 ${D.highestLayer} 层 · 点券 ${D.gems}</div>
       </div>
       <button class="acct-go" data-go="account">›</button>
@@ -7476,7 +7624,7 @@ function accPwd(){
   modal(`<h2>${has?'修改密码':'设置密码'}</h2>
   <p class="small">密码只保存在本机存档里，用来防止别人误清空进度。${has?'需要先输入现在的密码。':''}</p>
   ${has?'<input id="pwOld" type="password" placeholder="现在的密码" style="margin-top:12px">':''}
-  <input id="pwNew" type="password" placeholder="新密码（4~12 位）" style="margin-top:${has?'8px':'12px'}">
+  <input id="pwNew" type="password" placeholder="新密码（4~8 位数字）" inputmode="numeric" maxlength="8" style="margin-top:${has?'8px':'12px'}">
   <input id="pwNew2" type="password" placeholder="再输一次" style="margin-top:8px">
   <div class="row mt16">
     <button class="btn secondary" onclick="closeModal()">取消</button>
@@ -7489,9 +7637,9 @@ function accPwd(){
     }
     const a = (document.getElementById('pwNew').value||'').trim();
     const b = (document.getElementById('pwNew2').value||'').trim();
-    if(a.length < 4 || a.length > 12){ toast('新密码 4~12 位'); return; }
+    if(!pwdOk(a)){ toast('新密码 4~8 位数字'); return; }
     if(a !== b){ toast('两次输入不一致'); return; }
-    D.pwd = accHash(a); writeSaveData(currentSaveId(), D); closeModal(); PAGES.account();
+    D.pwd = accHash(a); writeSaveData(currentSaveId(), D); accSetMetaPwd(currentSaveId(), accHash(a)); closeModal(); PAGES.account();
     toast('密码已更新');
   };
 }
