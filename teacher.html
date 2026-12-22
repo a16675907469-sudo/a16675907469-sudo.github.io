@@ -3084,8 +3084,29 @@ async function saveCodeOf(d){
   }
   return 'BSC1:'+_b64enc(s);
 }
+function _joinSegments(raw){
+  /* 换机码可能被拆成多条发（BSC2S1/3:xxx BSC2S2/3:yyy ...），这里按序号拼回去 */
+  const src=String(raw||'');
+  const re=/BSC[2]S(\d+)\/(\d+):([A-Za-z0-9\-_]+)/g;
+  const got={}; let total=0, m;
+  while((m=re.exec(src))){ got[+m[1]]=m[3]; if(+m[2]>total) total=+m[2]; }
+  if(!total) return src;
+  let out='BSC2:';
+  for(let i=1;i<=total;i++){ if(!got[i]) return src; out+=got[i]; }
+  return out;
+}
+function _splitCode(code, seg){
+  seg = seg || 1000;
+  const head='BSC2:';
+  if(code.length<=seg+8 || code.indexOf(head)!==0) return [code];
+  const body=code.slice(head.length);
+  const parts=[];
+  for(let i=0;i<body.length;i+=seg) parts.push(body.slice(i,i+seg));
+  const n=parts.length;
+  return parts.map((p,i)=>'BSC2S'+(i+1)+'/'+n+':'+p);
+}
 async function parseSaveCode(code){
-  const c=String(code||'').replace(/\s+/g,'');
+  const c=_joinSegments(code).replace(/\s+/g,'');
   let json=null;
   if(c.indexOf('BSC2:')===0){
     if(!window.DecompressionStream) throw new Error('这台设备浏览器太旧，读不了新格式，让对方点「存成文件」发 .json 给你');
@@ -3143,6 +3164,7 @@ async function openTransfer(){
   </div>
   <textarea id="trCode" readonly style="width:100%;height:86px;font-size:11px;line-height:1.35;border-radius:12px;border:1.5px solid #E2D3B8;padding:8px;margin-top:10px;resize:none;background:#FFFDF7">生成中…</textarea>
   <div class="small center mt8" id="trLen" style="color:#8b7a62"></div>
+  <div id="trParts" class="mt8"></div>
   <div class="row mt8">
     <button class="btn" style="flex:1.4" id="trShare">📤 发到微信</button>
     <button class="btn secondary" style="flex:1" id="trCopy">复制</button>
@@ -3154,7 +3176,28 @@ async function openTransfer(){
   let code='';
   try{ code=await saveCodeOf(D); }catch(e){ code=saveCodeOf(D)||''; }
   const ta=document.getElementById('trCode');
-  if(ta){ ta.value=code; const ln=document.getElementById('trLen'); if(ln) ln.textContent='共 '+code.length+' 个字符，微信发一条就够'; }
+  const segs=_splitCode(code, 1000);
+  if(ta){ ta.value=segs.join('\n'); }
+  const ln=document.getElementById('trLen');
+  if(ln){
+    ln.innerHTML = segs.length<=1
+      ? '共 '+code.length+' 个字符，复制后发一条微信就够'
+      : '这个档比较大（'+code.length+' 个字符），已经自动拆成 <b>'+segs.length+' 条</b>，一条一条发，别漏';
+  }
+  const box=document.getElementById('trParts');
+  if(box){
+    box.innerHTML = segs.length<=1 ? '' : segs.map((seg,i)=>
+      '<div class="row" style="gap:8px;align-items:center;margin-top:6px">'+
+      '<span class="small" style="flex:none;color:#8b7a62">第 '+(i+1)+'/'+segs.length+' 条 · '+seg.length+' 字</span>'+
+      '<button class="btn secondary" style="flex:1;padding:6px 10px;font-size:12.5px" data-seg="'+i+'">复制第 '+(i+1)+' 条</button>'+
+      '</div>').join('');
+    box.querySelectorAll('[data-seg]').forEach(b=>b.onclick=async()=>{
+      const seg=segs[+b.dataset.seg];
+      try{ await navigator.clipboard.writeText(seg); toast('第 '+(+b.dataset.seg+1)+' 条已复制'); return; }catch(e){}
+      if(ta){ ta.focus(); ta.select(); }
+      try{ document.execCommand('copy'); toast('第 '+(+b.dataset.seg+1)+' 条已复制'); }catch(e2){ toast('长按上面文本框手动复制'); }
+    });
+  }
   document.getElementById('trCopy').onclick=async()=>{
     try{ await navigator.clipboard.writeText(code); toast('已复制，去微信粘贴给自己'); return; }catch(e){}
     const t=document.getElementById('trCode'); t.focus(); t.select();
@@ -3187,7 +3230,7 @@ function openImport(){
   window.__guideHold = true;
   try{ closeGuide(false); }catch(e){}
   modal(`<h2>📥 导入存档</h2>
-  <div class="small" style="line-height:1.7">把旧设备上的换机码粘贴到这里；或者直接选旧设备存下来的 .json 文件。导入后会变成一个独立存档，不会覆盖现有的。</div>
+  <div class="small" style="line-height:1.7">把旧设备上的换机码粘贴到这里；或者直接选旧设备存下来的 .json 文件。导入后会变成一个独立存档，不会覆盖现有的。<br><span style="color:#8b7a62">如果对方发来的是好几条，全部一起粘进来也行，会自动拼好。</span></div>
   <textarea id="imCode" placeholder="BSC1:..." style="width:100%;height:86px;font-size:11px;border-radius:12px;border:1.5px solid #E2D3B8;padding:8px;margin-top:10px;resize:none;background:#FFFDF7"></textarea>
   <div class="row mt8">
     <button class="btn" style="flex:1" id="imDo">用这段码导入</button>
