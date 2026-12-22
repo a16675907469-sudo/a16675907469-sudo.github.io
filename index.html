@@ -13868,6 +13868,14 @@ window.ART_VER = 0;
   window.ART_VER = 1;
   n = n;
   document.documentElement.classList.add('art-ready');
+  /* 首屏早于本脚本渲染的元素，这里按 token 补图（不重绘页面，弹窗不受影响） */
+  try{
+    var __p=/^@@A(\d+)@@$/;
+    var __els=document.querySelectorAll('img[src^="@@A"], img[src*="/@@A"]');
+    for(var __i=0;__i<__els.length;__i++){ var __attr=__els[__i].getAttribute('src')||''; var __m=__p.exec(__attr); if(__m){ __els[__i].setAttribute('src', URIS[+__m[1]]); } }
+    var __ss=document.querySelectorAll('[style*="@@A"]');
+    for(var __j=0;__j<__ss.length;__j++){ var __st=__ss[__j].getAttribute('style')||''; var __rd=__st.replace(/@@A(\d+)@@/g, function(_,d){ return URIS[+d]; }); if(__rd!==__st){ __ss[__j].setAttribute('style', __rd); } }
+  }catch(e){}
   try{ if(typeof IMG_TOWER!=='undefined'){ for(var k in IMG_TOWER) delete IMG_TOWER[k]; } }catch(e){}
   try{ if(typeof IMG_TOWER_WALL!=='undefined'){ for(var kw in IMG_TOWER_WALL) delete IMG_TOWER_WALL[kw]; } }catch(e){}
   try{ if(typeof IMG_MAP!=='undefined'){ for(var k2 in IMG_MAP) delete IMG_MAP[k2]; } }catch(e){}
