@@ -3256,66 +3256,6 @@ function modal(html){
 function closeModal(){ document.getElementById('modalMask').classList.remove('show'); window.__guideHold=false; }
 document.getElementById('modalMask').addEventListener('click', e=>{ if(e.target.id==='modalMask') closeModal(); });
 
-/* ---------- 页面：存档 ---------- */
-/* ---------- 班级旧存档还原（来源：边境守城账户信息备份.xlsx，2026-12-12 清点） ---------- */
-const CLASS_BACKUP_DATE = '2026-12-12';
-const CLASS_BACKUP = [{"name":"张起灵","no":"6577","grade":"5年级","layer":76,"maxKill":250,"maxDmg":21342,"coins":2754,"ladder":0,"heroes":["detective","archer","alchemist","missionary","king","mermaid","unicorn","dragon","bomber","magician","poseidon","mecha","dracula","fairy","windwhisperer","meteor","navigator","scorching","inquisitor","raphael","genie","zhezhi","heiran","mystic","suiren","xuenv","diangong","zhupaoshi","guanxing","shenghen"]},{"name":"林炜皓","no":"7043","grade":"5年级","layer":30,"maxKill":21,"maxDmg":0,"coins":65,"ladder":140,"heroes":["detective","archer","alchemist","missionary","king","mermaid","unicorn","dragon","bomber","magician","poseidon","mecha","dracula","fairy","windwhisperer","cowboy","meteor","navigator","scorching","inquisitor","wan","genie","zhezhi","mystic","suiren","xuenv","diangong","shenghen"]},{"name":"周铂袁","no":"6801","grade":"6年级","layer":1,"maxKill":7,"maxDmg":0,"coins":4,"ladder":340,"heroes":["detective","archer","alchemist","king","mermaid","dragon","bomber","magician","mecha","dracula","fairy","navigator","scorching","inquisitor","zhezhi","mystic"]},{"name":"周铂珊","no":"7625","grade":"6年级","layer":12,"maxKill":0,"maxDmg":0,"coins":0,"ladder":220,"heroes":["detective","king","mermaid","unicorn","dragon","bomber","magician","fairy","navigator","scorching","inquisitor","genie","zhezhi","heiran","mystic","suiren","mecha"]},{"name":"少羽","no":"0533","grade":"4年级","layer":30,"maxKill":33,"maxDmg":27816,"coins":948,"ladder":520,"heroes":["detective","archer","alchemist","missionary","king","mermaid","unicorn","dragon","bomber","magician","poseidon","mecha","dracula","fairy","windwhisperer","cowboy","meteor","navigator","scorching","inquisitor","raphael","wan","genie","zhezhi","heiran","mystic","suiren","xuenv","diangong","zhupaoshi","guanxing","shenghen"]}];
-
-function classBackupData(a){
-  const d = sanitizeSave(freshSaveData(a.name));
-  d.name = a.name;
-  d.classNo = a.no;
-  d.grade = a.grade;
-  /* 前版本删档：闯关进度一律回到第 1 层，其它资产保留 */
-  d.highestLayer = 1;
-  d.oldHighestLayer = Math.max(1, a.layer|0);
-  d.guideSeen = true;   // 老账号不重复跑新手引导，只在首次进新功能时轻提示
-  d.tutorialDone = false;
-  d.settlePending = true;
-  d.coins = Math.max(0, a.coins|0);
-  d.heroes = a.heroes.slice();
-  d.team = a.heroes.slice(0,3);
-  d.legacy = {date:CLASS_BACKUP_DATE, maxKill:a.maxKill|0, maxDmg:a.maxDmg|0, ladder:a.ladder|0};
-  d.heroLv = d.heroLv || {};
-  return d;
-}
-function findSaveByNameTag(a){
-  const list = saveList();
-  /* 先按学生编号认人（改了名的也认得出），再退回按名字+编号 */
-  return list.find(s=>String(s.no||'') === String(a.no))
-      || list.find(s=>s.name===a.name && String(s.no||'')===String(a.no));
-}
-function restoreClassBackup(i){
-  const a = CLASS_BACKUP[i];
-  if(!a){ toast('备份条目不存在'); return; }
-  const tag = a.name+'#'+a.no;
-  const hit = findSaveByNameTag(a);
-  const d = classBackupData(a);
-  if(hit){
-    const _l = saveList(); const _e = _l.find(s=>s.id===hit.id);
-    if(_e){ _e.name = a.name; _e.no = a.no; Storage.set('saves', _l); }
-    writeSaveData(hit.id, d);
-    Storage.set('currentSave', hit.id);
-    D = saveData(hit.id);
-    closeModal(); buildShell(); go('home');
-    toast(`已把「${a.name}」的进度覆盖到本机存档`);
-    return;
-  }
-  const list = saveList();
-  if(list.length >= SAVE_SLOTS){
-    modal(`<h2>存档位已满</h2><p>本机已有 ${SAVE_SLOTS} 个存档。要还原「${tag}」需要先腾出位置：可以返回存档页删掉一个不用的存档，再来还原。</p>
-      <div class="row mt16"><button class="btn" onclick="closeModal()">知道了</button></div>`);
-    return;
-  }
-  const id = 's'+Date.now()+Math.floor(Math.random()*900+100);
-  list.push({id, name:a.name, no:a.no, created:Date.now()});
-  Storage.set('saves', list);
-  writeSaveData(id, d);
-  Storage.set('currentSave', id);
-  D = saveData(id);
-  closeModal(); buildShell(); go('home');
-  toast(`已还原「${tag}」：第 ${d.highestLayer} 层 · ${d.heroes.length} 位英雄`);
-}
 /* ---------- 存档安全网：回收站 + 全量备份 ---------- */
 const TRASH_DAYS = 7;
 function trashList(){
@@ -3429,25 +3369,6 @@ function importAllSaves(){
 window.exportAllSaves = exportAllSaves;
 window.importAllSaves = importAllSaves;
 window.openTrash = openTrash;
-function openClassBackup(){
-  const rows = CLASS_BACKUP.map((a,i)=>{
-    const done = !!findSaveByNameTag(a);
-    return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #efe6d3">
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:14px;color:#3B2F26">${a.name}<span style="font-weight:600;font-size:11.5px;color:#9c8c72"> #${a.no} · ${a.grade}</span></div>
-        <div class="small" style="color:#8b8069;margin-top:2px">第 ${a.layer} 层 · ${a.teacher?'英雄未清点（还原后全解锁）':a.heroes.length+' 位英雄'} · 击杀 ${a.maxKill} · 天梯 ${a.ladder}</div>
-      </div>
-      <button class="btn ${done?'secondary':''}" style="flex:none;padding:7px 14px;font-size:12.5px" data-cbgo="${i}">${done?'覆盖':'还原'}</button>
-    </div>`;
-  }).join('');
-  modal(`<h2>还原班级旧存档</h2>
-    <p class="small" style="color:#8b8069">数据来自《边境守城账户信息备份》（${CLASS_BACKUP_DATE} 清点 · 英雄清单 2026-12-21 按学生核对表更新）。选一个账户就会在本机建好对应存档，原来的层数、英雄、金币都会跟着回来；英雄的等级和道具在旧表里没有记录，按新存档初始值给。</p>
-    <div class="mt8">${rows}</div>
-    <div class="row mt16"><button class="btn secondary" onclick="closeModal()">取消</button></div>`);
-  document.querySelectorAll('[data-cbgo]').forEach(b=>b.onclick=()=>restoreClassBackup(+b.dataset.cbgo));
-}
-window.openClassBackup = openClassBackup;
-window.restoreClassBackup = restoreClassBackup;
 
 PAGES.saves = function(){
   migratePwdMeta();
@@ -3480,7 +3401,6 @@ PAGES.saves = function(){
       ? `<button class="save-new mt8" data-act="new">＋ 注册新账号（${list.length}/${SAVE_SLOTS}）</button>`
       : `<p class="small center mt8">存档位已满（${SAVE_SLOTS}/${SAVE_SLOTS}），删一个才能再建</p>`}
     <button class="btn secondary mt8" style="width:100%" data-act="import">📥 已玩过？导入换机码 / 备份文件</button>
-    <button class="btn secondary mt8" style="width:100%" data-act="classbk">📦 还原班级旧存档（${CLASS_BACKUP_DATE} 备份 · ${CLASS_BACKUP.length} 个账户）</button>
     <div class="row mt8" style="gap:8px">
       <button class="btn secondary" style="flex:1" data-act="backup">💾 备份全部存档</button>
       <button class="btn secondary" style="flex:1" data-act="restoreall">📂 从备份还原</button>
@@ -3492,13 +3412,11 @@ PAGES.saves = function(){
     e.stopPropagation();
     const act = b.dataset.act;
     if(act==='import'){ openImport(); return; }
-    if(act==='classbk'){ openClassBackup(); return; }
     if(act==='backup'){ exportAllSaves(); return; }
     if(act==='restoreall'){ importAllSaves(); return; }
     if(act==='trash'){ openTrash(); return; }
     if(act==='new'){ openRegAcc(); return; }
     if(act==='import'){ openImport(); return; }
-    if(act==='classbk'){ openClassBackup(); return; }
     if(act==='backup'){ exportAllSaves(); return; }
     if(act==='restoreall'){ importAllSaves(); return; }
     if(act==='trash'){ openTrash(); return; }
