@@ -3118,15 +3118,23 @@ async function parseSaveCode(code){
   if(!d || typeof d!=='object') throw new Error('内容不是存档');
   return sanitizeSave(d);
 }
+function _uniqSaveName(nm){
+  const names=saveList().map(x=>(x.name||''));
+  if(names.indexOf(nm)<0) return nm;
+  const base = nm.length>7 ? nm.slice(0,7) : nm;
+  for(let i=2;i<100;i++){ const c=base+'·'+i; if(names.indexOf(c)<0) return c; }
+  return nm;
+}
 function addSaveFromData(d){
   const list=saveList();
   if(list.length>=SAVE_SLOTS) throw new Error(`存档位已经满了（最多 ${SAVE_SLOTS} 个），先删一个再导入`);
   const id='s'+Date.now();
-  const name=String(d.name||'将军').slice(0,8);
-  list.push({id, name, created:Date.now()});
+  const name=_uniqSaveName(String(d.name||'将军').slice(0,8));
+  list.push({id, name, created:Date.now(), pwd: d.pwd||''});
   Storage.set('saves', list);
   d.name=name;
   writeSaveData(id, d);
+  try{ migratePwdMeta(); }catch(e){}
   return id;
 }
 function replaceSaveFromData(d, id){
@@ -3134,10 +3142,11 @@ function replaceSaveFromData(d, id){
   const rec=list.find(x=>x.id===id);
   if(!rec) throw new Error('找不到这个存档');
   const name=String(d.name||rec.name||'将军').slice(0,8);
-  rec.name=name; rec.created=Date.now();
+  rec.name=name; rec.created=Date.now(); if(d.pwd) rec.pwd=d.pwd;
   Storage.set('saves', list);
   d.name=name;
   writeSaveData(id, d);
+  try{ migratePwdMeta(); }catch(e){}
   return id;
 }
 function downloadSaveFile(){
