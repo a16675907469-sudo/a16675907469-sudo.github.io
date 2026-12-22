@@ -3486,7 +3486,7 @@ PAGES.saves = function(){
       <button class="btn secondary" style="flex:1" data-act="restoreall">📂 从备份还原</button>
     </div>
     ${trashList().length?`<button class="btn secondary mt8" style="width:100%" data-act="trash">🗑 回收站（${trashList().length}）· 可恢复误删的存档</button>`:''}
-    <p class="small center mt8" style="opacity:.75">换了手机就这样搬过来，不用服务器、不用注册</p>
+    <p class="small center mt8" style="opacity:.75">账号名 + 密码就是你的钥匙，别人登不进你的存档；换手机用上面的备份搬过去</p>
   </div>`;
   app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', e=>{
     e.stopPropagation();
