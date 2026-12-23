@@ -951,7 +951,11 @@ input:focus,select:focus{border-color:var(--green)}
 .tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 9px 10px}
 .tier-cell{position:relative;background:#FBF4E7;border:1px solid #EDE0C9;border-radius:11px;padding:5px 4px;text-align:center;font:inherit;color:#4A3A26;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tier-cell .face{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;object-fit:cover;object-position:center 16%;border-radius:8px;background:#EFE4D1}
-.tier-elem{position:absolute;top:8px;left:8px;font-size:9px;font-weight:900;color:#fff;background:rgba(40,28,14,.62);border-radius:5px;padding:1px 3px;line-height:1.3}
+.tier-elem{position:absolute;top:8px;left:8px;font-size:9px;font-weight:900;color:#fff;background:rgba(40,28,14,.62);border-radius:5px;padding:1px 3px;line-height:1.3;display:inline-flex;align-items:center;gap:2px}
+.elemico{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
+.elemico.etag{width:12px;height:12px;vertical-align:-2px}
+.elemico.ets{width:17px;height:17px;vertical-align:-4px;margin-right:2px}
+.elemchip{display:inline-flex;align-items:center;gap:1px;font-size:9.5px;font-weight:800;color:#6b5a40;background:rgba(255,255,255,.88);border-radius:4px;padding:0 3px;margin-left:4px;line-height:1.6}
 .tier-nm{display:block;margin-top:4px;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tier-sc{display:block;font-size:10px;font-weight:700;color:#A3917A}
 .tier-sc b{color:#C2740E}
@@ -2097,6 +2101,7 @@ function makeSlots(off0, thr0){
   return res;
 }
 const REBUILD_RATE = 0.6;
+const ART_ELEM={emotion:"@@A765@@", reason:"@@A766@@", memory:"@@A767@@"};
 const ART_ITEM={ "01":"@@A241@@","02":"@@A242@@","03":"@@A243@@","04":"@@A244@@","05":"@@A245@@","06":"@@A246@@","07":"@@A247@@","08":"@@A248@@","09":"@@A249@@","10":"@@A250@@","11":"@@A251@@","12":"@@A18@@","13":"@@A19@@","14":"@@A20@@","15":"@@A21@@","16":"@@A22@@","17":"@@A23@@" ,"18":"@@A253@@","19":"@@A685@@","20":"@@A686@@","21":"@@A687@@" };
 const ITEMS=[
  {id:'01',key:'coin', name:'金币', kind:'货币', desc:'局内货币，用来建造和升级机关。'},
@@ -2301,7 +2306,7 @@ function limitedScheduleCard(){
   const tip = today===0
     ? '今天是<b>周日，限定池今天不开放</b>，6 位限定角色都不开放；想抽的话明天（周一）轮到鲁班。'
     : `今天是<b>${WEEK_CN[today]}</b>，开放：<b>${limitedToday().map(p=>HERO_MAP[p.heroId].name).join('、')}</b>。每位限定角色只有自己那一天，过了要等下周。`;
-  return `<div class="recordcard" style="margin-top:10px"><b>📅 限定池本周安排</b>
+  return `<div class="recordcard" style="margin-top:10px"><b>限定池本周安排</b>
     <div class="row mt8" style="flex-wrap:wrap;gap:6px">${chips}</div>
     <p class="small mt8" style="color:#8b6b3a">${tip} 每周一重新开始，概率与保底跟着每位角色自己的池子累计，不会因为换天清零。</p></div>`;
 }
@@ -3495,7 +3500,7 @@ function downloadSaveFile(){
 async function openTransfer(){
   window.__guideHold = true;
   try{ closeGuide(false); }catch(e){}
-  modal(`<h2>🔄 换设备 / 备份</h2>
+  modal(`<h2>换设备 / 备份</h2>
   <div class="card small" style="line-height:1.8">
     <b>换新手机，三步走：</b><br>
     ① 点下面的绿色按钮「发到微信」<br>
@@ -4080,7 +4085,7 @@ function staminaSpend(n, label){
   const s = staminaTick();
   if(s.cur < n){
     const need = n - s.cur;
-    modal(`<h2>⚡ 体力不够了</h2><div class="card mt8 small">
+    modal(`<h2>体力不够了</h2><div class="card mt8 small">
       <p>${label||'这一局'} 要 <b>${n}</b> 点体力，现在只有 <b>${s.cur}</b> 点。</p>
       <p>还差 ${need} 点，大约 <b>${staminaTimeText(need*STAMINA_MS)}</b> 后恢复。</p>
       <p>等不及可以先做不耗体力的：<b>错题整理</b>把错题听一遍，也算练。</p>
@@ -4106,7 +4111,7 @@ function staminaSpend(n, label){
 }
 function showStaminaPanel(){
   const s = staminaTick(); const next = staminaNextMs();
-  modal(`<h2>⚡ 体力</h2><div class="card mt8 small">
+  modal(`<h2>体力</h2><div class="card mt8 small">
     <p>当前 <b>${s.cur}</b> / ${STAMINA_MAX}${s.cur>=STAMINA_MAX? '（满了）': ''}</p>
     <p>每 6 分钟恢复 1 点，${s.cur>=STAMINA_MAX? '已经攒满，先去玩两局吧' : '下一点还要 '+staminaTimeText(next)}</p>
     <p>推层守城 <b>${STAMINA_COST.battle}</b> 点一局 · 轻松学 <b>${STAMINA_COST.play}</b> 点一局 · 错题整理和教学层<b>不耗体力</b></p>
@@ -4861,7 +4866,7 @@ async function cloudMails(){
 }
 
 PAGES.cloud = function(){
-  renderTop('☁️ 班级云端', true);
+  renderTop('班级云端', true);
   const c = cloudCfg();
   const on = !!c.token;
   document.getElementById('page_cloud').innerHTML = `
@@ -4929,7 +4934,7 @@ function peersBadge(){
   }).catch(()=>{});
 }
 PAGES.peers = async function(){
-  renderTop('👫 同学互赠', true);
+  renderTop('同学互赠', true);
   const host = document.getElementById('page_peers');
   if(!cloudReady()){
     host.innerHTML = `<div class="card">
@@ -4999,7 +5004,7 @@ function openGiftModal(peer){
       </span>
     </div>`;
   }).join('');
-  modal(`<h2>🎁 送给 ${peer.name}</h2>
+  modal(`<h2>送给 ${peer.name}</h2>
   <div class="small mt8">只能送背包里有的，送完这周就不能再送给别的同学了。</div>
   <div class="giftsel mt8">${rows}</div>
   <div class="row mt16">
@@ -6023,7 +6028,7 @@ function teamCardHTML(h){
     ${i>=0?`<span class="hc-slot">${i+1}</span>`:''}
     ${i===0?`<span class="hc-lead">队长</span>`:''}
     <div class="hc-name">${h.name}</div>
-    <div class="hc-meta"><span class="hc-elem" style="background:${ec}">${ELEM_NAME[h.element]||'—'}</span><span class="hc-rar ${rar}">${rar}</span></div>
+    <div class="hc-meta"><span class="hc-elem" style="background:none;padding:0;color:${ec}">${elemIco(h.element,'etag')}${ELEM_NAME[h.element]||'—'}</span><span class="hc-rar ${rar}">${rar}</span></div>
   </div>`;
 }
 function teamFiltered(){
@@ -6060,7 +6065,7 @@ PAGES.team = function(fromSetup){
     return `<div class="tslot filled" data-slot="${k}" data-drop="${h.id}">
       <div class="tsart">${thumb?`<img src="${thumb}" alt="${h.name}">`:heroMini(h)}</div>
       <div class="tsinfo"><b>${h.name}${k===0?' <em>队长</em>':''}</b>
-        <span><i class="tsdot" style="background:${ec}"></i>${ELEM_NAME[h.element]} · Lv.${heroLvOf(h)} · 攻 ${heroAtkOf(h)}</span></div>
+        <span><i class="tsdot" style="display:none;background:${ec}"></i>${elemIco(h.element,'ets')}${ELEM_NAME[h.element]} · Lv.${heroLvOf(h)} · 攻 ${heroAtkOf(h)}</span></div>
       <span class="tsx">✕</span>
     </div>`;
   }).join('');
@@ -6296,7 +6301,7 @@ const _shopRender = function(){
     <div class="walletbar"><span class="witem"><em class="wn">${itemIc('02','💎')}点券</em><b class="wv">${D.gems}</b></span></div>
     <div class="secttitle">🏯 防御塔皮肤</div>
     <div class="skingrid">${towerCards}</div>
-    <div class="secttitle">🦸 英雄皮肤</div>
+    <div class="secttitle">英雄皮肤</div>
     <div class="skingrid">${heroCards}</div>
     <p class="small" style="margin:2px 4px 14px;color:#8b8069">皮肤只加一点点属性：塔 +2% 伤害、英雄 +2% 攻击。不买也能照常玩。</p>`;
     document.querySelectorAll('[data-shoptab]').forEach(b=>b.onclick=()=>{SHOP_TAB=b.dataset.shoptab;PAGES.shop();});
@@ -6406,7 +6411,7 @@ const _shopRender = function(){
     </div>
   </div>
   ${limitedScheduleCard()}
-  <div class="recordcard"><b>📜 抽卡记录</b>${D.recruitRecords.slice(0,10).map(r=>`<p class="small mt8">${r}</p>`).join('')||'<p class="small mt8">暂无</p>'}</div>`;
+  <div class="recordcard"><b>抽卡记录</b>${D.recruitRecords.slice(0,10).map(r=>`<p class="small mt8">${r}</p>`).join('')||'<p class="small mt8">暂无</p>'}</div>`;
   document.querySelectorAll('[data-shoptab]').forEach(b=>b.onclick=()=>{SHOP_TAB=b.dataset.shoptab;PAGES.shop();});
   document.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>{
     const id = b.dataset.invite;
@@ -6486,7 +6491,7 @@ function gcardHTML(r){
     const src = heroArtSrc(h);
     front = `<div class="g-front">
       ${src?`<img src="${src}" alt="${h.name}">`:`<div class="g-emo">${(h.name||'?').slice(0,1)}</div>`}
-      <div class="g-cap"><b>${h.name}</b><span>${RARITY_OF(h)} · ${ELEM_NAME[h.element]}</span></div>
+      <div class="g-cap"><b>${h.name}</b><span>${RARITY_OF(h)} · ${elemIco(h.element,'ets')}${ELEM_NAME[h.element]}</span></div>
       ${r.kind==='hero'?'<i class="g-new">NEW</i>':'<i class="g-dupe">重复</i>'}
     </div>`;
   } else if(r.kind==='frag'){
@@ -6569,7 +6574,7 @@ function summonCinematic(h, onDone){
     <div class="sum-foot"></div>
     <div class="sum-vig"></div>
     <div class="sum-name"><b>${chars}</b>
-      <div class="sum-sub">${rar} · ${ELEM_NAME[h.element]}属性${h.limited?' · 限定':''}</div></div>
+      <div class="sum-sub">${rar} · ${elemIco(h.element,'ets')}${ELEM_NAME[h.element]}属性${h.limited?' · 限定':''}</div></div>
     <div class="sum-seal">${rar}</div>
     <div class="sum-tip">点击继续</div>`;
   document.body.appendChild(d);
@@ -6613,7 +6618,7 @@ function showGachaDetail(){
       <div class="gcard-new">NEW</div>
       <div class="gcard-info">
         <div class="gcard-name">${h.name}</div>
-        <div class="gcard-meta">${ELEM_NAME[h.element]}属性${h.limited?' · 限定':''}</div>
+        <div class="gcard-meta">${elemIco(h.element,'ets')}${ELEM_NAME[h.element]}属性${h.limited?' · 限定':''}</div>
         <div class="gcard-stars">${RARITY_OF(h)}</div>
         <div class="gcard-skill">${h.skillName}</div>
         ${svOK?`<button class="gcard-sv" type="button" data-gsv="${h.id}">▶ 看技能演出</button>`:''}
@@ -6663,7 +6668,7 @@ function showHeroPreview(h){
   const sk = (h.desc && h.desc[0]) ? h.desc[0] : '技能详情待获得后查看';
   modal(`<h2>${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></h2>
     ${src?`<img src="${src}" alt="${h.name}" style="width:100%;max-height:44vh;object-fit:contain;object-position:center top;border-radius:14px;margin:8px 0">`:''}
-    <p class="small">${ELEM_NAME[h.element]||''}属性 · 基础攻击 ${h.baseAtk||'—'}${h.limited?' · <b style="color:#c2571f">限定</b>':''}</p>
+    <p class="small">${elemIco(h.element,'ets')}${ELEM_NAME[h.element]||''}属性 · 基础攻击 ${h.baseAtk||'—'}${h.limited?' · <b style="color:#c2571f">限定</b>':''}</p>
     <div class="card mt8 small" style="border-left:3px solid #c2571f">${sk}</div>
     <p class="small mt8" style="color:#a8863c">尚未获得 · 获得后才能历练、升技能、编入队伍</p>
     <button class="btn ghost mt12" style="width:100%" onclick="closeModal()">关闭</button>`);
@@ -6694,9 +6699,9 @@ PAGES.heroes = function(){
     </div></div>
     <div class="fline"><span class="flabel">属性</span><div class="fchips">
       ${chip(HF.elem==='all','data-elem','all','全部')}
-      ${chip(HF.elem==='emotion','data-elem','emotion','情感')}
-      ${chip(HF.elem==='reason','data-elem','reason','理性')}
-      ${chip(HF.elem==='memory','data-elem','memory','记忆')}
+      ${chip(HF.elem==='emotion','data-elem','emotion',elemIco('emotion','ets')+'情感')}
+      ${chip(HF.elem==='reason','data-elem','reason',elemIco('reason','ets')+'理性')}
+      ${chip(HF.elem==='memory','data-elem','memory',elemIco('memory','ets')+'记忆')}
     </div></div>
     <div class="fcount">显示 ${list.length} / ${HEROES.length} 位英雄</div>
   </div>
@@ -6711,8 +6716,8 @@ PAGES.heroes = function(){
       ${h.limited?'<span class="htag">限定</span>':''}
       <div class="hinfo">
         <div class="hname">${h.name}</div>
-        <div class="hrar"><span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></div>
-        <div class="hlv">${has?`Lv.${hlv} · 技能 ${skl.a}/${skl.p}${sh?` · 🧩${sh}`:''}`:'未获得'}</div>
+        <div class="hrar"><span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span><span class="elemchip">${elemIco(h.element,'ets')}${ELEM_NAME[h.element]||'—'}</span></div>
+        <div class="hlv">${has?`Lv.${hlv} · 技能 ${skl.a}/${skl.p}${sh?` · 碎片${sh}`:''}`:'未获得'}</div>
       </div>
     </div>`;
   }).join('')}
@@ -6777,7 +6782,7 @@ function renderHeroDetail(id){
   const wcur = (typeof weaponOfHero==='function') ? weaponOfHero(id) : null;
 
   const cardWeapon = `<div class="upcard">
-    <div class="uptitle">🗡️ 武器 <span class="upstage">${wcur?wcur.nm:'未装备'}</span></div>
+    <div class="uptitle">武器 <span class="upstage">${wcur?wcur.nm:'未装备'}</span></div>
     <div class="upsub">武器不限类型，谁都能装；属性直接算进面板，特效在战斗里生效。</div>
     ${wcur?`<div class="card mt8 small" style="border-left:3px solid #c2571f"><b>${wcur.nm}</b> · ${wcur.desc}<br><span style="color:#c2571f">特效「${wcur.fx}」</span> ${wcur.fxDesc}</div>
       <div class="row mt8"><button class="btn secondary" style="flex:1" data-hwsel="${id}">换一把</button><button class="btn ghost" data-hwunequip="${id}">卸下</button></div>`
@@ -6790,7 +6795,7 @@ function renderHeroDetail(id){
   const skinOn = !!(D.skins && D.skins[id]);
   const skinOwn = skDef ? (skinOn || (typeof heroSkinOwned==='function' && heroSkinOwned(id))) : false;
   const cardSkin = `<div class="upcard hd-wardrobe">
-    <div class="uptitle">👗 英雄衣橱 <span class="upstage">${skDef?`${skinOwn?2:1}/2 套`:'只有默认外观'}</span></div>
+    <div class="uptitle">英雄衣橱 <span class="upstage">${skDef?`${skinOwn?2:1}/2 套`:'只有默认外观'}</span></div>
     <div class="upsub">${skDef?'点下面的卡片换外观，立绘、头像和战斗里会一起变':`${h.name} 目前只有一套默认外观，以后上架新皮肤会出现在这里`}</div>
     <div class="wr-grid">
       <button class="wr-cell${skinOn?'':' on'}" data-skin="">
@@ -6806,12 +6811,12 @@ function renderHeroDetail(id){
   </div>`;
 
   const cardLevel = `<div class="upcard">
-    <div class="uptitle">📈 历练养成 <span class="upstage">Lv.${hl}/${HERO_LV_MAX}</span></div>
+    <div class="uptitle">历练养成 <span class="upstage">Lv.${hl}/${HERO_LV_MAX}</span></div>
     <div class="upsub">每升 1 级<b>消耗 1 张经验卷轴</b>，得 1 点能力点；每 20 级要一次突破才能继续升（木材 + 该属性结晶，第 4 次突破额外 +1 点）</div>
     <div style="height:9px;background:#efe6d3;border-radius:5px;overflow:hidden;margin:9px 0 5px">
       <div style="height:100%;width:${expPct}%;background:linear-gradient(90deg,#f0b95c,#e08a35)"></div>
     </div>
-    <div class="small">📜 经验卷轴持有 <b>${scrollN}</b> 张（每级 1 张） · 突破 ${hb}/4 · 能力点 ${used}/${pool}${free>0?`（剩 ${free} 点可加）`:''}</div>
+    <div class="small">经验卷轴持有 <b>${scrollN}</b> 张（每级 1 张） · 突破 ${hb}/4 · 能力点 ${used}/${pool}${free>0?`（剩 ${free} 点可加）`:''}</div>
     ${hl>=HERO_LV_MAX?`<div class="updone mt8">已满级 100</div>`:
       needBrk?`<div class="upcost">${costText(brkCost)}</div><button class="btn orange mt8" style="width:100%" data-lvbrk="${id}">突破 ${hb+1}/4（解锁 Lv.${LV_BREAK_AT[hb]+1}）</button>`:
       `<button class="btn mt8" style="width:100%" data-lvup="${id}" ${scrollN<1?'disabled':''}>升级 → Lv.${hl+1}（卷轴 ×1 · 持有 ${scrollN}）</button>
@@ -6819,7 +6824,7 @@ function renderHeroDetail(id){
   </div>`;
 
   const cardBreak = `<div class="upcard">
-    <div class="uptitle">⚡ 阶位突破 <span class="upstage">${brk}/${BREAK_MAX}</span></div>
+    <div class="uptitle">阶位突破 <span class="upstage">${brk}/${BREAK_MAX}</span></div>
     <div class="upsub">吃木材 + 铁矿 / 铜矿 / 秘银，每阶攻击 +6% → 当前 +${brk*6}%（与每 20 级的突破是两套）</div>
     ${bc?`<div class="upcost">${costText(bc)}</div><button class="btn orange mt8" style="width:100%" data-brk="${id}">突破至 ${brk+1} 阶</button>`
         :`<div class="updone">已满阶（+30% 攻击）</div>`}
@@ -6847,7 +6852,7 @@ function renderHeroDetail(id){
   </div>`;
 
   const cardAttr = `<div class="upcard">
-    <div class="uptitle">🧭 能力加点 <span class="upstage">${used}/${ATTR_TOTAL}</span></div>
+    <div class="uptitle">能力加点 <span class="upstage">${used}/${ATTR_TOTAL}</span></div>
     <div class="upsub">五维图随加点实时变化，单维最多 ${ATTR_MAX} 点；点数来自历练等级</div>
     ${attrRadarSVG(h)}
     ${ATTR_DEFS.map(d=>{
@@ -6877,9 +6882,9 @@ function renderHeroDetail(id){
         <div class="hd-id">
           <button class="btn secondary hd-back" data-hdback>← 返回图鉴</button>
           <h2>${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span>${h.limited?' <span class="tag">限定</span>':''}</h2>
-          <div class="hd-line">${ELEM_NAME[h.element]}属性 · 攻击 <b>${heroAtkOf(h)}</b>（基础 ${h.baseAtk}）</div>
+          <div class="hd-line">${elemIco(h.element,'ets')}${ELEM_NAME[h.element]}属性 · 攻击 <b>${heroAtkOf(h)}</b>（基础 ${h.baseAtk}）</div>
           <div class="hd-line">历练 Lv.${hl}/${HERO_LV_MAX} · 突破 ${hb}/4 · 阶位 ${brk}/5</div>
-          <div class="hd-line">🔮 技能 ${A}/10（主动）· ${P}/10（被动） ｜ 🧩 碎片 <b>${shardOf(id)}</b> 张</div>
+          <div class="hd-line">技能 ${A}/10（主动）· ${P}/10（被动） ｜ 碎片 <b>${shardOf(id)}</b> 张</div>
         </div>
       </div>
     </div>
@@ -6940,7 +6945,7 @@ function renderHeroDetail(id){
     for(let x=1;x<cur.a;x++) back+=skillUpCost('a',x);
     for(let x=1;x<cur.p;x++) back+=skillUpCost('p',x);
     back = Math.max(1, Math.round(back*0.7));
-    modal(`<h2>💧 用忘情水重设技能？</h2>
+    modal(`<h2>用忘情水重设技能？</h2>
       <p class="small mt8">${heroMini(h)} <b>${h.name}</b> 的技能会清空重来：</p>
       <p class="small mt8">主动技能 <b>Lv.${cur.a}</b> → <b>Lv.1</b><br>被动技能 <b>Lv.${cur.p}</b> → <b>Lv.1</b></p>
       <p class="small mt8">返还碎片 <b>×${back}</b>（已花碎片的 70%），消耗忘情水 1 瓶（现有 ${have} 瓶）。</p>
@@ -7184,15 +7189,15 @@ PAGES.bag = function(){
   <div class="card small" style="background:#FFF6E6">
     🏰 城墙强化与塔科技在「防御工事」页：<button class="footlink" data-gofort="1">去防御工事 ›</button>
   </div>
-  <div class="secttitle">🪵 材料（英雄升级 / 突破 / 技能）</div>
+  <div class="secttitle">材料（英雄升级 / 突破 / 技能）</div>
   <div class="matgrid">${matKeys.map(cell).join('')}</div>
-  ${((D.pickCards||0)>0 || (D.pickCardsNew||0)>0 || (D.shardTickets||0)>0)?`<div class="secttitle">🎁 待领取</div>
+  ${((D.pickCards||0)>0 || (D.pickCardsNew||0)>0 || (D.shardTickets||0)>0)?`<div class="secttitle">待领取</div>
   <div class="matgrid">
     ${(D.pickCards||0)>0?`<button class="matcard pickcard" data-usePick="old"><img class="maticon" src="${ART_ITEM['19']}" alt=""><div class="matname">常规自选卡</div><div class="matnum">×${D.pickCards}</div><div class="matuse">老将池 SSR 里任选一位</div></button>`:''}
     ${(D.pickCardsNew||0)>0?`<button class="matcard pickcard" data-usePick="new"><img class="maticon" src="${ART_ITEM['20']}" alt=""><div class="matname">新星自选卡</div><div class="matnum">×${D.pickCardsNew}</div><div class="matuse">新星池 SSR 里任选一位</div></button>`:''}
     ${(D.shardTickets||0)>0?`<button class="matcard pickcard" data-useShard="1"><img class="maticon" src="${ART_ITEM['21']}" alt=""><div class="matname">自选英雄碎片</div><div class="matnum">×${D.shardTickets}</div><div class="matuse">点这里选一位英雄，得碎片 ×1</div></button>`:''}
   </div>`:''}
-  <div class="secttitle">🎒 道具</div>
+  <div class="secttitle">道具</div>
   <div class="matgrid">${itemKeys.map(cell).join('')}</div>
   <p class="small mt8">去英雄图鉴，点你有的英雄就能突破、升技能。</p>`;
   const tu=document.querySelector('#page_bag [data-teause]');
@@ -7416,9 +7421,13 @@ function heroRarityTxt(h){
   if(h.limited) return 'UR';
   return h.star >= 5 ? 'SSR' : (h.star >= 4 ? 'SR' : 'R');
 }
+function elemIco(elem, cls){
+  var u = (typeof ART_ELEM !== 'undefined') && ART_ELEM[elem];
+  return u ? '<img class="elemico' + (cls ? ' ' + cls : '') + '" src="' + u + '" alt="">' : '';
+}
 function heroElemTag(h){
-  var m = ({reason:['理','#3E7BC4'], emotion:['情','#C4536B'], memory:['忆','#7A5BB5']})[h.element] || ['?', '#888'];
-  return '<span class="tier-elem" style="background:' + m[1] + '">' + m[0] + '</span>';
+  var m = ({reason:['理','#3E7BC4'], emotion:['情','#C4536B'], memory:['忆','#B8862A']})[h.element] || ['?', '#888'];
+  return '<span class="tier-elem" style="background:' + m[1] + '">' + elemIco(h.element,'etag') + m[0] + '</span>';
 }
 const GUIDE_TEAMS = [
   {name:'狂欢一波流', prio:30, tip:'妄开狂欢时其他技能一律让路，靠答题续时间把这一波直接推平。',
@@ -7556,7 +7565,7 @@ PAGES.tier = function(){
     }).join('') + '</div>';
   }
   pg.innerHTML = '<div class="gw-wrap">'
-    + '<div class="card"><h2>📖 攻略排行</h2>'
+    + '<div class="card"><h2>攻略排行</h2>'
     + '<p class="gw-lead">分数是程序按<b>当前版本每一位英雄的真实数值</b>现场算的：攻击、技能倍率、控场、续航、增益、冷却全部计入。以后改数值、加新英雄，这里会自己重排，不用手动维护。</p>'
     + '<p class="gw-lead">这是<b>版本强度</b>，不是你已经养到几级。分差 5 分以内基本算同一档，点英雄可以直接看他的详情。</p></div>'
     + '<div class="gw-tabs">'
@@ -7577,7 +7586,7 @@ PAGES.guide = function(){
     <button class="btn" style="white-space:nowrap" onclick="go('tier')">看排行 ›</button>
   </div>
   <div class="card">
-    <h2>🎯 核心玩法</h2>
+    <h2>核心玩法</h2>
     <p class="small mt8">敌人从右侧出怪口沿当前地图的行军路线冲向左侧城墙（有的地图 1 条直路，有的地图 3 条并进、带 U 形折返）。机关开火靠答题维持：答对一题，全场火力拉满（前四层 30 秒、更深层 22 秒，连对可叠加到 40 秒以上），并结算金币、对全场敌人打一发齐射；超过这个时长还不答题，机关会慢慢熄火（最低只剩 7% 火力），敌人还会加速冲城；能量也几乎不再自动回复，技能同样要等你答对才够劲。答错只扣 2 金币、连对清零，火力不会倒退；但一直不答对，机关就一路熄火，塔基本打不动。敌人摸到城墙就掉心，心掉光即失守。</p>
   </div>
   <div class="card">
@@ -7591,16 +7600,16 @@ PAGES.guide = function(){
   <div class="card">
     <h2>⚙️ 敌人特性怎么打</h2>
     <p class="small mt8">第 5 层起敌人开始带特性，它们专门克制某一种输出方式：</p>
-    <p class="small mt8"><b>🔷 技能盾 →</b> 技能先打盾、破盾才掉血，别把爆发全砸在盾上，用塔磨。</p>
-    <p class="small mt8"><b>🔮 抗法伤 →</b> 技能伤害 -45%，这座场就要把塔养起来。</p>
-    <p class="small mt8"><b>⛓ 硬皮甲 →</b> 控一次就获得 2.5 秒免疫，冻结连不起来，改成"控住立刻爆发"。</p>
-    <p class="small mt8"><b>🧬 分裂 →</b> 死后裂成两只小体，单点秒杀反向帮它刷数量，用范围清。</p>
-    <p class="small mt8"><b>🕳 吸能量 →</b> 每秒吸走能量，优先集火它，否则技能根本转不起来。</p>
-    <p class="small mt8"><b>📣 叫帮手 →</b> 半血召两只随从，尽量在半血前用控制+爆发带走。</p>
-    <p class="small mt8"><b>💀 死后复活 →</b> 死后 45% 血复生一次，留一手第二段爆发。</p>
+    <p class="small mt8"><b>技能盾 →</b> 技能先打盾、破盾才掉血，别把爆发全砸在盾上，用塔磨。</p>
+    <p class="small mt8"><b>抗法伤 →</b> 技能伤害 -45%，这座场就要把塔养起来。</p>
+    <p class="small mt8"><b>硬皮甲 →</b> 控一次就获得 2.5 秒免疫，冻结连不起来，改成"控住立刻爆发"。</p>
+    <p class="small mt8"><b>分裂 →</b> 死后裂成两只小体，单点秒杀反向帮它刷数量，用范围清。</p>
+    <p class="small mt8"><b>吸能量 →</b> 每秒吸走能量，优先集火它，否则技能根本转不起来。</p>
+    <p class="small mt8"><b>叫帮手 →</b> 半血召两只随从，尽量在半血前用控制+爆发带走。</p>
+    <p class="small mt8"><b>死后复活 →</b> 死后 45% 血复生一次，留一手第二段爆发。</p>
   </div>
   <div class="card">
-    <h2>🦸 编队与技能</h2>
+    <h2>编队与技能</h2>
     <p class="small mt8">最多 3 名英雄上场，第一位是队长（耗 1× 能量与冷却）；其余队员也能放，但耗 <b>1.25×</b> 能量、冷却 <b>1.15×</b>，按钮上标 <b>·1.25×</b>。战斗中点亮英雄头像就能放技能。</p>
     <p class="small mt8"><b>能量</b>：上限 <b>240</b>，每秒回 <b>4</b>，<b>答对一题额外 +6</b>（连对每 2 连再多 +1，最多 +10）。每个技能按钮右下角的 <b>⚡数字</b> 就是它的能量价，灰底红字表示当前不够；技能强度越高价越贵、冷却越长（15~110 能量 / 20~55 秒）。</p>
     <p class="small mt8"><b>演出分级</b>：UR 全屏切入（立绘铺满＋技能名＋三道全线冲击波）、SSR 中幅切入（单道冲击波）、SR/R 左下小窗提示。过场约 1 秒内敌人原地定格，不会趁你看动画偷家。</p>
@@ -7611,18 +7620,18 @@ PAGES.guide = function(){
     <p class="small mt8"><b>点券只有两个去处：商城购物、抽卡</b>，不再直接喂养成。局外养成各走各的材料：经验卷轴喂英雄历练等级、碎片喂技能、木材 + 矿石喂城墙与阶位突破、木材 + 属性结晶喂每 20 级的突破。</p>
   </div>
   <div class="card">
-    <h2>📇 抽卡：啤酒抽普通 · 红酒抽限定</h2>
+    <h2>抽卡：啤酒抽普通 · 红酒抽限定</h2>
     <p class="small mt8"><b>啤酒</b>（普通券）：常规池、特邀池通用，单抽 1 瓶、十连 9 瓶。</p>
     <p class="small mt8"><b>红酒</b>（限定券）：六个限定分池，按周轮流开放——高斯（周一至周三）、折枝（周四至周五）、戏命师·妄（周六至周日）。单抽 1 瓶、十连 9 瓶，池子关着时按钮不可点。</p>
     <p class="small mt8">概率：SSR/UR 0.8%（出时 50% 为池内 UP，歪一次下次必中）· SR 5.1% · R 60% · 碎片 30%，其余为点券。第 74 抽起软保底、80 抽硬保底，每个池子单独记保底计数、跨周累计。</p>
   </div>
   <div class="card">
-    <h2>🎯 塔的攻击与回收</h2>
+    <h2>塔的攻击与回收</h2>
     <p class="small mt8">塔会自动<b>优先攻击最靠近城门的敌人</b>，不用手动设置。点塔可以升级，也能以 70% 价格回收换金币。</p>
     <p class="small mt8"><b>催战</b>：把下一波敌人提前叫来，立刻拿 20 金币，但场上压力更大。每一波只能催一次——缺钱时用它换节奏，稳的时候别乱按。</p>
   </div>
   <div class="card">
-    <h2>🔥 连对与经济</h2>
+    <h2>连对与经济</h2>
     <p class="small mt8">连续答对会叠连击：金币从 +20 涨到最高 +50，塔的攻速加成时间也跟着延长、齐射伤害更高。答错一次连击清零。</p>
     <p class="small mt8">所以「先攒连击再放大招」是这局的核心节奏，而不是每题随便点。</p>
   </div>
@@ -7632,7 +7641,7 @@ PAGES.guide = function(){
     <p class="small mt8">敌人特性也开始起作用：💰偷金币、☠额外扣心、🛡减伤、♻回血、💢残血加速。看到一个带 🛡 的敌人，就该让另外两种属性的机关去处理它。</p>
   </div>
   <div class="card">
-    <h2>🪵 材料与强化</h2>
+    <h2>材料与强化</h2>
     <p class="small mt8"><b>木材 / 石矿</b>：城墙强化的主要材料（开局 3 条命 → 最多 6 条），后期还要铁矿。木材同时也是两种英雄突破的硬需求，基本什么时候都缺。</p>
     <p class="small mt8"><b>铁矿 / 铜矿 / 秘银矿</b>：英雄阶位突破 1~5 阶（配合木材），每阶攻击 +6%（满阶 +30%），后段需要铜矿、秘银。</p>
     <p class="small mt8"><b>经验卷轴</b>：英雄历练每升 1 级吃 1 张（Lv1~100），是英雄养成的主力消耗；5 张也能换 1 张英雄碎片。</p>
@@ -8140,11 +8149,11 @@ PAGES.profile = function(){
         <button class="btn ghost sm" id="cdGap" ${ownedH.length? '':'disabled'}>看缺口 ›</button>
       </span>
     </div>
-    <div class="secttitle">🎴 套装名片 <span class="accsmall">集齐整组的专属名片才给</span></div>
+    <div class="secttitle">套装名片 <span class="accsmall">集齐整组的专属名片才给</span></div>
     <div class="cdgrid">${sets.map(profCellCard).join('')}</div>
-    <div class="secttitle">🏅 成就 · 任务 · 收集</div>
+    <div class="secttitle">成就 · 任务 · 收集</div>
     <div class="cdgrid">${main.map(profCellCard).join('')}</div>
-    <div class="secttitle">🦸 英雄名片 <span class="accsmall">熟练度 10 级解锁 · 场景不含人物 · 只列已拥有</span></div>
+    <div class="secttitle">英雄名片 <span class="accsmall">熟练度 10 级解锁 · 场景不含人物 · 只列已拥有</span></div>
     ${heroes.length ? `<div class="cdgrid">${heroes.map(profCellCard).join('')}</div>`
       : `<div class="card small">还没有已获得的英雄。去商城抽卡，或者推层攒碎片。</div>`}`;
   } else if(PROF_TAB === 'ava'){
@@ -8397,7 +8406,7 @@ PAGES.account = function(){
       <span class="accv">最高第 ${D.highestLayer} 层 · 本档累计通关 ${Math.max(0,(D.highestLayer||1)-1)} 层</span>
     </div>
   </div>
-  <div class="secttitle">🦸 英雄收集 <span class="accsmall">${owned.length} / ${HEROES.length}</span></div>
+  <div class="secttitle">英雄收集 <span class="accsmall">${owned.length} / ${HEROES.length}</span></div>
   <div class="hstrip">
     ${all.map(h=>{
       const ok = owned.includes(h.id);
@@ -8412,7 +8421,7 @@ PAGES.account = function(){
       </div>`;
     }).join('')}
   </div>
-  <div class="secttitle">💎 宝物收集 <span class="accsmall">${gotT} / ${TREASURES.length}</span></div>
+  <div class="secttitle">宝物收集 <span class="accsmall">${gotT} / ${TREASURES.length}</span></div>
   <div class="tstrip">
     ${tSorted.map(t=>{
       const n = have[t.id]||0;
@@ -9019,21 +9028,21 @@ PAGES.farm = function(){
 
   const sections = {
     field: `
-      <div class="secttitle">🌾 农田 <span class="accsmall">${h.plots.length}/6 块 · 成熟 ${h.plots.filter(plotReady).length}</span></div>
+      <div class="secttitle">农田 <span class="accsmall">${h.plots.length}/6 块 · 成熟 ${h.plots.filter(plotReady).length}</span></div>
       <div class="fggrid">${plotHtml}</div>
       <div class="row mt8">${plowHtml}<button class="btn orange sm" id="farmAll">一键收获</button></div>`,
     pen: `
-      <div class="secttitle">🐔 动物栏 <span class="accsmall">${h.pens.length}/3 个 · 可收 ${h.pens.filter(penReady).length}</span></div>
+      <div class="secttitle">动物栏 <span class="accsmall">${h.pens.length}/3 个 · 可收 ${h.pens.filter(penReady).length}</span></div>
       <div class="fggrid">${penHtml}</div>
       <div class="row mt8">${penAddHtml}</div>`,
     mine: `
       <div class="secttitle">⛏️ 矿场 <span class="accsmall">派英雄去挖，星级和历练越高的挖得越多</span></div>
       <div class="fggrid">${mineHtml}</div>`,
     workshop: `
-      <div class="secttitle">🏭 工坊 <span class="accsmall">帮忙换将军经验 · 打造武器</span></div>
+      <div class="secttitle">工坊 <span class="accsmall">帮忙换将军经验 · 打造武器</span></div>
       <div class="wscard"><div class="wshead">🔨 帮忙 · 将军经验</div>${helperHtml}</div>
       <div class="wscard"><div class="wshead">⚒️ 打造 · 武器</div>${forgeHtml}</div>
-      <div class="secttitle">🗡️ 武器库 <span class="accsmall">${(D.weapons||[]).length} 把</span></div>
+      <div class="secttitle">武器库 <span class="accsmall">${(D.weapons||[]).length} 把</span></div>
       ${weaponsHtml}`,
   };
 
@@ -9058,7 +9067,7 @@ PAGES.farm = function(){
     <button class="btn ghost sm" data-gofarmpet="1">更多状态 ›</button>
   </div>
   <div class="homecard">
-    <div class="secttitle">🐾 桌宠任务 <span class="accsmall">每日刷新 · 玉币报酬</span></div>
+    <div class="secttitle">桌宠任务 <span class="accsmall">每日刷新 · 玉币报酬</span></div>
     ${rebuildRow}
     ${taskRows}
   </div>
@@ -9262,7 +9271,7 @@ function startBattle(mapId, hard, endless){
 function stopBattle(){ if(battleLoop) cancelAnimationFrame(battleLoop); battleLoop=null; }
 
 function renderBattleShell(){
-  renderTop(B.rogue ? `🎲 乱斗 第 ${B.layer}/${ROGUE.MAX_LAYER} 层` : `第 ${B.layer} 层 · 守城`, true);
+  renderTop(B.rogue ? `乱斗 第 ${B.layer}/${ROGUE.MAX_LAYER} 层` : `第 ${B.layer} 层 · 守城`, true);
   const team = B.team;
   document.getElementById('page_battle').innerHTML = `
   ${B.rogue ? `<div class="rg-tip">⚠ 临时英雄 · 本局有效，不入库 · 本局已抽 ${ROGUE.drawn} 次</div>` : ''}
@@ -9414,7 +9423,7 @@ function addShot(t, m, kind){
 }
 
 /* 伤害结算：护甲特性 + 元素抗性（敌人图鉴里的防御百分比终于生效） */
-const ELEM_COLOR = {emotion:'#f0795a', reason:'#5aa9e6', memory:'#9b6be8'};
+const ELEM_COLOR = {emotion:'#d94a3d', reason:'#3f7fd0', memory:'#d99a26'};
 /* 答题火力系数：答对后续火，长时间不答一路衰减到 7%（教学层不衰减） */
 function fireMulNow(){
   if(!B || B.layer<=1) return 1;
@@ -11032,7 +11041,7 @@ function markWrongMastered(k){
   renderRes(); PAGES.wrong();
 }
 PAGES.wrong = function(){
-  renderTop('📕 错题整理', true);
+  renderTop('错题整理', true);
   const bk = wrongBook();
   const todo = bk.filter(x=>!x.mastered);
   const done = bk.filter(x=>x.mastered);
@@ -11104,9 +11113,9 @@ function renderModes(){
       <div class="small mt8"><b>经验卷轴关</b>（知识点）喂英雄历练等级；<b>属性结晶关</b>喂每 20 级的突破：语文出诗词成语换情感结晶、数学出口算换理性结晶、英语出单词换记忆结晶。</div>
       <div class="small mt8" style="color:#8b8069">每关每天 2 次 · 木材和矿石在「家园」种田挖矿拿 · 🎫 扫荡券可直接代刷</div>
     </div>
-    <div class="secttitle mt8">📜 经验卷轴关</div>
+    <div class="secttitle mt8">经验卷轴关</div>
     ${PLAY_STAGES.filter(st=>st.grp==='scroll').map(playStageRow).join('')}
-    <div class="secttitle mt8">💠 属性结晶关</div>
+    <div class="secttitle mt8">属性结晶关</div>
     ${PLAY_STAGES.filter(st=>st.grp==='cry').map(playStageRow).join('')}`;
   } else if(MODE_TAB === 'wrong'){
     body = `<button class="card" id="goWrong" style="width:100%;text-align:left;padding:14px">
@@ -11182,7 +11191,7 @@ function endlessCard(){
   const nxt = Math.max(MAPS.length+1, D.endlessLv||(MAPS.length+1));
   const tier = Math.max(0, Math.floor((nxt-MAPS.length-1)/10));
   const aff = ENDLESS_AFFIX[tier % ENDLESS_AFFIX.length];
-  return `<div class="secttitle mt8">🌌 边境之外 · 无尽层</div>
+  return `<div class="secttitle mt8">边境之外 · 无尽层</div>
   <div class="card small" style="border-color:#d9b067">
     <div><b>已打穿 ${MAPS.length} 层</b>，城门之外再没有地图，只有越来越不讲理的一波波敌人。</div>
     <div class="mt8">第 ${nxt} 层词缀：<b>${aff.nm}</b> · ${aff.ds}</div>
@@ -11359,7 +11368,7 @@ function playGrant(stageKey, extra){
 function playStopTimer(){ if(window.__pt){ clearInterval(window.__pt); window.__pt = null; } }
 
 PAGES.play = function(){
-  renderTop('🎯 素材关', true);
+  renderTop('素材关', true);
   playStopTimer();
   renderPlayView();
 };
@@ -11378,9 +11387,9 @@ function renderPlayView(){
     <div class="small mt8">四关分两类：知识点关出<b>经验卷轴</b>，诗词成语 / 口算 / 单词斩分别出<b>情感 / 理性 / 记忆结晶</b>。不计输赢、不掉城墙。</div>
     <div class="small mt8" style="color:#8b8069">每关每天 2 次，第二天 0 点刷新 · 木材和矿石去「家园」种田挖矿 · 碎片只从抽卡和重复角色分解来</div>
   </div>
-  <div class="secttitle mt8">📜 经验卷轴关</div>
+  <div class="secttitle mt8">经验卷轴关</div>
   ${PLAY_STAGES.filter(st=>st.grp==='scroll').map(playStageRow).join('')}
-  <div class="secttitle mt8">💠 属性结晶关</div>
+  <div class="secttitle mt8">属性结晶关</div>
   ${PLAY_STAGES.filter(st=>st.grp==='cry').map(playStageRow).join('')}
   <div style="height:16px"></div>`;
   bindPlayRows(host);
@@ -11499,7 +11508,7 @@ function cardsFinish(){
   playUse(PLAY_STAGE);
   const txt = playGrant(PLAY_STAGE);
   setTimeout(()=>{
-    modal(`<h2>📚 都看完了</h2><div class="card mt8 small"><p>6 条知识点已经翻完，下次遇到就是送分题。</p><p>获得素材：<b>${txt}</b></p></div>
+    modal(`<h2>都看完了</h2><div class="card mt8 small"><p>6 条知识点已经翻完，下次遇到就是送分题。</p><p>获得素材：<b>${txt}</b></p></div>
     <div class="row mt16"><button class="btn secondary" style="flex:1" id="pcAgain">再看一组</button><button class="btn" style="flex:1" id="pcBack">回轻松学</button></div>`);
     document.getElementById('pcAgain').onclick = ()=>{ closeModal(); if(playLeft(PLAY_STAGE)>0) startGameByStage(PLAY_STAGE); else { PLAY_VIEW='menu'; renderPlayView(); toast('这一关今天的次数用完了'); } };
     document.getElementById('pcBack').onclick = ()=>{ closeModal(); PLAY_VIEW='menu'; renderPlayView(); };
@@ -12393,7 +12402,7 @@ function endBattle(win){
     renderRes();
   }
   writeSaveData(currentSaveId(), D);
-  modal(`<h2>${win?'🏆 守城成功':'💀 城墙失守'}</h2>
+  modal(`<h2>${win?'守城成功':'城墙失守'}</h2>
   <div class="card mt8 small">
     <p>击杀敌人：${B.kills}</p><p>答对 ${B.correct} 题 / 答错 ${B.wrong} 题 · 最高连对 ×${B.bestCombo||0}</p>
     <p>催战次数：${B.rushed||0}${B.towerLost?` · 被攻陷塔 ${B.towerLost}`:''}</p>
@@ -12450,7 +12459,7 @@ function pickShardForHard(fromBag){
   const owned = HEROES.filter(h=>D.heroes && D.heroes[h.id]);
   const list = (owned.length?owned:HEROES);
   const renderPick = ()=>{
-    modal(`<h2>🎁 自选英雄碎片</h2><p class="small mt8">选一位英雄，获得碎片 ×1（技能升级只吃碎片）</p>
+    modal(`<h2>自选英雄碎片</h2><p class="small mt8">选一位英雄，获得碎片 ×1（技能升级只吃碎片）</p>
     <div class="hgrid mt12">${list.map(h=>`<div class="hcard" data-pick="${h.id}">
       <img src="${heroThumbSrc(h)}" alt="${h.name}"><div class="hinfo"><div class="hname">${h.name}</div>
       <div class="hrar"><span class="tag">${RARITY_OF(h)}</span> <span class="hlv">碎片 ${shardOf(h.id)}</span></div></div></div>`).join('')}</div>
@@ -12600,7 +12609,7 @@ function duelMake(id){
   return { id:h.id, name:h.name, elem:h.element||'reason', star:h.star||3,
            hp:st.hp, maxHp:st.hp, atk:st.atk, sk:st.sk, cd:0 };
 }
-function duelIcon(h){ const m=({reason:'理',emotion:'情',memory:'忆'})[h.elem]||'?'; return m; }
+function duelIcon(h){ return elemIco(h.elem,'ets'); }
 function duelBeats(a,b){ return (DUEL_ELEM[a.elem]||{}).beat === b.elem; }
 function duelArt(id){
   const h = HERO_MAP[id]; if(!h) return '';
@@ -12970,7 +12979,7 @@ function rogueTabBody(){
   </div>`;
 }
 function rogueIntro(){
-  modal(`<h2>🎲 乱斗模式 · 开始前先说清楚</h2>
+  modal(`<h2>乱斗模式 · 开始前先说清楚</h2>
   <div class="rg-warn">本模式是<b>模拟抽卡</b>，和正式抽卡完全分开，抽到什么都不影响你的账号。</div>
   <div class="card mt8 small" style="line-height:1.8">
     · 抽到的英雄<b>只在这一局有效</b>，不会进入你的英雄库、图鉴，也不会变成碎片<br>
@@ -13002,7 +13011,7 @@ function rogueStart(){
   rogueAskDraw('开局赠送 1 次抽卡：先抽一位临时英雄，再进第 1 层');
 }
 function rogueAskDraw(note){
-  modal(`<h2>🎲 抽 1 张临时英雄</h2>
+  modal(`<h2>抽 1 张临时英雄</h2>
   <div class="rg-warn">这张卡只在本局生效，退出后消失，不会进入你的英雄库。</div>
   ${note?`<p class="small mt8">${note}</p>`:''}
   <p class="small mt8" style="color:#8b8069">娱乐专用概率：5★ 15% · 4★ 35% · 3★ 50%（与正式抽卡互不影响）</p>
@@ -13042,7 +13051,7 @@ function rogueReveal(){
       return `<button class="btn secondary mt8" style="width:100%" data-rgswap="${tid}">换下 ${th?th.name:tid}</button>`;
     }).join('') + `<button class="btn ghost mt8" style="width:100%" id="rgDrop">放弃这张卡</button>`;
   }
-  modal(`<h2>🎲 ${title}</h2>
+  modal(`<h2>${title}</h2>
   <div class="center mt8">${rogueCard(h, inTeam ? (res>=ROGUE.RES_MAX?'共鸣已满 · 仅本局':'共鸣 +1 · 仅本局') : '临时 · 仅本局', 'pop')}</div>
   ${tip}
   <div class="rg-warn">⚠ 临时英雄：不入库、不出碎片，本局结束即清空</div>
@@ -13086,7 +13095,7 @@ function rogueBuffOffer(){
       </div>
     </button>`;
   };
-  modal(`<h2>✨ 第 ${ROGUE.layer} 层 · 选一个增益</h2>
+  modal(`<h2>第 ${ROGUE.layer} 层 · 选一个增益</h2>
   <p class="small mt8">每过一层都能白拿一个，增益在本局内一直叠加，退出即清空。</p>
   ${opts.map(card).join('')}
   <button class="btn ghost mt12" style="width:100%" id="rgSkipBuff">这次不要，直接开打</button>`);
@@ -13108,7 +13117,7 @@ function rogueEnterLayer(){
   const mapId = rogueNextMap();
   ROGUE.curMap = mapId;
   const map = MAPS.find(m=>m.id===mapId) || MAPS[0];
-  modal(`<h2>🎲 第 ${ROGUE.layer}/${ROGUE.MAX_LAYER} 层</h2>
+  modal(`<h2>第 ${ROGUE.layer}/${ROGUE.MAX_LAYER} 层</h2>
   <div class="card mt8">
     <div class="row"><div style="flex:1"><div class="small">地图</div><div style="font-weight:800">${map.name}${map.buffName?` <span class="small">${map.buffName}</span>`:''}</div></div>
     <div style="flex:1"><div class="small">敌人强度</div><div style="font-weight:800">×${(1+0.20*ROGUE.layer+0.012*ROGUE.layer*ROGUE.layer).toFixed(2)}</div></div></div>
@@ -13208,7 +13217,7 @@ function rogueEndBattle(win){
     try{ writeSaveData(currentSaveId(), D); }catch(e){}
     if(L >= ROGUE.MAX_LAYER){ rogueFinishAll(); return; }
     ROGUE.layer = L + 1;
-    modal(`<h2>🏆 第 ${L} 层通关</h2>
+    modal(`<h2>第 ${L} 层通关</h2>
     <div class="card mt8 small">
       <p>击杀 ${B.kills} · 答对 ${B.correct} 题 / 答错 ${B.wrong} 题 · 最高连对 ×${B.bestCombo||0}</p>
       <p>本层奖励：<b>免费抽卡 ×1</b> + <b>三选一增益</b>（娱乐模式不产点券/材料）</p>
@@ -13226,7 +13235,7 @@ function rogueEndBattle(win){
     const reached = Math.max(0, L);
     const best = D.rogueBest||0;
     ROGUE.active = false; ROGUE.started = 0;
-    modal(`<h2>💀 本局结束</h2>
+    modal(`<h2>本局结束</h2>
     <div class="card mt8 small">
       <p>在第 <b>${reached}</b> 层失守 · 历史最高第 <b>${best}</b> 层</p>
       <p>本局抽卡 ${ROGUE.drawn} 次 · 击杀 ${B.kills} · 答对 ${B.correct} / 答错 ${B.wrong}</p>
@@ -14626,7 +14635,7 @@ function hsOpenPanel(kind, extra){
         </div>`;}).join('')}</div>
       <div class="hs-p-foot"><span class="small">换来的素材直接进背包，不进家园仓库；抽卡券不在本店售卖。</span></div>`;
   } else if(kind==='craft'){
-    html = `<div class="hs-p-head"><b>🛠️ 工坊</b><button class="hs-x" data-hsclose="1">✕</button></div>
+    html = `<div class="hs-p-head"><b>工坊</b><button class="hs-x" data-hsclose="1">✕</button></div>
       <div class="hs-p-sub">两口锅同时开工，离线也算时间。</div>
       <div class="hs-jobs">${s.craft.length? s.craft.map((j,i)=>{
         const r=HS_RECIPES[j.r], left=j.t0+r.ms-Date.now(), done=left<=0;
@@ -14644,7 +14653,7 @@ function hsOpenPanel(kind, extra){
           <em>→ ${Object.entries(r.out).map(([x,n])=>`${HS_ITEMS[x].nm}×${n}`).join(' ')} · ${fmtMs(r.ms)}</em>
         </button>`;}).join('')}</div>`;
   } else if(kind==='ranch'){
-    html = `<div class="hs-p-head"><b>🐄 牧场</b><button class="hs-x" data-hsclose="1">✕</button></div>
+    html = `<div class="hs-p-head"><b>牧场</b><button class="hs-x" data-hsclose="1">✕</button></div>
       <div class="hs-p-sub">喂饱了产量翻倍；点动物也能摸摸它。</div>
       <div class="hs-pens">${s.pens.map((pen,i)=>{
         const a=HS_ANIMALS[pen.a];
@@ -14652,10 +14661,10 @@ function hsOpenPanel(kind, extra){
           const cost = HS_PEN_COST[i];
           return `<div class="hs-pen empty">
             <div class="pe-t">动物栏 ${i+1}</div>
-            <div class="pe-s">${cost? ('修好要 🪙 '+cost) : '空着'}</div>
+            <div class="pe-s">${cost? ('修好要 玉币 '+cost) : '空着'}</div>
             <div class="pe-b">
               ${cost? `<button class="btn ghost sm" data-hspen="${i}">修动物栏</button>`:''}
-              ${i===0||s.pens[i-1].a? Object.keys(HS_ANIMALS).map(k=>`<button class="hs-buy" data-hsanimal="${i}:${k}">${hsIco(HS_ANIMALS[k].prod,18)}${HS_ANIMALS[k].nm} 🪙${HS_ANIMALS[k].price}</button>`).join('') : '<span class="small">先养上前一栏</span>'}
+              ${i===0||s.pens[i-1].a? Object.keys(HS_ANIMALS).map(k=>`<button class="hs-buy" data-hsanimal="${i}:${k}">${hsIco(HS_ANIMALS[k].prod,18)}${HS_ANIMALS[k].nm} 玉币${HS_ANIMALS[k].price}</button>`).join('') : '<span class="small">先养上前一栏</span>'}
             </div>
           </div>`;
         }
@@ -14673,21 +14682,21 @@ function hsOpenPanel(kind, extra){
   } else if(kind==='neighbor'){
     const nid = extra;
     if(!nid){
-      html = `<div class="hs-p-head"><b>🚪 邻居家</b><button class="hs-x" data-hsclose="1">✕</button></div>
+      html = `<div class="hs-p-head"><b>邻居家</b><button class="hs-x" data-hsclose="1">✕</button></div>
         <div class="hs-p-sub">每天能摘 ${HS_STEAL_MAX} 次别人的菜，摘到的东西直接进你粮仓。</div>
         <div class="hs-nbs">${HS_NEIGHBORS.map(nb=>{
           const rec = hsNeighborFarm(nb.id);
           const ripe = rec.plots.filter(p=>!p.got && Date.now()>=p.t+HS_CROPS[p.c].ms).length;
           return `<button class="hs-nb" data-hsnb="${nb.id}">
-            <span class="nb-ava">${heroFace((HERO_MAP[nb.id]||{}), 'sm') || '👤'}</span>
+            <span class="nb-ava">${heroFace((HERO_MAP[nb.id]||{}), 'sm') || '邻居'}</span>
             <span class="nb-main"><b>${nb.nm}</b><small>${nb.tag}</small></span>
             <span class="nb-tag">${ripe? ('可摘 '+ripe) : '都在长'}</span>
           </button>`;}).join('')}</div>
-        <div class="hs-p-foot small">偷菜有概率被看家狗发现；被偷的邻居也会来你家转一圈 🐾</div>`;
+        <div class="hs-p-foot small">偷菜有概率被看家狗发现；被偷的邻居也会来你家转一圈</div>`;
     } else {
       const nb = HS_NEIGHBORS.find(x=>x.id===nid) || HS_NEIGHBORS[0];
       const rec = hsNeighborFarm(nid);
-      html = `<div class="hs-p-head"><b>🏡 ${nb.nm} 的农场</b><button class="hs-x" data-hsclose="1">✕</button></div>
+      html = `<div class="hs-p-head"><b>${nb.nm} 的农场</b><button class="hs-x" data-hsclose="1">✕</button></div>
         <div class="hs-p-sub">${nb.tag} · 今天还能摘 ${hsStealLeft()} 次</div>
         <div class="hs-nbgrid">${rec.plots.map((pl,i)=>{
           const c=HS_CROPS[pl.c], left=pl.t+c.ms-Date.now(), ready=left<=0;
@@ -14700,7 +14709,7 @@ function hsOpenPanel(kind, extra){
   } else if(kind==='quest'){
     const qs = s.quest.ids.map(id=>hsQuestDef(id));
     const doneN = s.quest.ids.filter(id=>s.quest.claimed[id]).length;
-    html = `<div class="hs-p-head"><b>📜 家园委托</b><button class="hs-x" data-hsclose="1">✕</button></div>
+    html = `<div class="hs-p-head"><b>家园委托</b><button class="hs-x" data-hsclose="1">✕</button></div>
       <div class="hs-p-sub">每天 ${qs.length} 件，做完领玉币；玉币用来开荒、买种子、买动物、修动物栏。</div>
       <div class="hs-quests">${qs.map(q=>{
         const prog = hsQuestProg(q.id), ok = prog>=q.need, got = s.quest.claimed[q.id];
@@ -14709,19 +14718,19 @@ function hsOpenPanel(kind, extra){
           <div class="q-main">
             <b>${q.nm}</b><small>${q.tip}</small>
             <div class="hs-bar"><i style="width:${Math.min(100,Math.round(prog/q.need*100))}%"></i></div>
-            <small class="q-prog">${prog}/${q.need} · 奖 🪙 ${q.coin}</small>
+            <small class="q-prog">${prog}/${q.need} · 奖 玉币 ${q.coin}</small>
           </div>
           ${got? '<span class="q-tag">已领</span>' : `<button class="btn sm ${ok?'orange':'ghost'}" data-hsq="${q.id}" ${ok?'':'disabled'}>领取</button>`}
         </div>`;}).join('')}</div>
       <div class="hs-p-foot small">今日已领 ${doneN}/${qs.length} · 明天 0 点刷新 · 现有的 ${s.coin||0} 玉币</div>`;
   } else if(kind==='help'){
-    html = `<div class="hs-p-head"><b>❓ 家园玩法</b><button class="hs-x" data-hsclose="1">✕</button></div>
+    html = `<div class="hs-p-head"><b>家园玩法</b><button class="hs-x" data-hsclose="1">✕</button></div>
       <div class="hs-help">
-        <p><b>农田</b>：荒地花玉币开新田；点空地选种子；作物会从幼苗长到成熟，熟了头上冒「✨可摘」。浇一次水催熟 12%，收成还会多给。</p>
+        <p><b>农田</b>：荒地花玉币开新田；点空地选种子；作物会从幼苗长到成熟，熟了头上冒「可摘」。浇一次水催熟 12%，收成还会多给。</p>
         <p><b>牧场</b>：动物栏养鸡鸭羊牛，它们会在圈里溜达。喂饲料产量翻倍；点动物能摸一摸。</p>
         <p><b>工坊</b>：玉米+白菜配饲料；麦子磨面粉、面粉+蛋烤面包；草莓+南瓜熬果酱；羊毛纺线。做好的东西在「仓库」里卖玉币。</p>
         <p><b>邻居</b>：每天 5 次去邻居家摘熟菜，18% 概率被狗发现。邻居也会来回访，可能留下饲料，也可能顺手摘你一颗。</p>
-        <p><b>玉币</b>：收获作物、摘邻居的菜会掉一点；主要靠「📜 委托」每天领。开荒、种子、动物、动物栏都花玉币（🪙），不用动你的玉币。</p>
+        <p><b>玉币</b>：收获作物、摘邻居的菜会掉一点；主要靠「委托」每天领。开荒、种子、动物、动物栏都花玉币，不用动你的玉币。</p>
         <p class="small">所有计时都按真实时间走，关掉游戏也在长。</p>
       </div>`;
   }
@@ -14805,8 +14814,8 @@ function hsTapPlot(i){
     <p class="small">${pl.w? '已经浇过水（催熟 12%，收成 +1）':'浇一次水：催熟 12%，收成多 1 个'}</p>
     <div class="row mt16">
       <button class="btn secondary" onclick="closeModal()">关闭</button>
-      ${pl.w?'':`<button class="btn" id="hsWaterOne">💧 浇水</button>`}
-      <button class="btn orange" id="hsRipenAll">⚡ 立刻成熟</button>
+      ${pl.w?'':`<button class="btn" id="hsWaterOne">浇水</button>`}
+      <button class="btn orange" id="hsRipenAll">立刻成熟</button>
     </div>`);
   const wb = document.getElementById('hsWaterOne');
   if(wb) wb.onclick = ()=>{ hsWater(i); closeModal(); };
@@ -14822,7 +14831,7 @@ function hsTapAnimal(i){
   if(!a) return;
   const st = HS_ANIMALS[pen.a];
   if(hsPenReady(pen)){ hsCollectPen(i); hsRenderHud(); return; }
-  hsPopText(hsPenSpot(i).x, hsPenSpot(i).y-40, '❤ 摸摸', '#e0567a');
+  hsPopText(hsPenSpot(i).x, hsPenSpot(i).y-40, '摸摸', '#e0567a');
   hsTickRev('pet',1);
   st.pet = (st.pet||0)+1;
   if(Math.random()<0.2){ hsInvAdd('feed',1); toast(a.nm+' 蹭了蹭你，掉了一点饲料'); }
@@ -14876,9 +14885,9 @@ function hsStartLoop(){
 window.ART_VER = 0;
 (function(){
   var t0 = performance.now();
-  var URIS = new Array(765);
+  var URIS = new Array(768);
   var PNG = {};
-  for(var i=0;i<765;i++){ URIS[i] = 'art/' + i + (PNG[i] ? '.png' : '.webp'); }
+  for(var i=0;i<768;i++){ URIS[i] = 'art/' + i + (PNG[i] ? '.png' : '.webp'); }
 
   var TOK = /^@@A(\d+)@@$/;
   var n = 0;
@@ -14901,6 +14910,7 @@ window.ART_VER = 0;
   try{ walk(ART_UI,0,seen); }catch(e){}
   try{ walk(ART_TOWER,0,seen); }catch(e){}
   try{ walk(ART_ITEM,0,seen); }catch(e){}
+  try{ walk(ART_ELEM,0,seen); }catch(e){}
   try{ walk(ART_TRE,0,seen); }catch(e){}
   try{ walk(HS_ART,0,seen); }catch(e){}
   try{ walk(ART_PET,0,seen); }catch(e){}
