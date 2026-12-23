@@ -714,6 +714,7 @@ body.land #page_shop .poolinfo .chips::-webkit-scrollbar{height:0}
 .echobar{margin-top:10px;padding:7px 10px;border-radius:12px;background:#F6EFDF;color:#8b8069;font-size:11.5px;font-weight:700;line-height:1.45;text-align:center;border:1.5px dashed #E3D3B2}
 .echobar.on{background:#FFF1D6;border:1.5px solid #E8A53C;color:#a06a12}
 .teamtip{text-align:center;color:#A8977C;margin-top:8px}
+.rgbi{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex:0 0 auto}
 .teamblock{margin-top:10px;padding:9px 11px;border-radius:12px;background:#FFF1EC;border:1.5px solid #F0BBA8;color:#A2411F;font-size:12.5px;font-weight:800;line-height:1.5;text-align:center}
 .btn.off,.btn:disabled{filter:grayscale(.75);opacity:.62;cursor:not-allowed}
 @media (min-width:820px){
@@ -2321,6 +2322,17 @@ function heroArtSrc(h){
   if(sk && D && D.skins && D.skins[h.id] && ART[sk.art]) return ART[sk.art];
   return ART[h.id] || '';
 }
+/* 通用无图徽章：名称首字，替代 emoji 图标 */
+function artBadge(name, cls){
+  const ch = String(name||'?').slice(0,1);
+  return `<span class="artbadge ${cls||''}">${ch}</span>`;
+}
+function artIcon(map, key, name, cls){
+  const src = map && map[key];
+  if(src) return `<img class="${cls||''}" src="${src}" alt="${name||''}">`;
+  return artBadge(name, cls);
+}
+(function(){var st=document.createElement('style');st.textContent='.artbadge{display:inline-flex;align-items:center;justify-content:center;font-weight:900;border-radius:9px;background:rgba(120,90,40,.12);color:#6b4f26;line-height:1}.artbadge.fgi{font-size:20px}';document.head.appendChild(st);})();
 function heroFace(h, cls){
   const src = (typeof heroThumbSrc==='function' ? heroThumbSrc(h) : '') || heroArtSrc(h);
   if(!src) return heroMini(h);
@@ -2336,7 +2348,8 @@ function heroFace(h, cls){
     +'.eico-ch{font-size:21px;font-weight:900;line-height:1;color:#F4EAD6}'
     +'.eico.el-emotion .eico-ch{color:#FFB3A0}'
     +'.eico.el-reason .eico-ch{color:#A9D2F2}'
-    +'.eico.el-memory .eico-ch{color:#D3BDFA}';
+    +'.eico.el-memory .eico-ch{color:#D3BDFA}'
+    +'.hart-fb{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:16px;font-size:30px;font-weight:900;color:#7a5a2e;background:linear-gradient(180deg,#FFEEC6,#F3D399);border:1px solid #E8C98A}';
   document.head.appendChild(st);
   document.addEventListener('error', function(e){
     var t=e.target;
@@ -2346,6 +2359,18 @@ function heroFace(h, cls){
       sp.textContent=String(t.alt||'?').slice(0,1);
       try{ t.replaceWith(sp); }catch(e2){}
     }
+  }, true);
+  // 通用图片兜底：任何图片加载失败都换首字徽章，避免浏览器破图图标
+  document.addEventListener('error', function(e){
+    var t=e.target;
+    if(!t || t.tagName!=='IMG' || t.dataset.fbBound) return;
+    t.dataset.fbBound='1';
+    var ch=String(t.alt||'?').slice(0,1);
+    var big=t.closest('.hd-art, .g-front, .hcard, .wrow, .fgplot, .seal-ic, .hs-item');
+    var sp=document.createElement('span');
+    sp.className=big?'hart-fb':'hmini fa';
+    sp.textContent=ch;
+    try{ t.replaceWith(sp); }catch(e2){}
   }, true);
 })();
 function heroMini(h, extra){
@@ -5175,7 +5200,7 @@ function fortTreeHTML(type){
     const q = pos(n);
     return `<div class="tnode ${cls}" style="left:${q.x}px;top:${q.y}px" data-tnode="${n.id}">
       ${pre ? '<span class="tnlock">🔒</span>' : ''}
-      <span class="tni">${n.ic || '⚙'}</span>
+      <span class="tni">${(n.nm||'?').slice(0,1)}</span>
       <span class="tnn">${n.nm}</span>
       <span class="tnc">${done ? '✔' : n.cost}</span>
     </div>`;
@@ -5189,8 +5214,8 @@ function fortNodeModal(id){
   const done = !!t.done[id];
   const preNm = (n.req && !t.done[n.req]) ? (fortNodeFind(n.req) || {}).node : null;
   const can = !done && !preNm && t.pts >= n.cost;
-  modal(`<h2>${n.ic || '⚙'} ${n.nm}</h2>
-    <div class="small" style="margin:-4px 0 10px">${hit.tree.ic} ${hit.tree.nm} · 消耗 ⚙${n.cost}</div>
+  modal(`<h2>${n.nm}</h2>
+    <div class="small" style="margin:-4px 0 10px">${hit.tree.nm} · 消耗 ⚙${n.cost}</div>
     <div style="background:#FFF9EC;border:1.5px solid #F0E4CB;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55;color:#4a3a22">${n.desc}</div>
     ${done ? '<div class="mndone" style="color:#3f7a2f">✔ 已研究，永久生效</div>'
       : preNm ? `<div class="mndone" style="color:#B4761C">🔒 需先研究「${preNm.nm}」</div>`
@@ -5238,7 +5263,7 @@ PAGES.fort = function(){
   <div class="card treepanel">
     <div class="techtabs">${Object.keys(TECH_TREES).map(k=>{
       const tr = TECH_TREES[k], got = tr.nodes.filter(n=>t.done[n.id]).length;
-      return `<button class="ttab ${k===type?'on':''}" data-ttab="${k}">${tr.ic} ${tr.nm}<i>${got}/${tr.nodes.length}</i></button>`;
+      return `<button class="ttab ${k===type?'on':''}" data-ttab="${k}">${tr.nm}<i>${got}/${tr.nodes.length}</i></button>`;
     }).join('')}</div>
     <div class="treewrap" id="treeWrap">${fortTreeHTML(type)}</div>
     <div class="treefoot">
@@ -5890,7 +5915,7 @@ PAGES.collection = function(){
   const seals = COLL_SEALS.map(s=>{
     const on = !!(D.seals||{})[s.id];
     return `<div class="seal ${on?'on':''}" title="${s.nm}：${s.ds}">
-      <div class="seal-ic">${SEAL_ART[s.id]?`<img src="${SEAL_ART[s.id]}" alt="">`:`<span class="seal-em">${s.ic}</span>`}<span class="seal-lk">${on?'':'🔒'}</span></div>
+      <div class="seal-ic">${SEAL_ART[s.id]?`<img src="${SEAL_ART[s.id]}" alt="">`:`<span class="seal-em">${(s.nm||'?').slice(0,1)}</span>`}<span class="seal-lk">${on?'':'🔒'}</span></div>
       <div class="seal-nm">${s.nm}</div>
       <div class="seal-ds">${s.ds}</div>
     </div>`;
@@ -6590,7 +6615,7 @@ function showGachaDetail(){
         <div class="gcard-name">${h.name}</div>
         <div class="gcard-meta">${ELEM_NAME[h.element]}属性${h.limited?' · 限定':''}</div>
         <div class="gcard-stars">${RARITY_OF(h)}</div>
-        <div class="gcard-skill">${h.skillIcon} ${h.skillName}</div>
+        <div class="gcard-skill">${h.skillName}</div>
         ${svOK?`<button class="gcard-sv" type="button" data-gsv="${h.id}">▶ 看技能演出</button>`:''}
       </div>
     </div>`;
@@ -6754,7 +6779,7 @@ function renderHeroDetail(id){
   const cardWeapon = `<div class="upcard">
     <div class="uptitle">🗡️ 武器 <span class="upstage">${wcur?wcur.nm:'未装备'}</span></div>
     <div class="upsub">武器不限类型，谁都能装；属性直接算进面板，特效在战斗里生效。</div>
-    ${wcur?`<div class="card mt8 small" style="border-left:3px solid #c2571f">${wcur.ic} <b>${wcur.nm}</b> · ${wcur.desc}<br><span style="color:#c2571f">特效「${wcur.fx}」</span> ${wcur.fxDesc}</div>
+    ${wcur?`<div class="card mt8 small" style="border-left:3px solid #c2571f"><b>${wcur.nm}</b> · ${wcur.desc}<br><span style="color:#c2571f">特效「${wcur.fx}」</span> ${wcur.fxDesc}</div>
       <div class="row mt8"><button class="btn secondary" style="flex:1" data-hwsel="${id}">换一把</button><button class="btn ghost" data-hwunequip="${id}">卸下</button></div>`
       :`<div class="card mt8 small">还没装武器。去家园工坊用矿石打一把，任何英雄都能装。</div>
         <button class="btn secondary mt8" style="width:100%" data-hwsel="${id}">装一把武器</button>`}
@@ -6802,20 +6827,20 @@ function renderHeroDetail(id){
 
   const hasVid = (function(){ try{ return window.hasSkillVideo(id); }catch(e){ return false; } })();
   const cardA = `<div class="upcard">
-    <div class="uptitle">⚔️ 主动技能 <span class="upstage">Lv.${A}/${SKILL_LV_MAX}</span></div>
+    <div class="uptitle">主动技能 <span class="upstage">Lv.${A}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">技能威力 <b>×${skillPowerMul(h).toFixed(2)}</b> · 冷却缩减 ${Math.round(cdCutOf(h)*100)}%</div>
     ${hasVid?`<button class="btn secondary" style="width:100%;margin-top:8px" data-sv="${id}">▶ 看技能演出</button>`:''}
     <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${skillEffectText(h)}</div>
-    <div class="mt8">${nodeRow('a', A, `📜 主动技能 10 级效果（已点 ${A} 级）`)}</div>
+    <div class="mt8">${nodeRow('a', A, `主动技能 10 级效果（已点 ${A} 级）`)}</div>
     ${A<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="a" ${shardOf(id)<aCost?'disabled':''}>升到 Lv.${A+1} · 碎片 ${aCost}</button>`
       :`<div class="updone">主动技能已满级</div>`}
   </div>`;
 
   const cardP = `<div class="upcard">
-    <div class="uptitle">🌿 被动技能 <span class="upstage">Lv.${P}/${SKILL_LV_MAX}</span></div>
+    <div class="uptitle">被动技能 <span class="upstage">Lv.${P}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">英雄攻击 +${((P-1)*0.6 + (P>=3?2:0) + (P>=6?6:0) + (P>=10?4:0)).toFixed(1)}%${P>=2?' · 答对额外回蓝 +3':''}${P>=4?' · 默契护连对':''}</div>
     <div class="card mt8 small"><b class="small" style="color:#8b8069">被动 / 主动说明书</b><br>${(h.desc&&h.desc[Math.min(2,Math.floor((A-1)/4))])||'（被动描述待补充）'}</div>
-    <div class="mt8">${nodeRow('p', P, `📜 被动技能 10 级效果（已点 ${P} 级）`)}</div>
+    <div class="mt8">${nodeRow('p', P, `被动技能 10 级效果（已点 ${P} 级）`)}</div>
     ${P<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="p" ${shardOf(id)<pCost?'disabled':''}>升到 Lv.${P+1} · 碎片 ${pCost}</button>`
       :`<div class="updone">被动技能已满级</div>`}
     ${(A>1||P>1)?`<button class="btn secondary mt8" style="width:100%" data-forget="${id}" ${matHave('forget')<1?'disabled':''}>💧 用忘情水重设技能（主动/被动都回 Lv.1 · 返还 70% 碎片）${matHave('forget')<1?' · 没有忘情水':''}</button>`:''}
@@ -7224,7 +7249,7 @@ PAGES.bestiary = function(){
     const abil = e.ability ? `<span class="echip ab">✦ ${({steal:'偷金币',revive:'复活一次',venom:'额外扣心',berserk:'残血加速',roar:'额外扣心',armor:'减伤',regenerate:'持续回血'})[e.ability]||e.ability}</span>` : '';
     const badge = e.isBoss?'<span class="ebadge boss">BOSS</span>':e.isElite?'<span class="ebadge elite">精英</span>':'';
     return `<div class="ecard">
-      <div class="eico el-${e.element||'none'}"><span class="eico-ch">${(e.name||'?').slice(0,1)}</span></div>
+      <div class="eico el-${e.element||'none'}">${e.emoji||'❓'}</div>
       <div style="flex:1;min-width:0">
         <div class="ename">${e.name}${badge}</div>
         <div class="emeta">${ELEM_CN[e.element]||''} · 基础血量 ${Math.round(300*(e.hpMul||1))} · 速度 ×${e.speedMul||1}</div>
@@ -7278,7 +7303,7 @@ PAGES.maps = function(){
       <div class="card mt8 small"><b>关卡强度 · 难度 ×${(1+Math.max(0,MAPS.findIndex(x=>x.id===m.id))*0.055).toFixed(2)}</b>
         <p class="mt8">推荐作为第 ${MAPS.findIndex(x=>x.id===m.id)+1} 关攻略；敌人血量与速度按区域序号递增。</p></div>
       <div class="card mt8 small"><b>场地 Buff · ${m.buffName}</b><p class="mt8">${m.buffDesc}</p></div>
-      ${boss?`<div class="ecard mt8"><div class="eico el-${boss.element||'none'}"><span class="eico-ch">${(boss.name||'?').slice(0,1)}</span></div>
+      ${boss?`<div class="ecard mt8"><div class="eico el-${boss.element||'none'}">${boss.emoji}</div>
         <div style="flex:1"><div class="ename">${boss.name}<span class="ebadge boss">特色 BOSS</span></div>
         <div class="emeta">${ELEM_CN[boss.element]} · 基础血量 ${Math.round(300*(boss.hpMul||1))}</div>
         <div class="etrait">${boss.trait}</div></div></div>`:''}
@@ -8562,7 +8587,7 @@ function farmPlant(idx){
   <p class="small">种子只花玉币，收成给木材、食粮和少量玉币。</p>
   <div class="farmpick">
     ${Object.entries(CROPS).map(([k,c])=>`<button class="fpk" data-pick="${k}" data-idx="${idx}">
-      <span class="fpki">${c.ic}</span>
+      <span class="fpki">${artIcon(HS_ART,k,c.nm)}</span>
       <b>${c.nm}</b>
       <small>${c.desc}</small>
       <em>种子 <i class="jadecoin"></i> ${c.seed}（现有 ${jadeHave()}）</em>
@@ -8607,7 +8632,7 @@ function farmBuyAnimal(penIdx){
   <p class="small">幼崽只花玉币，养好以后每轮都能收，不用重新买。</p>
   <div class="farmpick">
     ${Object.entries(ANIMALS).map(([k,a])=>`<button class="fpk" data-buyanimal="${k}" data-pen="${penIdx}">
-      <span class="fpki">${a.ic}</span>
+      <span class="fpki">${artIcon(HS_ART,k,a.nm)}</span>
       <b>${a.nm}</b>
       <small>${a.desc}</small>
       <em>幼崽 <i class="jadecoin"></i> ${a.buy}（现有 ${jadeHave()}）</em>
@@ -8718,7 +8743,7 @@ function pickWeapon(hid){
     const d = WEAPONS[w.def], own = weaponOwnerOf(w.u);
     const mine = (D.equip||{})[hid]===w.u;
     return `<button class="hpk" data-pickw="${w.u}" style="${mine?'border-color:#c2571f':''}">
-      <div style="font-size:22px;line-height:1.2">${d.ic}</div><b>${d.nm}</b>
+      <div style="font-size:22px;line-height:1.2">${artBadge(d.nm)}</div><b>${d.nm}</b>
       <small style="white-space:normal;line-height:1.25">${d.desc}</small>
       <small style="color:${own?'#a08a6a':'#4a7b34'}">${mine?'当前装备':(own?('在'+own+'手里'):'空闲')}</small>
     </button>`;
@@ -8747,7 +8772,7 @@ function pickHero(title, cb){
     return `<button class="hpk" data-pickhero="${id}">
       <img src="${heroThumbSrc(h)}" alt="">
       <b>${h.name}</b>
-      <small>${RARITY_OF(h)} · Lv.${heroLvOf(h)}${w?` · ${w.ic}`:''}</small>
+      <small>${RARITY_OF(h)} · Lv.${heroLvOf(h)}${w?` · ${w.nm}`:''}</small>
     </button>`;
   }).join('')}</div>
   <div class="row mt12"><button class="btn ghost" onclick="closeModal()">取消</button></div>`);
@@ -8872,7 +8897,7 @@ PAGES.farm = function(){
     const done = left <= 0;
     const pct = Math.min(100, Math.round((Date.now() - pl.t) / c.ms * 100));
     return `<div class="fgplot ${done?'ready':''}">
-      <div class="fgi">${c.ic}</div><div class="fgnm">${c.nm}</div>
+      <div class="fgi">${artIcon(HS_ART,pl.c,c.nm,'fgi')}</div><div class="fgnm">${c.nm}</div>
       ${done ? `<button class="btn orange sm mt6" data-hplot="${i}">收获</button>`
         : `<div class="fgbar"><i style="width:${pct}%"></i></div>
            <div class="fgleft" data-left="${pl.t + c.ms}">${farmFmt(left)}</div>`}
@@ -8895,7 +8920,7 @@ PAGES.farm = function(){
     const done = left <= 0;
     const pct = Math.min(100, Math.round((Date.now() - pen.t) / a.ms * 100));
     return `<div class="fgplot ${done?'ready':''}">
-      <div class="fgi">${a.ic}</div><div class="fgnm">${a.nm}</div>
+      <div class="fgi">${artIcon(HS_ART,pen.a,a.nm,'fgi')}</div><div class="fgnm">${a.nm}</div>
       ${done ? `<button class="btn orange sm mt6" data-hpen="${i}">收取</button>`
         : `<div class="fgbar"><i style="width:${pct}%"></i></div>
            <div class="fgleft" data-left="${pen.t + a.ms}">${farmFmt(left)}</div>`}
@@ -8910,7 +8935,7 @@ PAGES.farm = function(){
   const mineHtml = MINE_SPOTS.map((sp,i)=>{
     const s = mhome.spots[i];
     if(!s.miner){
-      return `<div class="fgplot empty"><div class="fgi">${sp.ic}</div><div class="fgnm">${sp.nm}</div>
+      return `<div class="fgplot empty"><div class="fgi">${(sp.nm||'?').slice(0,1)}</div><div class="fgnm">${sp.nm}</div>
         <div class="fgleft" style="margin-top:2px">${sp.desc}</div>
         <button class="btn sm mt6" data-mine="${i}">派遣</button></div>`;
     }
@@ -8919,7 +8944,7 @@ PAGES.farm = function(){
     const pct = Math.min(100, Math.round((Date.now() - s.t) / sp.ms * 100));
     const hn = HERO_MAP[s.miner] ? HERO_MAP[s.miner].name : '英雄';
     return `<div class="fgplot ${done?'ready':''}">
-      <div class="fgi">${sp.ic}</div><div class="fgnm">${sp.nm}</div>
+      <div class="fgi">${(sp.nm||'?').slice(0,1)}</div><div class="fgnm">${sp.nm}</div>
       <div class="fgleft" style="margin-top:0;color:#8B7A66">${hn}</div>
       ${done ? `<button class="btn orange sm mt6" data-mcollect="${i}">收取</button>`
         : `<div class="fgbar"><i style="width:${pct}%"></i></div>
@@ -8950,7 +8975,7 @@ PAGES.farm = function(){
     const left = D.forge.t + fw.ms - Date.now();
     const done = left <= 0;
     const pct = Math.min(100, Math.round((Date.now() - D.forge.t) / fw.ms * 100));
-    forgeHtml = `<div class="wsline"><span>${fw.ic} 正在打造 ${fw.nm}</span></div>
+    forgeHtml = `<div class="wsline"><span>${fw.nm} 正在打造 ${fw.nm}</span></div>
       ${done ? `<button class="btn orange sm mt8" data-forgecollect="1">取出武器</button>`
         : `<div class="fgbar mt8"><i style="width:${pct}%"></i></div>
            <div class="fgleft" data-left="${D.forge.t + fw.ms}">${farmFmt(left)}</div>`}`;
@@ -8959,7 +8984,7 @@ PAGES.farm = function(){
       <div class="wplans">${Object.entries(WEAPONS).map(([k,w])=>{
         const ok = Object.keys(w.cost).every(c=>matHave(c) >= w.cost[c]);
         return `<button class="wplan" data-forge="${k}" ${ok?'':'disabled'}>
-          <span class="wic">${w.ic}</span>
+          <span class="wic">${artBadge(w.nm)}</span>
           <b>${w.nm}</b>
           <small>${w.desc}</small>
           <em style="color:#c2571f">「${w.fx}」</em>
@@ -8970,7 +8995,7 @@ PAGES.farm = function(){
   const weaponsHtml = (D.weapons||[]).length ? (D.weapons||[]).map(w=>{
     const def = WEAPONS[w.def], owner = weaponOwnerOf(w.u);
     return `<div class="wrow">
-      <span class="wic">${def.ic}</span>
+      <span class="wic">${artBadge(def.nm)}</span>
       <div class="wmain"><b>${def.nm}</b><small>${def.desc}</small><small style="color:#c2571f">「${def.fx}」${def.fxDesc}</small></div>
       ${owner ? `<span class="wown">${owner}</span><button class="btn ghost sm" data-wunequip="${w.u}">卸下</button>`
               : `<button class="btn secondary sm" data-wequip="${w.u}">装备</button>`}
@@ -9202,7 +9227,7 @@ function startBattle(mapId, hard, endless){
     if(aff.pack)  B.packAdd = (B.packAdd||0) + (aff.pack|0);
     if(aff.regen) B.regen = Math.max(B.regen||0, aff.regen);
     if(aff.range) Object.keys(TOWER_RANGE_BASE).forEach(k=>{ TOWER_META[k].range = TOWER_RANGE_BASE[k]*aff.range; });
-    setTimeout(()=>{ if(B&&B.running) toast(`🌌 边境之外 第 ${layer} 层 · ${aff.ic} ${aff.nm}：${aff.ds}`, 3000); }, 700);
+    setTimeout(()=>{ if(B&&B.running) toast(`🌌 边境之外 第 ${layer} 层 · ${aff.nm}：${aff.ds}`, 3000); }, 700);
   }
   if(hard){
     const rule = hardRuleOf(bmap.id);
@@ -9547,7 +9572,6 @@ function renderSkillBtns(){
     const cost = Math.ceil(manaCostOf(h) * (isCap?1:1.25));
     const can = cd<=0 && B.mana>=cost;
     return `<button class="skillbtn" data-skill="${h.id}" ${can?'':'disabled'} title="${h.skillName} · ${skillTagOf(h)}">
-      <span class="sb-ico">${h.skillIcon}</span>
       <span class="sb-name">${h.skillName}</span>
       <span class="sb-tag">${skillTagOf(h)}${STACK_META[h.id]?` · ${STACK_META[h.id].name}${stackOf(h)}`:''}${isCap?'':' ·1.25×'}</span>
       <span class="sb-cost${B.mana<cost?' low':''}">⚡${cost}</span>
@@ -9603,7 +9627,7 @@ function castSkill(id){
     B.floats.push({text:'🎤 二重唱 · 追加一次', x:0.5, y:0.33, life:1.3, color:'#8a5fe8'});
   }
   if(c6){ B.mana = Math.min(B.manaMax, B.mana + 12); }   // 六命返还能量
-  B.floats.push({text:`${h.skillIcon} ${h.skillName}${tag?' · '+tag:''}${c6?' · 终焉 ×1.6':''}`, x:0.5, y:0.30, life:1.5, color:'#8a5fe8', big:true});
+  B.floats.push({text:`${h.skillName}${tag?' · '+tag:''}${c6?' · 终焉 ×1.6':''}`, x:0.5, y:0.30, life:1.5, color:'#8a5fe8', big:true});
   renderSkillBtns();
 }
 
@@ -11161,7 +11185,7 @@ function endlessCard(){
   return `<div class="secttitle mt8">🌌 边境之外 · 无尽层</div>
   <div class="card small" style="border-color:#d9b067">
     <div><b>已打穿 ${MAPS.length} 层</b>，城门之外再没有地图，只有越来越不讲理的一波波敌人。</div>
-    <div class="mt8">第 ${nxt} 层词缀：<b>${aff.ic} ${aff.nm}</b> · ${aff.ds}</div>
+    <div class="mt8">第 ${nxt} 层词缀：<b>${aff.nm}</b> · ${aff.ds}</div>
     <div class="mt8" style="color:#8b8069">每 10 层换一档词缀，敌人血量和速度同时继续爬；不计主线推进，只记你最深打到第几层。</div>
     <div class="mt8">历史最深：<b>${D.endlessBest||0} 层</b> · 用当前编队（${(D.team||[]).map(id=>HERO_MAP[id]?HERO_MAP[id].name:'').filter(Boolean).join('、')||'未编队'}）开打</div>
   </div>
@@ -11247,7 +11271,7 @@ function playStageRow(st){
   const left = playLeft(st.k);
   return `<div class="card pstage mt8" style="padding:12px 14px">
     <div class="row" style="align-items:center;gap:10px">
-      <div style="font-size:24px;width:34px;text-align:center;flex:0 0 34px">${st.ic}</div>
+      <div style="font-size:24px;width:34px;text-align:center;flex:0 0 34px">${artBadge(st.nm)}</div>
       <div style="flex:1;min-width:0">
         <div class="row" style="align-items:baseline;gap:6px">
           <div style="font-weight:800;font-size:15px">${st.nm}</div>
@@ -11394,7 +11418,7 @@ function renderMatch(){
   const m = MATCH; const ST = playStage(PLAY_STAGE);
   host.innerHTML = `
   <div class="card">
-    <div style="font-weight:800;font-size:16px">${ST.ic} ${ST.nm} · 单词配对</div>
+    <div style="font-weight:800;font-size:16px">${ST.nm} · 单词配对</div>
     <div class="small mt8">点两张卡配对：一张英文、一张中文。配对成功会变绿，全部 6 对配完就过关。</div>
     <div class="small mt8" style="color:#8b8069">已配对 ${m.done}/6 · 过关给 ${playRewardTxt(PLAY_STAGE)}</div>
   </div>
@@ -11451,7 +11475,7 @@ function renderCards(){
   const c = CARDS; const ST = playStage(PLAY_STAGE);
   host.innerHTML = `
   <div class="card">
-    <div style="font-weight:800;font-size:16px">${ST.ic} ${ST.nm} · 知识点翻牌</div>
+    <div style="font-weight:800;font-size:16px">${ST.nm} · 知识点翻牌</div>
     <div class="small mt8">一张一张翻开看，看完 6 张就记住了。翻牌不考核、不限时，随便看。</div>
     <div class="small mt8" style="color:#8b8069">已翻 ${c.opened}/6 · 过关给 ${playRewardTxt(PLAY_STAGE)}</div>
   </div>
@@ -11534,7 +11558,7 @@ function renderMath(){
   <div id="pmWrap">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center">
-        <div style="font-weight:800;font-size:16px">${ST.ic} ${ST.nm} · 口算冲刺</div>
+        <div style="font-weight:800;font-size:16px">${ST.nm} · 口算冲刺</div>
         <div class="small">⏱ <b id="pmTime">${m.left}</b>s</div>
       </div>
       <div class="small mt8">第 ${m.idx} 题 / ${m.total} · 已答对 <b>${m.right}</b> 道 · 答对 9 道达标</div>
@@ -12057,13 +12081,9 @@ function drawBattle(){
     ctx.lineWidth = m.def.isBoss ? 3 : 2;
     ctx.strokeStyle = m.def.isBoss ? '#e0483c' : (m.elite ? '#ffd76a' : col);
     ctx.stroke();
-    ctx.font = '900 ' + (((m.elite || m.def.isBoss ? 16 : 14) * es) | 0) + 'px system-ui,sans-serif';
+    ctx.font = ((m.elite || m.def.isBoss ? 17 : 14) * es | 0) + 'px sans-serif';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = m.def.isBoss ? '#FFD9A0' : '#F0E8D8';
-    ctx.fillText(String(m.def.name||'?').slice(0,1), x, y+0.5);
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = 'rgba(14,20,30,.58)';
+    ctx.fillText(m.def.emoji, x, y+5.5);
     // 朝向标记：沿路线切线的小箭头（转折路线上也永远指向前进方向）
     const pA = lanePos(m.lane, Math.max(0, m.progress-0.006)), pB = lanePos(m.lane, m.progress+0.006);
     let fx = (pB.x-pA.x)*W, fy = (pB.y-pA.y)*H;
@@ -12381,7 +12401,7 @@ function endBattle(win){
     ${beerGain?`<p>抽卡券：${itemIc('09','🍺')}<b>啤酒 ×${beerGain}</b>（首通奖励）</p>`:''}
     ${win && !firstClear?`<p class="small" style="color:#8b8069">重复刷同一层不再产抽卡券；点券也只有 25%。想攒券就往后推新层、打高难、做题</p>`:''}
     ${isEndless?`<p>🌌 边境之外 · 第 ${B.layer} 层 ${win?'通关':'失守'} · 历史最深 ${D.endlessBest||Math.max(0,(D.endlessLv||51)-1)} 层</p>
-      <p class="small" style="color:#8b8069">本层词缀：${B.endlessAffix?B.endlessAffix.ic+' '+B.endlessAffix.nm+' · '+B.endlessAffix.ds:''}（每 10 层换一档，同时敌人血量/速度继续爬）</p>`:''}
+      <p class="small" style="color:#8b8069">本层词缀：${B.endlessAffix?B.endlessAffix.nm+' · '+B.endlessAffix.ds:''}（每 10 层换一档，同时敌人血量/速度继续爬）</p>`:''}
     ${win && !isEndless?`<p>推进至第 ${Math.min(D.highestLayer, MAPS.length)} / ${MAPS.length} 层</p>`:''}
     ${win && !isEndless && B.layer>=MAPS.length?`<p style="color:#c07a1e"><b>🎉 全部 ${MAPS.length} 层通关</b>：后面还能重复推层刷材料、打各关高难，图鉴里能补收没打过的区域。</p>`:''}
     ${isHard?`<p style="color:#ff9c5a"><b>⚔ 高难模式通关</b> · ${B.hardRule?B.hardRule.text:''}</p><p>高难首通奖励：点券 +80 · <b>自选英雄碎片 ×1</b></p>`:''}
@@ -12464,18 +12484,18 @@ var ROGUE = {
 };
 /* 局内增益（每过一层三选一，可叠加） */
 const RG_BUFFS = [
-  {id:'atk',    nm:'机关淬火', ic:'🔥', ds:'所有塔伤害 +12%'},
-  {id:'rng',    nm:'视野开拓', ic:'🎯', ds:'所有塔射程 +8%'},
-  {id:'hp',     nm:'工事加固', ic:'🧱', ds:'塔的血量 +20%'},
-  {id:'gold',   nm:'金币调拨', ic:'💰', ds:'每层开局金币 +60'},
-  {id:'kill',   nm:'战场缴获', ic:'🪙', ds:'击杀金币 +25%'},
-  {id:'mana',   nm:'能量储备', ic:'⚡', ds:'开局能量 +30'},
-  {id:'volley', nm:'齐射强化', ic:'✨', ds:'答对齐射伤害 +25%'},
-  {id:'fire',   nm:'士气高涨', ic:'🕯', ds:'答对火力时长 +25%'},
-  {id:'heart',  nm:'城墙加固', ic:'🛡', ds:'城墙 +1 心（最多 +2）', max:2},
-  {id:'build',  nm:'廉价工事', ic:'🔨', ds:'造塔费用 -12%（最多 -36%）', max:3},
-  {id:'luck',   nm:'欧气附体', ic:'🍀', ds:'下一次抽卡必出 4★ 以上（一次性）'},
-  {id:'res',    nm:'共鸣回响', ic:'🔮', ds:'随机一位在队英雄共鸣 +1（一次性）'},
+  {id:'atk',    nm:'机关淬火', ch:'攻', c:'#F06A3A', ds:'所有塔伤害 +12%'},
+  {id:'rng',    nm:'视野开拓', ch:'程', c:'#3E7CB1', ds:'所有塔射程 +8%'},
+  {id:'hp',     nm:'工事加固', ch:'血', c:'#8A6D3B', ds:'塔的血量 +20%'},
+  {id:'gold',   nm:'金币调拨', ch:'金', c:'#C99A2E', ds:'每层开局金币 +60'},
+  {id:'kill',   nm:'战场缴获', ch:'赏', c:'#C99A2E', ds:'击杀金币 +25%'},
+  {id:'mana',   nm:'能量储备', ch:'能', c:'#8B5CF6', ds:'开局能量 +30'},
+  {id:'volley', nm:'齐射强化', ch:'射', c:'#3E7CB1', ds:'答对齐射伤害 +25%'},
+  {id:'fire',   nm:'士气高涨', ch:'火', c:'#E2553A', ds:'答对火力时长 +25%'},
+  {id:'heart',  nm:'城墙加固', ch:'墙', c:'#5FA866', ds:'城墙 +1 心（最多 +2）', max:2},
+  {id:'build',  nm:'廉价工事', ch:'造', c:'#6B7B8C', ds:'造塔费用 -12%（最多 -36%）', max:3},
+  {id:'luck',   nm:'欧气附体', ch:'运', c:'#5FA866', ds:'下一次抽卡必出 4★ 以上（一次性）'},
+  {id:'res',    nm:'共鸣回响', ch:'鸣', c:'#8B5CF6', ds:'随机一位在队英雄共鸣 +1（一次性）'},
 ];
 function rgBuffCount(id){ return (ROGUE.buffs && ROGUE.buffs[id]) || 0; }
 function rgBuffById(id){ return RG_BUFFS.find(b=>b.id===id); }
@@ -12501,7 +12521,7 @@ function rgBuffApplyInstant(b){
 function rgBuffListHtml(){
   const keys = RG_BUFFS.filter(b=>rgBuffCount(b.id)>0);
   if(!keys.length) return `<div class="small" style="color:#8b8069">还没有增益，每过一层都能三选一</div>`;
-  return `<div class="rg-quick">${keys.map(b=>`<span>${b.ic} ${b.nm}${rgBuffCount(b.id)>1?' ×'+rgBuffCount(b.id):''}</span>`).join('')}</div>`;
+  return `<div class="rg-quick">${keys.map(b=>`<span><b>${b.ch}</b> ${b.nm}${rgBuffCount(b.id)>1?' ×'+rgBuffCount(b.id):''}</span>`).join('')}</div>`;
 }
 function rogueOn(){ return !!(typeof ROGUE!=='undefined' && ROGUE && ROGUE.active); }
 function rogueSkillBonus(id){ return rogueOn() ? (ROGUE.res[id]||0) : 0; }
@@ -13057,7 +13077,7 @@ function rogueBuffOffer(){
     const cnt = rgBuffCount(b.id);
     return `<button class="card mt8" data-buff="${b.id}" style="width:100%;text-align:left;padding:12px 13px">
       <div class="row" style="align-items:center">
-        <div style="font-size:24px;width:34px;text-align:center">${b.ic}</div>
+        <div class="rgbi" style="color:${b.c};background:${b.c}1f">${b.ch}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:900;font-size:14.5px">${b.nm}${cnt?` <span class="small" style="color:#b06a1e">已有 ×${cnt}</span>`:''}</div>
           <div class="small" style="margin-top:2px">${b.ds}</div>
@@ -13550,10 +13570,11 @@ const HS_STEAL_MAX = 5;                                    // 每日偷菜次数
 const ART_HS = HS_ART;   // 构建期注入 {wheat:dataURL, ...}
 const HS_IMG = {};
 function hsIco(k, sz){
-  const a = ART_HS[k] || ART_HS[HS_CROPS[k] ? k : k];
-  if(!a) return '';
+  const a = ART_HS[k];
   const z = sz || 22;
-  return `<img class="hsico" src="${a}" style="width:${z}px;height:${z}px" alt="">`;
+  if(a) return `<img class="hsico" src="${a}" style="width:${z}px;height:${z}px" alt="">`;
+  const nm = (HS_ITEMS[k]&&HS_ITEMS[k].nm)||(HS_CROPS[k]&&HS_CROPS[k].nm)||(k||'?');
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;font-weight:900;width:${z}px;height:${z}px;border-radius:8px;background:rgba(120,90,40,.12);color:#6b4f26;font-size:${Math.round(z*0.6)}px">${String(nm).slice(0,1)}</span>`;
 }
 function hsImg(k){
   if(!ART_HS[k]) return null;
@@ -14507,7 +14528,7 @@ function hsDrawAnimals(ctx, v, now){
         ctx.drawImage(pim, cx-iw/2, cy-91+bob, iw, ih);
       } else {
         ctx.font='16px system-ui'; ctx.textAlign='center';
-        ctx.fillText(HS_ITEMS[a.prod].ic, cx, cy-83+bob);
+        ctx.fillText((HS_ITEMS[a.prod].nm||'?').slice(0,1), cx, cy-83+bob);
       }
       ctx.restore();
     } else if(!pen.fed){
@@ -14684,7 +14705,7 @@ function hsOpenPanel(kind, extra){
       <div class="hs-quests">${qs.map(q=>{
         const prog = hsQuestProg(q.id), ok = prog>=q.need, got = s.quest.claimed[q.id];
         return `<div class="hs-q ${got?'got':(ok?'done':'')}">
-          <span class="q-ic">${q.ic}</span>
+          <span class="q-ic">${artBadge(q.nm)}</span>
           <div class="q-main">
             <b>${q.nm}</b><small>${q.tip}</small>
             <div class="hs-bar"><i style="width:${Math.min(100,Math.round(prog/q.need*100))}%"></i></div>
