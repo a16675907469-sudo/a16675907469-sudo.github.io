@@ -3078,7 +3078,14 @@ async function _inflateRaw(u8){
   return new Uint8Array(await new Response(ds.readable).arrayBuffer());
 }
 async function saveCodeOf(d){
-  const s=JSON.stringify(d||D);
+  /* 换机码不带错题本：错题是中文长文本，占整段码的一半以上；新设备上空着不影响任何功能 */
+  let _src = d||D;
+  try{
+    const _c = JSON.parse(JSON.stringify(_src));
+    _c.wrongBook = []; _c.wrongDay = ''; _c.wrongStudied = 0;
+    _src = _c;
+  }catch(e){}
+  const s=JSON.stringify(_src);
   if(window.CompressionStream){
     try{ return 'BSC2:'+_b64uEnc(await _deflateRaw(new TextEncoder().encode(s))); }catch(e){}
   }
@@ -3170,6 +3177,7 @@ async function openTransfer(){
     ① 点下面的绿色按钮「发到微信」<br>
     ② 微信里发给「文件传输助手」，或者发给老师<br>
     ③ 新手机打开游戏 → 登录页点「📥 导入换机码」→ 粘贴
+    <div style="margin-top:6px;color:#8b7a62">换机码只搬游戏进度，<b>不含错题本</b>（错题是长文本，塞进去码会长一倍）。错题也要一起搬，就点下面的「📎 存成文件」，把文件发过去，一样能导入。</div>
   </div>
   <textarea id="trCode" readonly style="width:100%;height:86px;font-size:11px;line-height:1.35;border-radius:12px;border:1.5px solid #E2D3B8;padding:8px;margin-top:10px;resize:none;background:#FFFDF7">生成中…</textarea>
   <div class="small center mt8" id="trLen" style="color:#8b7a62"></div>
