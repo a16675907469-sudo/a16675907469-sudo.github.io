@@ -860,6 +860,7 @@ input:focus,select:focus{border-color:var(--green)}
 .tab.on{background:#FFB347;color:#5a3a12;box-shadow:0 3px 0 #D98E1F}
 .walletbar{display:flex;gap:8px;margin-bottom:12px}
 .walletbar span{flex:1;text-align:center;background:#FFFDF8;border:2px solid #fff;border-radius:14px;padding:8px 4px;font-size:13px;font-weight:700;color:#6b5638;box-shadow:0 4px 10px rgba(120,95,60,.10)}
+.grtag{display:none;font-size:10.5px;font-weight:800;color:#8a7752;background:#F3E9D4;border-radius:8px;padding:1px 7px;line-height:1.5;flex:0 0 auto}
 .secttitle{margin:16px 0 10px;font-size:15px;font-weight:800;color:#6b5638}
 .matgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .matcard{background:#FFFDF8;border:2px solid #fff;border-radius:18px;padding:10px 8px;text-align:center;box-shadow:0 6px 14px rgba(120,95,60,.12)}
@@ -1667,6 +1668,37 @@ html:not(.art-ready) img{opacity:0}img{transition:opacity .2s}
 .ic16{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:2px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
 
 /* ===== 娱乐中心 / 英雄对战 ===== */
+/* 素材关：横屏改两列紧凑网格，四关一屏看完 */
+body.land .grtag{display:inline-block}
+@media (max-height:560px){
+  body.land #page_modes.learn-grid > .learnhead{display:none}
+  body.land #page_modes.learn-grid > .learnprog{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:7px 14px}
+  body.land #page_modes.learn-grid > .learnprog>div:nth-child(2){display:none}
+  body.land #page_modes.learn-grid > .learnprog>button{margin-top:0!important}
+  body.land #page_modes.learn-grid{gap:8px 12px}
+}
+body.land #page_modes.learn-grid.active{column-count:unset!important;column-width:auto!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-content:start;max-width:1180px!important}
+body.land #page_modes.learn-grid > .learnprog,
+body.land #page_modes.learn-grid > .learnhead,
+body.land #page_modes.learn-grid > .tabs,
+body.land #page_modes.learn-grid > .secttitle,
+body.land #page_modes.learn-grid > div[style*="height:16px"]{grid-column:1/-1}
+body.land #page_modes.learn-grid > *{margin-bottom:0!important}
+body.land #page_modes.learn-grid > .learnprog{padding:10px 14px}
+body.land #page_modes.learn-grid > .learnprog div:first-child{font-size:14px!important}
+body.land #page_modes.learn-grid > .learnhead{padding:9px 14px}
+body.land #page_modes.learn-grid > .learnhead .small{font-size:11.5px;line-height:1.45;margin-top:4px!important}
+body.land #page_modes.learn-grid > .secttitle{display:none}
+body.land #page_modes.learn-grid > .learnprog{display:block}
+body.land #page_modes.learn-grid > .learnprog>div:nth-child(2){font-size:11.5px!important;margin-top:2px!important}
+body.land #page_modes.learn-grid > .learnprog>button{width:auto!important;margin-top:6px!important;padding:5px 14px!important;font-size:12px!important}
+body.land #page_modes.learn-grid > .pstage{padding:9px 12px!important}
+body.land #page_modes.learn-grid > .pstage>div{gap:8px!important}
+body.land #page_modes.learn-grid > .pstage .small{font-size:11.5px!important;line-height:1.5}
+body.land #page_modes.learn-grid > .pstage button[data-play]{padding:6px 16px!important;font-size:12.5px!important}
+body.land #page_modes.learn-grid > .pstage button[data-sweep]{padding:5px 10px!important;font-size:11.5px!important}
+body.land #page_modes.learn-grid > div[style*="height:16px"]{display:none}
 body.land #page_modes.duel-wide{max-width:min(100%,1080px)!important}
 body.land #page_modes.duel-wide > .duel-wrap{column-span:all}
 body.land #page_modes.duel-wide > .card{break-inside:avoid}
@@ -10892,7 +10924,7 @@ function renderModes(){
   if(MODE_TAB === 'rogue'){
     body = funHubBody();
   } else if(MODE_TAB === 'learn'){
-    body = `<div class="card">
+    body = `<div class="card learnhead">
       <div style="font-weight:800;font-size:15px">🎯 素材关 · 只养两样东西</div>
       <div class="small mt8"><b>经验卷轴关</b>（知识点）喂英雄历练等级；<b>属性结晶关</b>喂每 20 级的突破：语文出诗词成语换情感结晶、数学出口算换理性结晶、英语出单词换记忆结晶。</div>
       <div class="small mt8" style="color:#8b8069">每关每天 2 次 · 木材和矿石在「家园」种田挖矿拿 · 🎫 扫荡券可直接代刷</div>
@@ -10930,8 +10962,9 @@ function renderModes(){
 
   const _pgm = document.getElementById('page_modes');
   if(_pgm) _pgm.classList.toggle('duel-wide', MODE_TAB==='rogue' && FUN_TAB==='duel');
+  if(_pgm) _pgm.classList.toggle('learn-grid', MODE_TAB==='learn');
   document.getElementById('page_modes').innerHTML = `
-  <div class="card">
+  <div class="card learnprog">
     <div style="font-weight:800;font-size:16px">当前进度：最高第 ${Math.min(D.highestLayer, MAPS.length)} / ${MAPS.length} 层${(D.endlessBest||0)>0?` · 边境之外最深 ${D.endlessBest} 层`:''}</div>
     <div class="small mt8">出题设定：${subjName} · ${GRADE_CN[q.grade]||''} · ${uN? uN+' 个单元（题库 '+qN+' 道 + 自动出题）':'还没选单元'}</div>
     <button class="btn secondary mt8" style="width:100%" id="editSetup">改出题设定（科目 / 年级 / 单元）</button>
@@ -11061,12 +11094,13 @@ function playHaveTxt(k){
 }
 function playStageRow(st){
   const left = playLeft(st.k);
-  return `<div class="card mt8" style="padding:12px 14px">
+  return `<div class="card pstage mt8" style="padding:12px 14px">
     <div class="row" style="align-items:center;gap:10px">
       <div style="font-size:24px;width:34px;text-align:center;flex:0 0 34px">${st.ic}</div>
       <div style="flex:1;min-width:0">
         <div class="row" style="align-items:baseline;gap:6px">
           <div style="font-weight:800;font-size:15px">${st.nm}</div>
+          <span class="grtag">${st.grp==='scroll'?'📜 经验':'💠 结晶'}</span>
           <div class="small" style="color:#a89b84;font-size:12px">剩 ${left} 次</div>
         </div>
         <div class="small" style="margin-top:1px;color:#8b8069">过关给 <b>${playRewardTxt(st.k)}</b> · ${playHaveTxt(st.k)}</div>
