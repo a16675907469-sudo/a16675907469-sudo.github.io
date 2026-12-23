@@ -12027,7 +12027,11 @@ function duelStart(){
   const me = DUEL_PICK.slice(0,3).map(duelMake).filter(Boolean);
   if(me.length<3){ toast('先选满 3 个英雄'); return; }
   const used = {}; me.forEach(h=>used[h.id]=1);
-  const pool = HEROES.filter(h=>!used[h.id]);
+  // 对手按你的强度配：星级差不超过 1，避免新手 R 队撞上 SSR
+  const myAvg = me.reduce((n,h)=>n+(h.star||3),0)/3;
+  let pool = HEROES.filter(h=>!used[h.id] && Math.abs((h.star||3)-myAvg)<=1);
+  if(pool.length<3) pool = HEROES.filter(h=>!used[h.id] && Math.abs((h.star||3)-myAvg)<=2);
+  if(pool.length<3) pool = HEROES.filter(h=>!used[h.id]);
   const foe = [];
   while(foe.length<3 && pool.length){
     const i = Math.floor(Math.random()*pool.length);
