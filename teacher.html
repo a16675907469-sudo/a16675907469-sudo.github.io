@@ -14560,29 +14560,29 @@ function hsRenderHud(){
   if(!hud) return;
   hud.innerHTML = `
     <div class="hs-hud-left">
-      <div class="hs-title">🏡 我的农场</div>
-      <div class="hs-pill hs-coin">🪙 ${s.coin||0}</div>
-      <div class="hs-pill">🌾 可摘 ${ripe}</div>
-      <div class="hs-pill">🐔 可收 ${pens}</div>
-      <div class="hs-pill">🤫 偷菜 ${left}/${HS_STEAL_MAX}</div>
+      <div class="hs-title">我的农场</div>
+      <div class="hs-pill hs-coin"><i class="jadecoin"></i>${s.coin||0}</div>
+      <div class="hs-pill">可摘 ${ripe}</div>
+      <div class="hs-pill">可收 ${pens}</div>
+      <div class="hs-pill">偷菜 ${left}/${HS_STEAL_MAX}</div>
     </div>
     <div class="hs-hud-right">
-      <button class="hs-btn ${hsQuestClaimable()?'hot':''}" data-hs="quest">📜 委托${hsQuestClaimable()?(' '+hsQuestClaimable()):''}</button>
-      <button class="hs-btn" data-hs="neighbor">🚪 邻居家</button>
-      <button class="hs-btn" data-hs="craft">🛠️ 工坊</button>
-      <button class="hs-btn" data-hs="ranch">🐄 牧场</button>
-      <button class="hs-btn" data-hs="bag">🎒 仓库</button>
-      <button class="hs-btn" data-hs="shop">🏪 商店</button>
+      <button class="hs-btn ${hsQuestClaimable()?'hot':''}" data-hs="quest">委托${hsQuestClaimable()?(' '+hsQuestClaimable()):''}</button>
+      <button class="hs-btn" data-hs="neighbor">邻居家</button>
+      <button class="hs-btn" data-hs="craft">工坊</button>
+      <button class="hs-btn" data-hs="ranch">牧场</button>
+      <button class="hs-btn" data-hs="bag">仓库</button>
+      <button class="hs-btn" data-hs="shop">商店</button>
     </div>`;
 }
 function hsRenderBar(){
   const bar = document.getElementById('hsBar'); if(!bar) return;
   bar.innerHTML = `
-    <button class="hs-act" data-hs="seed">🌱 播种</button>
-    <button class="hs-act" data-hs="water">💧 一键浇水</button>
-    <button class="hs-act orange" data-hs="harvest">🧺 一键收获</button>
-    <button class="hs-act" data-hs="plow">🧱 开新田</button>
-    <button class="hs-act" data-hs="help">❓ 玩法</button>`;
+    <button class="hs-act" data-hs="seed">播种</button>
+    <button class="hs-act" data-hs="water">一键浇水</button>
+    <button class="hs-act orange" data-hs="harvest">一键收获</button>
+    <button class="hs-act" data-hs="plow">开新田</button>
+    <button class="hs-act" data-hs="help">玩法</button>`;
 }
 function hsRenderPanel(){
   hsRenderHud();
@@ -14598,19 +14598,19 @@ function hsOpenPanel(kind, extra){
   const s = hsState();
   let html = '';
   if(kind==='seed'){
-    html = `<div class="hs-p-head"><b>🌱 种子袋</b><button class="hs-x" data-hsclose="1">✕</button></div>
+    html = `<div class="hs-p-head"><b>种子袋</b><button class="hs-x" data-hsclose="1">✕</button></div>
       <div class="hs-p-sub">点一种种子，再点空地播种；直接点也能自动找第一块空地。</div>
       <div class="hs-seeds">${Object.entries(HS_CROPS).map(([k,c])=>`
         <button class="hs-seed" data-hsseed="${k}" ${hsCoin()<c.seed?'disabled':''}>
           <span class="ic">${hsIco(k,26)}</span>
           <b>${c.nm}</b>
           <small>${Math.round(c.ms/60000*10)/10} 分钟 · 产 ${c.out}</small>
-          <em>🪙 ${c.seed}</em>
+          <em>玉币 ${c.seed}</em>
         </button>`).join('')}</div>`;
   } else if(kind==='bag'){
     const keys = Object.keys(s.inv).filter(k=>s.inv[k]>0);
-    html = `<div class="hs-p-head"><b>🎒 粮仓</b><button class="hs-x" data-hsclose="1">✕</button></div>
-      ${keys.length? `<div class="hs-grid2">${keys.map(k=>`<div class="hs-item"><span>${HS_ITEMS[k]?hsIco(k,26):'❓'}</span><b>${HS_ITEMS[k]?HS_ITEMS[k].nm:k}</b><em>×${s.inv[k]}</em></div>`).join('')}</div>`
+    html = `<div class="hs-p-head"><b>粮仓</b><button class="hs-x" data-hsclose="1">✕</button></div>
+      ${keys.length? `<div class="hs-grid2">${keys.map(k=>`<div class="hs-item"><span>${HS_ITEMS[k]?hsIco(k,26):'?'}</span><b>${HS_ITEMS[k]?HS_ITEMS[k].nm:k}</b><em>×${s.inv[k]}</em></div>`).join('')}</div>`
         : `<div class="hs-empty">还什么都没有，去种点东西吧</div>`}
       <div class="hs-p-foot">
         <button class="btn sm" data-hssell="all" ${keys.length?'':'disabled'}>全部卖成玉币</button>
@@ -14618,7 +14618,7 @@ function hsOpenPanel(kind, extra){
       </div>`;
   } else if(kind==='shop'){
     const st = hsShopState();
-    html = `<div class="hs-p-head"><b>🏪 家园商店</b><button class="hs-x" data-hsclose="1">✕</button></div>
+    html = `<div class="hs-p-head"><b>家园商店</b><button class="hs-x" data-hsclose="1">✕</button></div>
       <div class="hs-p-sub">用富余的玉币换素材：<b>玉币的主用途仍是扩建家园</b>，这里只消化多出来的部分。每周一 0 点刷新。</div>
       <div class="hs-shopbar"><span class="jade-pill"><i class="jadecoin"></i><b>${D.jade||0}</b></span>
         <span class="small">本周已换 ${Object.keys(st.n).reduce((a,k)=>a+st.n[k],0)} 次</span></div>
