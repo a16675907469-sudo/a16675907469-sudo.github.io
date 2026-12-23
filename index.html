@@ -6002,7 +6002,7 @@ PAGES.team = function(fromSetup){
       ${fromSetup
         ? `<button class="btn" id="startBattle" style="width:100%;padding:14px;margin-top:12px" ${D.team.length?'':'disabled'}>开始战斗 · ${(!D.tutorialDone && D.highestLayer<=1)?'教学层免费':'⚡'+STAMINA_COST.battle}</button>`
         : `<button class="btn orange" id="goFight" style="width:100%;padding:13px;margin-top:12px">⚔️ 去开战（自动用默认编队）</button>`}
-      <p class="small teamtip">第 1 位是队长：只有队长能放主动技能，被动也只算队长的</p>
+      <p class="small teamtip">3 名英雄的主动、被动都会生效<br>第 1 位是队长：耗能 1×、冷却 1×<br>队员也能放主动：耗能 1.25×、冷却 1.15×</p>
     </div>
     <div class="presetbox"${fromSetup?' style="display:none"':''}>
         <div class="tp-head"><b>常用编队</b><span>存 3 组，进战自动摆好默认的</span></div>
@@ -9004,7 +9004,8 @@ function startBattle(mapId, hard, endless){
   const layer = endless ? Math.max(MAPS.length+1, D.endlessLv || (MAPS.length+1)) : Math.min(D.highestLayer, MAPS.length);
   const freeTutorial = !endless && !D.tutorialDone && layer <= 1;   // 教学层（第 1 层）只免一次体力
   if(!freeTutorial && !staminaSpend(STAMINA_COST.battle, endless ? '无尽层' : '推一层')) return;
-  const team = D.team.map(id=>HERO_MAP[id]);
+  const team = D.team.map(id=>HERO_MAP[id]).filter(Boolean);   // 过滤掉已不存在的英雄 id，避免队伍出现空位导致报错
+  if(!team.length) team.push(HERO_MAP['detective'] || HEROES[0]);
   // 玩家选定的地图优先；未选则按层数顺序推进（越往后越难），不再随机跳图
   const bmap = endless
     ? (MAPS.find(m=>m.id===mapId) || MAPS[Math.floor(Math.random()*MAPS.length)])
@@ -10765,20 +10766,21 @@ function answer(k, btn){
       }
     }
     // ---- 技能命座：答题直接改写手感 ----
-    const capH = B.team[0];
-    if(capH){
-      const _A = heroSkillLv(capH), _P = heroPassiveLv(capH);
-      if(_A>=2 && B.skillCd){ B.skillCd[capH.id] = Math.max(0, (B.skillCd[capH.id]||0) - 1000); }   // 二命·疾咏：答对减 CD
-      if(_P>=2){ B.mana = Math.min(B.manaMax, B.mana + 3); }                                          // 被动二命·勤勉
-      if(_A>=4 && B.skillActive && B.skillActive[capH.id] && B.skillActive[capH.id].until > B.time){  // 四命·共鸣：技能窗口内追加齐射
-        B.monsters.forEach(m=>{ if(m.alive) hitEnemy(m, volley, capH.element||'reason', 'skill'); });
+    if(B.team && B.team.length){
+      B.team.forEach(h=>{                                   // 二命·疾咏：队里谁点出来，答对就给谁减 CD
+        if(heroSkillLv(h)>=2 && B.skillCd){ B.skillCd[h.id] = Math.max(0, (B.skillCd[h.id]||0) - 1000); }
+      });
+      if(B.team.some(h=>heroPassiveLv(h)>=2)) B.mana = Math.min(B.manaMax, B.mana + 3);   // 被动二命·勤勉（不叠加）
+      const _burst = B.team.find(h=>heroSkillLv(h)>=4 && B.skillActive && B.skillActive[h.id] && B.skillActive[h.id].until > B.time);
+      if(_burst){                                            // 四命·共鸣：技能窗口内追加齐射（每人窗口独立生效）
+        B.monsters.forEach(m=>{ if(m.alive) hitEnemy(m, volley, _burst.element||'reason', 'skill'); });
       }
     }
   } else {
     B.wrong++;
-    const capD = B.team[0];
+    const capD = B.team.find(h=>heroPassiveLv(h)>=4);
     let guarded = false;
-    if(capD && heroPassiveLv(capD)>=4){          // 被动四命·默契：每局 2 次不断连对
+    if(capD){                                    // 被动四命·默契：每局 2 次不断连对（队里谁点出来都算）
       if(B.comboGuard===undefined) B.comboGuard = 2;
       if(B.comboGuard>0 && (B.combo||0)>0){ B.comboGuard--; guarded = true; }
     }
