@@ -1321,11 +1321,11 @@ button.matcard{font-family:inherit;text-align:center;cursor:pointer;width:100%;d
 .wallhd h2{margin:0 0 2px;font-size:20px;color:#4A3A28}
 .wallbd{flex:1 1 auto;overflow:auto;padding:6px 16px 12px}
 .wallgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.wallcard{position:relative;height:110px;border-radius:14px;background-size:cover;background-position:center;box-shadow:0 6px 14px rgba(90,70,45,.28);transition:transform .3s;background-color:#E9E1D1}
-.wallcard .wallsym{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:34px;opacity:.5;z-index:2}
-.wallcard span{position:absolute;left:9px;bottom:7px;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.wallcard::after{content:'';position:absolute;inset:0;border-radius:14px;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(10,8,6,.6))}
-.wallcard span{z-index:2}
+.wallmask .wallcard{position:relative;height:110px;border-radius:14px;background-size:cover;background-position:center;box-shadow:0 6px 14px rgba(90,70,45,.28);transition:transform .3s;background-color:#E9E1D1}
+.wallmask .wallcard .wallsym{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:34px;opacity:.5;z-index:2}
+.wallmask .wallcard span{position:absolute;left:9px;bottom:7px;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.wallmask .wallcard::after{content:'';position:absolute;inset:0;border-radius:14px;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(10,8,6,.6))}
+.wallmask .wallcard span{z-index:2}
 .wallft{padding:10px 16px 18px;display:flex;gap:10px;flex:0 0 auto}
 .cdmin{height:68px;border-radius:11px;display:flex;align-items:flex-end;padding:6px 8px;background-size:cover;background-position:center 18%;position:relative;overflow:hidden}
 .cdmin::after{content:'';position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62));pointer-events:none}
@@ -1464,11 +1464,28 @@ body.land #page_heroes .filtercard .fcount{grid-column:1/-1}
 body.land #page_heroes .hgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;overflow:visible;max-height:none}
 /* 防御工事：上排（科技点/城墙）+ 下方整幅科技树，整页铺满不滚动 */
 body.land #page_fort.active{column-count:unset!important;column-width:auto!important;max-width:1420px;
-  display:flex!important;flex-direction:column;height:calc(100vh - 108px);padding-bottom:6px}
-body.land #page_fort .forttop{grid-template-columns:300px minmax(0,1fr)}
-body.land #page_fort .treepanel{padding:10px 14px 8px;flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
-body.land #page_fort .treewrap{height:auto;flex:1;min-height:230px}
-body.land #page_fort .fortnote{display:none}
+  display:block!important;height:auto!important;padding-bottom:14px}
+body.land #page_fort .forttop{grid-template-columns:320px minmax(0,1fr);align-items:start;gap:12px}
+body.land #page_fort .wallcard{height:auto}
+body.land #page_fort .treepanel{padding:10px 14px 8px;display:block;margin-bottom:10px}
+body.land #page_fort .treewrap{height:520px;min-height:0}
+body.land #page_fort .skinrow{grid-template-columns:repeat(auto-fit,minmax(150px,180px));justify-content:center}
+body.land #page_fort .skcell{min-height:128px}
+body.land #page_fort .skcell img{height:88px}
+/* 宽屏横屏：左皮肤 / 右科技树两栏，一屏看完不用滚 */
+@media (min-width:900px){
+  body.land #page_fort.active{display:grid!important;grid-template-columns:clamp(260px,26vw,330px) minmax(0,1fr);
+    grid-template-rows:auto auto auto;gap:12px;align-content:start;padding-bottom:96px}
+  body.land #page_fort .forttop{grid-column:1/-1;grid-row:1;margin-bottom:0}
+  body.land #page_fort .skinpanel{grid-column:1;grid-row:2;margin:0;align-self:start}
+  body.land #page_fort .treepanel{grid-column:2;grid-row:2;margin:0}
+  body.land #page_fort .skinhead{display:block;line-height:1.45}
+  body.land #page_fort .skinhead .small{display:block;margin-top:2px}
+  body.land #page_fort .skinrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body.land #page_fort .skcell{min-height:118px}
+  body.land #page_fort .treewrap{height:max(440px,calc(100vh - 340px))}
+  body.land #page_fort .fortnote{grid-column:1/-1;grid-row:3;margin:0 2px}
+}
 body.land #page_codex .tilegrid{grid-template-columns:repeat(4,minmax(0,1fr));width:100%!important;max-width:none!important}
 body.land #page_codex .tile{padding:18px 8px;min-height:150px}
 body.land #page_shop .matgrid{grid-template-columns:repeat(4,1fr)}
