@@ -3764,6 +3764,7 @@ window.openTrash = openTrash;
 PAGES.saves = function(){
   migratePwdMeta();
   const list = saveList();
+  const vis = list.filter(function(x){ return !isTeacherName(x.name); });
   app.innerHTML = `
   <div class="saves-bg" style="background-image:url(${ART_UI.home})"></div>
   <div class="saves-wrap">
@@ -3771,9 +3772,9 @@ PAGES.saves = function(){
       <img src="${ART_UI.title}" alt="边境守城">
       <div class="saves-sub">请选择账号进入游戏</div>
     </div>
-    <div class="save-head">🗂 我的存档（${list.length}/${SAVE_SLOTS}）</div>
+    <div class="save-head">🗂 我的存档（${vis.length}/${SAVE_SLOTS}）</div>
     <div class="svlist">
-    ${list.length?list.map(s=>{
+    ${vis.length?vis.map(s=>{
       const d = saveData(s.id)||{};
       const cur = currentSaveId()===s.id;
       return `<div class="savecard ${cur?'cur':''}" data-id="${s.id}">
@@ -3788,8 +3789,8 @@ PAGES.saves = function(){
       </div>`;
     }).join(''):`<p class="small center mt8">还没有存档，先注册一个吧</p>`}
     </div>
-    ${list.length<SAVE_SLOTS
-      ? `<button class="save-new mt8" data-act="new">＋ 注册新账号（${list.length}/${SAVE_SLOTS}）</button>`
+    ${vis.length<SAVE_SLOTS
+      ? `<button class="save-new mt8" data-act="new">＋ 注册新账号（${vis.length}/${SAVE_SLOTS}）</button>`
       : `<p class="small center mt8">存档位已满（${SAVE_SLOTS}/${SAVE_SLOTS}），删一个才能再建</p>`}
     <button class="btn secondary mt8" style="width:100%" data-act="import">📥 已玩过？导入换机码 / 备份文件</button>
     <div class="row mt8" style="gap:8px">
@@ -3798,7 +3799,8 @@ PAGES.saves = function(){
     </div>
     ${trashList().length?`<button class="btn secondary mt8" style="width:100%" data-act="trash">🗑 回收站（${trashList().length}）· 可恢复误删的存档</button>`:''}
     <p class="small center mt8" style="opacity:.75">账号名 + 密码就是你的钥匙，别人登不进你的存档；换手机用上面的备份搬过去</p>
-  </div>`;
+  </div>
+  <button data-act="teahidden" title="" style="position:fixed;left:5px;bottom:3px;opacity:.15;border:0;background:transparent;color:#6b5a3a;font-size:11px;line-height:1;padding:5px 7px;cursor:default">·</button>`;
   app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', e=>{
     e.stopPropagation();
     const act = b.dataset.act;
@@ -3812,6 +3814,7 @@ PAGES.saves = function(){
     if(act==='restoreall'){ importAllSaves(); return; }
     if(act==='trash'){ openTrash(); return; }
     if(act==='reset'){ openTeacherReset(b.closest('.savecard').dataset.id); return; }
+    if(act==='teahidden'){ gateEnter('teacher'); return; }
     {
       const card = b.closest('.savecard'); const id = card.dataset.id;
       if(act==='enter'){ gateEnter(id); }
