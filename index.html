@@ -5738,7 +5738,7 @@ function guidePaint(){
   const st = GUIDE_STEPS[GUIDE_I], card = g.querySelector('#guideCard'); if(!st||!card) return;
   const el = st.sel ? document.querySelector(st.sel) : null;
   if(el && el.scrollIntoView) el.scrollIntoView({block:'center', behavior:'smooth'});
-  card.innerHTML = `<h3>${st.icon} ${st.title}</h3><p>${st.text}</p>
+  card.innerHTML = `<h3>${st.title}</h3><p>${st.text}</p>
     <div class="gfoot"><span class="gcount">${GUIDE_I+1} / ${GUIDE_STEPS.length}</span>
       <button class="gbtn ghost" id="gSkip">跳过</button>
       ${GUIDE_I>0?'<button class="gbtn ghost" id="gPrev">上一步</button>':''}
@@ -7238,7 +7238,7 @@ PAGES.bestiary = function(){
     <b>⚙ 敌人特性（第 ${D.highestLayer||1} 层规则）</b>
     <p class="mt8">第 5 层起小怪带 1 条特性、精英带 2 条；第 9 层起小怪 2 条、精英与 BOSS 最多 3 条。特性是随层数对英雄强度做的克制，靠"换一种输出手段"破解：</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-      ${AFFIX_KEYS.map(k=>{const a=AFFIX[k];return `<span class="echip" style="border-color:${a.color}66;color:${a.color}">${a.icon} ${a.name} · ${a.desc}</span>`}).join('')}
+      ${AFFIX_KEYS.map(k=>{const a=AFFIX[k];return `<span class="echip" style="border-color:${a.color}66;color:${a.color}">${a.mark} ${a.name} · ${a.desc}</span>`}).join('')}
     </div>
     <p class="mt8" style="opacity:.8">破解：塔伤害吃「护甲」，技能伤害吃「技能盾 / 抗法伤」；控制流怕「硬皮甲」，单点爆发怕「分裂」，能量流怕「吸能量」。哪条特性多，就换另一条线打。</p>
   </div>
@@ -7286,7 +7286,7 @@ PAGES.maps = function(){
     ${MAPS.map((m,i)=>`<button class="rtile" data-map="${m.id}">
       <img src="${ART_MAP[m.id]||''}" alt="${m.name}">
       <svg class="rtile-route" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">${routeSVG(m.id)}</svg>
-      <span>${m.buffIcon||'🗺'} ${m.name}<em>${routeInfo(m.id).n}路 · ${'★'.repeat(Math.min(5,1+Math.round(i/4)))}</em></span>
+      <span>${m.name}<em>${routeInfo(m.id).n}路 · ${'★'.repeat(Math.min(5,1+Math.round(i/4)))}</em></span>
     </button>`).join('')}
   </div>`;
   document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{
@@ -7294,7 +7294,7 @@ PAGES.maps = function(){
     const boss = allEnemies().find(e=>e.id===REGION_BOSS[m.id]);
     modal(`
       <img class="herocard-art mb8" src="${ART_MAP[m.id]||''}" alt="${m.name}">
-      <h2>${m.buffIcon||'🗺'} ${m.name}</h2>
+      <h2>${m.name}</h2>
       <button class="btn mt12" style="width:100%" id="goMap">▶ 以「${m.name}」地图开战</button>
       <div class="card mt8 small"><b>行军路线 · ${routeInfo(m.id).n} 条 · ${routeInfo(m.id).bends} 处转弯</b>
         <div class="route-preview"><svg viewBox="0 0 100 64" preserveAspectRatio="none">${routeSVG(m.id)}</svg></div>
@@ -7330,7 +7330,7 @@ PAGES.hard = function(){
     return `<button class="rtile ${done?'hdone':''} ${open?'':'hlock'}" data-hmap="${m.id}">
       <img src="${ART_MAP[m.id]||''}" alt="${m.name}">
       <span class="hbadge ${done?'ok':(open?'go':'lk')}">${done?'✔ 已通':(open?'可挑战':'🔒 主线第'+(i+1)+'层')}</span>
-      <span>${m.buffIcon||'🗺'} ${m.name}<em>${done?'高难已通':'第 '+(i+1)+' 关'}</em></span>
+      <span>${m.name}<em>${done?'高难已通':'第 '+(i+1)+' 关'}</em></span>
     </button>`;
   }).join('');
   document.getElementById('page_hard').innerHTML = `
@@ -7348,7 +7348,7 @@ PAGES.hard = function(){
     const open = (D.highestLayer||1) >= i+1;
     modal(`
       <img class="herocard-art mb8" src="${ART_MAP[id]||''}" alt="${m.name}">
-      <h2>${m.buffIcon||'🗺'} ${m.name} · 高难</h2>
+      <h2>${m.name} · 高难</h2>
       <div class="card mt8 small"><b>本关限制</b><p class="mt8">${R.text}</p>
         <p class="mt8">敌人血量 ×1.35 · 速度 ×1.12 · 通关金币 ×1.15（${{arrow:'速射塔',cannon:'群攻塔',rune:'减速塔',hero:'阻拦塔'}[R.ban]||R.ban} 本关禁用）</p></div>
       <div class="card mt8 small"><b>首通奖励</b><p class="mt8">点券 +80 · 自选英雄碎片 ×1 ${done?'<b style="color:#7fb6e8">（已领取）</b>':''}</p></div>
@@ -7981,12 +7981,12 @@ function avatarInner(size){
     if(src) return `<img src="${src}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;object-position:center 50%;display:block">`;
   }
   const p = AV_PRESETS.find(x=>x.k===av) || AV_UNLOCK.find(x=>x.k===av) || AV_PRESETS[0];
-  return `<span style="width:${size}px;height:${size}px;border-radius:50%;background:${p.c};display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.46)}px;line-height:1">${p.e}</span>`;
+  return `<span style="width:${size}px;height:${size}px;border-radius:50%;background:${p.c};display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.46)}px;line-height:1">${(p.nm||'?').slice(0,1)}</span>`;
 }
 function avatarHTML(size){
   size = size || 46;
   const f = frameOf(D && D.frame);
-  const mark = (f.mark && size >= 56) ? `<span class="frmark">${f.mark}</span>` : '';
+  const mark = size >= 56 ? `<span class="frmark">${f.nm.slice(0,1)}</span>` : '';
   return `<span class="acc-avawrap" style="width:${size}px;height:${size}px;background:${f.css}">${avatarInner(size - 8)}${mark}</span>`;
 }
 function avaList(){
@@ -8001,7 +8001,7 @@ function avaList(){
 }
 function avaCell(a){
   const eq = (D.avatar||'p1') === a.k;
-  const inner = a.img ? `<img src="${a.img}" alt="">` : `<span style="background:${a.c}">${a.e}</span>`;
+  const inner = a.img ? `<img src="${a.img}" alt="">` : `<span style="background:${a.c}">${(a.nm||'?').slice(0,1)}</span>`;
   return `<button class="avcell ${a.ok()?'':'lock'} ${eq?'on':''}" data-av="${a.k}" ${a.ok()?'':'disabled'}>
         <span class="avring">${inner}</span>
         <div class="avnm">${a.nm}${eq?' · 使用中':''}</div>
@@ -8207,7 +8207,7 @@ function accPickAvatar(){
   <p class="small">可以选一个将军徽记，也可以拍照或从相册里选一张。</p>
   <div class="avgrid mt12">
     ${AV_SYS.map(p=>`<button class="avpick ${cur===p.k?'on':''}" data-avp="${p.k}"><span style="background:none"><img src="${avArtUrl(p.art)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"></span></button>`).join('')}
-    ${AV_PRESETS.map(p=>`<button class="avpick ${cur===p.k?'on':''}" data-avp="${p.k}"><span style="background:${p.c}">${p.e}</span></button>`).join('')}
+    ${AV_PRESETS.map(p=>`<button class="avpick ${cur===p.k?'on':''}" data-avp="${p.k}"><span style="background:${p.c}">${p.nm.slice(0,1)}</span></button>`).join('')}
   </div>
   <input type="file" id="avCam" accept="image/*" capture="environment" style="display:none">
   <input type="file" id="avLib" accept="image/*" style="display:none">
@@ -12599,7 +12599,7 @@ function duelMake(id){
   return { id:h.id, name:h.name, elem:h.element||'reason', star:h.star||3,
            hp:st.hp, maxHp:st.hp, atk:st.atk, sk:st.sk, cd:0 };
 }
-function duelIcon(h){ const e = DUEL_ELEM[h.elem] || DUEL_ELEM.reason; return e.icon; }
+function duelIcon(h){ const m=({reason:'理',emotion:'情',memory:'忆'})[h.elem]||'?'; return m; }
 function duelBeats(a,b){ return (DUEL_ELEM[a.elem]||{}).beat === b.elem; }
 function duelArt(id){
   const h = HERO_MAP[id]; if(!h) return '';
