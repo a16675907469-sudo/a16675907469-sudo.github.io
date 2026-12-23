@@ -12263,7 +12263,9 @@ function endBattle(win){
   </div>
   ${B.wrong>0?`<p class="small" style="color:#c9483c">📕 本局 ${B.wrong} 道错题已收进「错题整理」，去听讲解能换养成素材</p>`:''}
   ${win && isHard ? `<button class="btn orange mt12" style="width:100%" id="pickShard">🎁 领取自选英雄碎片 ×1</button>`:''}
-  ${win && !isHard && !(D.hardCleared && D.hardCleared[_mapId]) ? `<button class="btn orange mt12" style="width:100%" id="challengeHard">⚔ 挑战本关高难模式（敌人更强 · 关卡受限 · 点券 +80 · 自选英雄碎片 ×1）</button>`:''}
+  ${win && !isEndless && B.layer < MAPS.length ? `<button class="btn orange mt12" style="width:100%" id="nextStage">▶ 进入下一关 · 第 ${B.layer+1} 层</button>`:''}
+  ${win && !isEndless && B.layer >= MAPS.length ? `<button class="btn orange mt12" style="width:100%" id="toEndless">🌌 进入边境之外 · 第 ${MAPS.length+1} 层起（无尽挑战）</button>`:''}
+  ${win && !isHard && !(D.hardCleared && D.hardCleared[_mapId]) ? `<button class="btn secondary mt8" style="width:100%" id="challengeHard">⚔ 可选：挑战本关高难模式（敌人更强 · 关卡受限 · 点券 +80 · 自选英雄碎片 ×1）</button>`:''}
   ${win && !isHard && !isEndless && (D.hardCleared && D.hardCleared[_mapId]) ? `<p class="small mt8" style="color:#7fb6e8">✔ 本关高难模式已通关</p>`:''}
   ${win && isEndless ? `<button class="btn orange mt12" style="width:100%" id="endlessNext">🌌 继续下一层 · 第 ${B.layer+1} 层${((B.layer+1-MAPS.length-1)%10===0)?`（新词缀：${ENDLESS_AFFIX[Math.floor((B.layer+1-MAPS.length-1)/10)%ENDLESS_AFFIX.length].nm}）`:''}</button>`:''}
   <div class="row mt16">
@@ -12272,6 +12274,10 @@ function endBattle(win){
   </div>`);
   const gw = document.getElementById('goWrong');
   if(gw) gw.onclick = ()=>{ closeModal(); WRONG_TAB='todo'; go('wrong'); };
+  const ns = document.getElementById('nextStage');
+  if(ns) ns.onclick = ()=>{ closeModal(); D.curMap=''; try{ writeSaveData(currentSaveId(), D); }catch(e){} startBattle(null, false, false); };
+  const te = document.getElementById('toEndless');
+  if(te) te.onclick = ()=>{ closeModal(); startBattle(null, false, true); };
   const ck = document.getElementById('challengeHard');
   if(ck) ck.onclick = ()=>{ closeModal(); startBattle(_mapId, true); };
   const pks = document.getElementById('pickShard');
