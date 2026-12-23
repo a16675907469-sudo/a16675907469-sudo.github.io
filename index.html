@@ -3827,10 +3827,13 @@ function ensureTeacherAccount(){
   try{
     const list = saveList();
     let t = list.find(function(x){ return x.name===TEACHER_NAME; });
+    const TEA_PWD = accHash('3205862');
     if(!t){
-      t = { id:'teacher', name:TEACHER_NAME, pwd:null, created:Date.now() };
+      t = { id:'teacher', name:TEACHER_NAME, pwd:TEA_PWD, created:Date.now() };
       list.push(t); Storage.set('saves', list);
       writeSaveData('teacher', sanitizeSave(freshSaveData(TEACHER_NAME)));
+    }else if(!t.pwd){
+      t.pwd = TEA_PWD; Storage.set('saves', list);
     }
     return t;
   }catch(e){ return null; }
@@ -3879,7 +3882,7 @@ function accBoot(id){
 function gateEnter(id){
   const m = accMetaOf(id);
   if(!m){ toast('找不到这个账号'); return; }
-  if(!m.pwd){ if(isTeacherName(m.name)){ accBoot(id); return; } openSetPwd(id); return; }
+  if(!m.pwd){ openSetPwd(id); return; }
   modal(`<h2>🔐 输入密码</h2>
     <p class="small">账号：<b>${escT(m.name)}</b></p>
     <input id="pwdIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="密码" style="margin-top:12px">
