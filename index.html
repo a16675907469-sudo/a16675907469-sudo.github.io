@@ -485,6 +485,9 @@ h2{font-size:17px}
 .pk small{color:var(--ink2);font-size:11px}
 .pk-hint{color:var(--ink2);font-size:11px;margin-top:8px;text-align:center}
 .tilegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tilegrid .tile.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;padding:13px 14px}
+.tilegrid .tile.wide .tico{font-size:26px}
+.tilegrid .tile.wide .tsub{text-align:left;font-size:11.5px}
 .tile{border:none;border-radius:20px;padding:15px 6px 13px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:1px;
   cursor:pointer;font-family:inherit;text-shadow:0 1px 0 rgba(0,0,0,.22);transition:transform .08s}
 .tile:active{transform:translateY(3px)}
@@ -923,6 +926,40 @@ input:focus,select:focus{border-color:var(--green)}
   .hd-id{width:100%}
   .hd-main{display:flex;flex-direction:column;gap:10px}
 }
+/* 攻略排行：英雄强度榜 / 主流强队榜 */
+#page_tier.active{display:flex;flex-direction:column;align-items:center}
+#page_tier .gw-wrap{width:100%;max-width:640px}
+.gw-lead{font-size:12.5px;color:#8A7256;line-height:1.6;margin:6px 0 0}
+.gw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.gw-tab{padding:11px 6px;border-radius:14px;border:2px solid #EFE6D3;background:#FFFDF7;color:#8A7256;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.gw-tab.on{background:linear-gradient(180deg,#FFE2A6,#F2C05C);border-color:#E0A33C;color:#5C3B0B}
+.tier-band{margin-bottom:11px;background:#FFFDF7;border:1px solid #EFE6D3;border-radius:16px;overflow:hidden}
+.tier-hd{display:flex;align-items:center;gap:8px;padding:9px 11px;font-weight:900;font-size:14.5px;color:#4A3A26}
+.tier-badge{min-width:36px;height:23px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:#fff;letter-spacing:.5px}
+.tier-band.t0 .tier-badge{background:linear-gradient(180deg,#FF9440,#DE3F08)}
+.tier-band.t1 .tier-badge{background:linear-gradient(180deg,#B58BFF,#7B3FE4)}
+.tier-band.t2 .tier-badge{background:linear-gradient(180deg,#5CB0FF,#1B6FD0)}
+.tier-band.t3 .tier-badge{background:#9C8E7C}
+.tier-note{margin-left:auto;font-size:11.5px;font-weight:700;color:#A3917A}
+.tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 9px 10px}
+.tier-cell{position:relative;background:#FBF4E7;border:1px solid #EDE0C9;border-radius:11px;padding:5px 4px;text-align:center;font:inherit;color:#4A3A26;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tier-cell .face{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;object-fit:cover;object-position:center 16%;border-radius:8px;background:#EFE4D1}
+.tier-elem{position:absolute;top:8px;left:8px;font-size:9px;font-weight:900;color:#fff;background:rgba(40,28,14,.62);border-radius:5px;padding:1px 3px;line-height:1.3}
+.tier-nm{display:block;margin-top:4px;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tier-sc{display:block;font-size:10px;font-weight:700;color:#A3917A}
+.tier-sc b{color:#C2740E}
+.team-card{background:#FFFDF7;border:1px solid #EFE6D3;border-radius:16px;padding:11px 11px 12px;margin-bottom:11px}
+.team-hd{display:flex;align-items:center;gap:7px}
+.team-nm{font-size:15px;font-weight:900;color:#42301A}
+.team-star{margin-left:auto;font-size:12px;font-weight:800;color:#E39B16;letter-spacing:1px;white-space:nowrap}
+.team-star i{color:#E2D6C0;font-style:normal}
+.team-tip{font-size:12px;color:#8A7256;line-height:1.55;margin:5px 0 9px}
+.team-mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mem-cell{position:relative;background:#FBF4E7;border:1px solid #EDE0C9;border-radius:11px;padding:5px 4px;text-align:center;font:inherit;color:#4A3A26;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mem-cell .face{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;object-fit:cover;object-position:center 16%;border-radius:8px;background:#EFE4D1}
+.mem-crown{position:absolute;top:8px;right:8px;font-size:11px;line-height:1}
+.mem-tag{display:block;margin-top:4px;font-size:9.5px;font-weight:800;color:#B08A4A}
+@media(min-width:900px){#page_tier .gw-wrap{max-width:1120px}.tier-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.team-rows{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}.team-rows .team-card{margin-bottom:0}.team-rows .mem-cell .face{max-height:180px;object-fit:cover}}
 .poolcard.locked{opacity:.62}
 .poollock{font-size:12px;color:#9c8770;background:#F4ECE0;border-radius:12px;padding:9px;text-align:center;font-weight:700}
 .pooltitle .tag{margin-left:6px}
@@ -3846,6 +3883,7 @@ function buildShell(){
     <div class="page" id="page_treasure"></div>
     <div class="page" id="page_collection"></div>
     <div class="page" id="page_guide"></div>
+    <div class="page" id="page_tier"></div>
     <div class="page" id="page_setup"></div>
     <div class="page" id="page_team"></div>
     <div class="page" id="page_account"></div>
@@ -5472,6 +5510,7 @@ PAGES.home = function(){
     ['shop','🛒','王城商城',`啤酒 ${matHave('beer')} · 红酒 ${matHave('wine')}`,'orange'],
     ['codex','🗂️','图鉴收藏',`英雄 ${D.heroes.length} · 宝物 ${gotT} · 区域 ${MAPS.length}`,'blue'],
     ['wrong','📕','错题整理', unWrong? `待复习 ${unWrong} 题 · 听讲解换素材` : '答错自动收录 · 听讲解','green'],
+    ['tier','📖','攻略排行','英雄强度榜 · 强队排行榜','gold','wide'],
   ];
   pg.innerHTML = `
   <div class="home-hero">
@@ -5494,7 +5533,7 @@ PAGES.home = function(){
       <span class="twide"><span class="tname">开始守城</span><span class="tsub">推层守城 · 轻松学 · 错题复习 · 最高第 ${D.highestLayer} 层</span></span>
       <span class="tarrow">›</span>
     </button>
-    ${tiles.map(([k,ic,nm,sub,c])=>`<button class="tile ${c}" data-go="${k}">
+    ${tiles.map(([k,ic,nm,sub,c,wide])=>`<button class="tile ${c}${wide?' wide':''}" data-go="${k}">
       <span class="tico">${ic}</span><span class="tname">${nm}</span><span class="tsub">${sub}</span></button>`).join('')}
   </div>
   ${petCardHtml()}
@@ -7139,9 +7178,192 @@ PAGES.treasure = function(){
 };
 
 /* ---------- 页面：攻略指南 ---------- */
+/* ---------- 页面：攻略排行（英雄强度榜 / 主流强队榜） ---------- */
+function heroDescTxt(h){ return (h.desc && h.desc[2]) || ''; }
+function heroPowerScore(h){
+  var d = heroDescTxt(h), L = (h.levels && h.levels[2]) || {};
+  var s = (h.baseAtk || 80) * 0.30;
+  s += ({3:8, 4:16, 5:26})[h.star] || 10;
+  if(h.limited) s += 6;
+  if(/全场|全体|所有敌人/.test(d)) s += 18;
+  else if(/范围|周围|多名|3 名|随机 3|区域内|大范围/.test(d)) s += 10;
+  if(/定身|冻结|禁锢|封印|拖入|睡眠|沉默|定住|停驻|无法行动/.test(d)) s += 10;
+  if(/击退|减速|易伤|抗性 -/.test(d)) s += 5;
+  if(/屏障|护盾|复活|回复 \d 心|回 \d 心|治疗|闪避|补 \d 层/.test(d)) s += 9;
+  if(/攻击间隔 -|攻速|威力 \+|增伤|冷却 -|冷却速度|攻击 \+|伤害 \+/.test(d)) s += 9;
+  if(d.indexOf('真实伤害') >= 0) s += 5;
+  if(/秒杀|直接击杀|立即击杀/.test(d)) s += 8;
+  if(d.indexOf('金币') >= 0) s += 3;
+  var mx = 0, m = d.match(/(\d{2,4})%/g) || [];
+  m.forEach(function(x){ var v = parseInt(x, 10); if(v > mx) mx = v; });
+  s += Math.min(28, mx * 0.07);
+  s += Math.max(0, 45 - (L.cd || 25)) * 0.6;
+  return Math.round(s * 10) / 10;
+}
+function heroRarityTxt(h){
+  if(h.limited) return 'UR';
+  return h.star >= 5 ? 'SSR' : (h.star >= 4 ? 'SR' : 'R');
+}
+function heroElemTag(h){
+  var m = ({reason:['理','#3E7BC4'], emotion:['情','#C4536B'], memory:['忆','#7A5BB5']})[h.element] || ['?', '#888'];
+  return '<span class="tier-elem" style="background:' + m[1] + '">' + m[0] + '</span>';
+}
+const GUIDE_TEAMS = [
+  {name:'狂欢一波流', prio:30, tip:'妄开狂欢时其他技能一律让路，靠答题续时间把这一波直接推平。',
+   slots:[{label:'队长', own:true, want:function(h){ return h.id === 'wan'; }},
+          {label:'冷却手', want:function(h){ return /冷却|金币/.test(heroDescTxt(h)); }},
+          {label:'补位', same:'captain'}]},
+  {name:'记忆冰封阵', prio:20, tip:'先把敌人钉住，记忆系的范围爆发再一口气收走。控场越稳，伤害越满。',
+   slots:[{label:'队长', want:function(h){ return h.element==='memory' && /冻结|定身|封印|睡眠|禁锢/.test(heroDescTxt(h)); }},
+          {label:'主输出', want:function(h){ return h.element==='memory'; }},
+          {label:'补位', same:'captain'}]},
+  {name:'情感爆发阵', prio:15, tip:'情感系叠满增伤，靠一波高倍率范围技能把整屏清空。',
+   slots:[{label:'队长', want:function(h){ return h.element==='emotion' && /全场|全体|所有敌人/.test(heroDescTxt(h)); }},
+          {label:'主输出', want:function(h){ return h.element==='emotion'; }},
+          {label:'补位', same:'captain'}]},
+  {name:'理性机关阵', prio:14, tip:'把防御塔的攻速、穿透、威力全拉起来，英雄只负责补刀和控场。',
+   slots:[{label:'队长', want:function(h){ return h.element==='reason' && /机关/.test(heroDescTxt(h)); }},
+          {label:'主输出', want:function(h){ return h.element==='reason'; }},
+          {label:'补位', same:'captain'}]},
+  {name:'控场慢杀阵', prio:12, tip:'冻住、定住、减速，让敌人寸步难行，靠持续伤害一点点磨。',
+   slots:[{label:'队长', want:function(h){ return /冻结|定身|睡眠/.test(heroDescTxt(h)) && (h.baseAtk || 0) >= 170; }},
+          {label:'持续伤害', want:function(h){ var d=heroDescTxt(h); return /每秒|持续/.test(d) && d.indexOf('伤害') >= 0; }},
+          {label:'补位', same:'captain'}]},
+  {name:'铁壁续航阵', prio:10, tip:'屏障、护心、闪避叠起来，城墙不掉血就能慢慢把对面磨死。',
+   slots:[{label:'队长', want:function(h){ return /屏障|护盾|闪避/.test(heroDescTxt(h)); }},
+          {label:'护心手', want:function(h){ return /回复 \d 心|回 \d 心|复活/.test(heroDescTxt(h)); }},
+          {label:'补位', same:'captain'}]}
+];
+function pickTeamLine(t, taken){
+  var used = {}, out = [];
+  function find(sl, relaxSame){
+    var want = sl.want;
+    if(sl.same === 'captain' && !relaxSame && out[0]){
+      var el = out[0].h.element, base = want;
+      want = function(h){ return h.element === el && (!base || base(h)); };
+    }
+    var best = null, bs = -1e9;
+    HEROES.forEach(function(h){
+      if(used[h.id]) return;
+      if(taken && taken[h.id] && !sl.own) return;
+      if(want && !want(h)) return;
+      var v = heroPowerScore(h);
+      if(v > bs){ bs = v; best = h; }
+    });
+    return best;
+  }
+  t.slots.forEach(function(sl){
+    var best = find(sl, false);
+    if(!best && sl.same) best = find(sl, true);
+    if(best){ used[best.id] = 1; out.push({h:best, label:sl.label}); }
+  });
+  if(out.length < 3){
+    HEROES.slice().sort(function(a, b){ return heroPowerScore(b) - heroPowerScore(a); }).forEach(function(h){
+      if(out.length >= 3 || used[h.id]) return;
+      if(taken && taken[h.id]) return;
+      used[h.id] = 1;
+      out.push({h:h, label:'补位'});
+    });
+  }
+  return out;
+}
+function teamPower(mem){
+  if(!mem.length) return 0;
+  var sum = 0, els = {}, ctrl = 0, sup = 0, buff = 0;
+  mem.forEach(function(m){
+    sum += heroPowerScore(m.h);
+    els[m.h.element] = (els[m.h.element] || 0) + 1;
+    var d = heroDescTxt(m.h);
+    if(/冻结|定身|沉默|睡眠|封印|禁锢/.test(d)) ctrl = 1;
+    if(/屏障|护盾|闪避|回复 \d 心|回 \d 心|复活/.test(d)) sup = 1;
+    if(/冷却|攻击间隔|攻速|攻击 \+|威力 \+/.test(d)) buff = 1;
+  });
+  var same = 0;
+  Object.keys(els).forEach(function(k){ if(els[k] > same) same = els[k]; });
+  return Math.round(sum / mem.length + (same >= 3 ? 10 : (same === 2 ? 5 : 0)) + ctrl * 6 + sup * 5 + buff * 5);
+}
+function teamStars(sc){
+  var n = sc >= 175 ? 5 : sc >= 162 ? 4 : sc >= 148 ? 3 : 2, txt = '';
+  for(var i = 0; i < 5; i++) txt += i < n ? '★' : '<i>★</i>';
+  return {n:n, txt:txt + ' <em style="font-style:normal;color:#B08A4A">' + sc + '</em>'};
+}
+function tierCellHtml(h){
+  return '<button class="tier-cell" data-hero="' + h.id + '">'
+    + heroFace(h) + heroElemTag(h)
+    + '<span class="tier-nm">' + h.name + '</span>'
+    + '<span class="tier-sc"><b>' + Math.round(heroPowerScore(h)) + '</b> · ' + heroRarityTxt(h) + '</span>'
+    + '</button>';
+}
+PAGES.tier = function(){
+  renderTop('攻略排行', true);
+  var pg = document.getElementById('page_tier');
+  if(!pg) return;
+  var tab = window.__GW_TAB || 'hero';
+  var body = '';
+  if(tab === 'hero'){
+    var list = HEROES.map(function(h){ return {h:h, s:heroPowerScore(h)}; })
+                     .sort(function(a, b){ return b.s - a.s; });
+    var cuts = [['t0','T0 · 顶级',0,8],['t1','T1 · 强力',8,22],['t2','T2 · 好用',22,48],['t3','T3 · 看阵容',48,list.length]];
+    body = cuts.map(function(c){
+      var seg = list.slice(c[2], c[3]);
+      if(!seg.length) return '';
+      return '<div class="tier-band ' + c[0] + '">'
+        + '<div class="tier-hd"><span class="tier-badge">' + c[0].toUpperCase() + '</span>' + c[1]
+        + '<span class="tier-note">' + seg.length + ' 位</span></div>'
+        + '<div class="tier-grid">' + seg.map(function(x){ return tierCellHtml(x.h); }).join('') + '</div>'
+        + '</div>';
+    }).join('');
+  } else {
+    var built = GUIDE_TEAMS.map(function(t){
+      var mem0 = pickTeamLine(t);
+      return {t:t, mem:mem0, sc:teamPower(mem0)};
+    });
+    /* 有固定核心的阵容先挑人，其余按分数依次占用，避免六套阵容全是同一批英雄 */
+    var order = built.slice().sort(function(a, b){ return (b.t.prio || 10) - (a.t.prio || 10); });
+    var taken = {}, finalMap = {};
+    order.forEach(function(x){
+      var mem = pickTeamLine(x.t, taken);
+      mem.forEach(function(m){ taken[m.h.id] = 1; });
+      finalMap[x.t.name] = {t:x.t, mem:mem, sc:teamPower(mem)};
+    });
+    var teams = built.map(function(x){ return finalMap[x.t.name]; })
+                     .sort(function(a, b){ return b.sc - a.sc; });
+    body = '<div class="team-rows">' + teams.map(function(x){
+      var st = teamStars(x.sc);
+      return '<div class="team-card">'
+        + '<div class="team-hd"><span class="team-nm">' + x.t.name + '</span><span class="team-star">' + st.txt + '</span></div>'
+        + '<div class="team-tip">' + x.t.tip + '</div>'
+        + '<div class="team-mem">' + x.mem.map(function(m){
+            return '<button class="mem-cell" data-hero="' + m.h.id + '">'
+              + heroFace(m.h) + heroElemTag(m.h) + (m.label === '队长' ? '<span class="mem-crown">👑</span>' : '')
+              + '<span class="tier-nm">' + m.h.name + '</span>'
+              + '<span class="mem-tag">' + m.label + '</span>'
+              + '</button>';
+          }).join('') + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
+  pg.innerHTML = '<div class="gw-wrap">'
+    + '<div class="card"><h2>📖 攻略排行</h2>'
+    + '<p class="gw-lead">分数是程序按<b>当前版本每一位英雄的真实数值</b>现场算的：攻击、技能倍率、控场、续航、增益、冷却全部计入。以后改数值、加新英雄，这里会自己重排，不用手动维护。</p>'
+    + '<p class="gw-lead">这是<b>版本强度</b>，不是你已经养到几级。分差 5 分以内基本算同一档，点英雄可以直接看他的详情。</p></div>'
+    + '<div class="gw-tabs">'
+    + '<button class="gw-tab ' + (tab === 'hero' ? 'on' : '') + '" data-tab="hero">🏅 英雄强度</button>'
+    + '<button class="gw-tab ' + (tab === 'team' ? 'on' : '') + '" data-tab="team">👥 强队榜</button>'
+    + '</div>' + body
+    + '<p class="gw-lead" style="text-align:center;margin-top:4px">按当前版本自动计算 · 共 ' + HEROES.length + ' 位英雄</p>'
+    + '</div>';
+  pg.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(){ window.__GW_TAB = b.dataset.tab; PAGES.tier(); }; });
+  pg.querySelectorAll('[data-hero]').forEach(function(b){ b.onclick = function(){ go('herodetail', b.dataset.hero); }; });
+};
+
 PAGES.guide = function(){
   renderTop('攻略指南', true);
   document.getElementById('page_guide').innerHTML = `
+  <div class="card" style="display:flex;align-items:center;gap:10px">
+    <div style="flex:1;min-width:0"><b>想知道现在谁最强？</b><div class="small">英雄强度榜 + 主流强队榜，按版本数值自动算。</div></div>
+    <button class="btn" style="white-space:nowrap" onclick="go('tier')">看排行 ›</button>
+  </div>
   <div class="card">
     <h2>🎯 核心玩法</h2>
     <p class="small mt8">敌人从右侧出怪口沿当前地图的行军路线冲向左侧城墙（有的地图 1 条直路，有的地图 3 条并进、带 U 形折返）。机关开火靠答题维持：答对一题，全场火力拉满（前四层 30 秒、更深层 22 秒，连对可叠加到 40 秒以上），并结算金币、对全场敌人打一发齐射；超过这个时长还不答题，机关会慢慢熄火（最低只剩 7% 火力），敌人还会加速冲城；能量也几乎不再自动回复，技能同样要等你答对才够劲。答错只扣 2 金币、连对清零，火力不会倒退；但一直不答对，机关就一路熄火，塔基本打不动。敌人摸到城墙就掉心，心掉光即失守。</p>
