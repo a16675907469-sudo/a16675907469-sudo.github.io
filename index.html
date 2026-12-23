@@ -2668,7 +2668,7 @@ const PLAYER_LEVEL_MAX = 60;
 const MANA_REGEN_PER_SEC = 4;
 const MANA_REGEN_IDLE = 0.5;   // 非教学层的被动能量回复：极低，能量主要靠答对题攒
 const RARITY_OF = h => h.limited ? 'UR' : (h.star===5?'SSR':h.star===4?'SR':'R');
-const RARITY_CINE = {UR:1, SSR:1};
+const RARITY_CINE = {};   /* 演出视频暂停：先用立绘演出，等新素材再开 {UR:1,SSR:1} */
 function hasCine(h){ return h && RARITY_CINE[RARITY_OF(h)] ? true : false; }
 const ELEM_NAME = {emotion:'情感',reason:'理性',memory:'记忆'};
 const ELEM_CLS = {emotion:'emotion',reason:'reason',memory:'memory'};
@@ -7001,7 +7001,7 @@ function renderHeroDetail(id){
   if(back) back.onclick = ()=>go('heroes');
 }
 /* ---------- 技能演出视频（vidpack 延迟解析） ---------- */
-window.VID = {'libai':'videos/libai.mp4'};
+window.VID = {};
 window.__VID_STATE = 2;
 function ensureVidPack(){ return true; }
 function __ensureVidPackUnused(){
