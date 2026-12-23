@@ -2668,6 +2668,8 @@ const PLAYER_LEVEL_MAX = 60;
 const MANA_REGEN_PER_SEC = 4;
 const MANA_REGEN_IDLE = 0.5;   // 非教学层的被动能量回复：极低，能量主要靠答对题攒
 const RARITY_OF = h => h.limited ? 'UR' : (h.star===5?'SSR':h.star===4?'SR':'R');
+const RARITY_CINE = {UR:1, SSR:1};
+function hasCine(h){ return h && RARITY_CINE[RARITY_OF(h)] ? true : false; }
 const ELEM_NAME = {emotion:'情感',reason:'理性',memory:'记忆'};
 const ELEM_CLS = {emotion:'emotion',reason:'reason',memory:'memory'};
 
@@ -6598,9 +6600,9 @@ function showGachaDetail(){
     const r = queue.shift();
     if(!r){ box.classList.remove('on'); box.onclick = null; return; }
     const h = HERO_MAP[r.heroId];
-    if(r.kind==='hero' && resultRank(r)>=5 && heroArtSrc(h)){
+    if(r.kind==='hero' && resultRank(r)>=5 && heroArtSrc(h) && hasCine(h)){
       const afterGold = ()=>summonCinematic(h, ()=>drawCard(r, h));
-      if(goldVideoOnce(h.id)) playSkillVideo(h.id, {mode:'gacha', title:'✦ 5★ 登场 · '+h.name+' · '+h.skillName, onEnd:afterGold});
+      if(goldVideoOnce(h.id)) playSkillVideo(h.id, {mode:'gacha', full:true, onEnd:afterGold});
       else afterGold();
     }
     else drawCard(r, h);
@@ -6608,7 +6610,7 @@ function showGachaDetail(){
   const drawCard = (r, h)=>{
     const src = heroArtSrc(h);
     let svOK = false;
-    try{ svOK = (r.kind==='hero') && window.hasSkillVideo(r.heroId); }catch(e){}
+    try{ svOK = (r.kind==='hero') && hasCine(h); }catch(e){}
     box.innerHTML = `<div class="gcard">
       ${src?`<img class="gcard-art" src="${src}" alt="${h.name}">`:''}
       <div class="gcard-veil"></div><div class="gcard-shine"></div>
@@ -6621,7 +6623,7 @@ function showGachaDetail(){
         <div class="gcard-meta">${elemIco(h.element,'ets')}${ELEM_NAME[h.element]}属性${h.limited?' · 限定':''}</div>
         <div class="gcard-stars">${RARITY_OF(h)}</div>
         <div class="gcard-skill">${h.skillName}</div>
-        ${svOK?`<button class="gcard-sv" type="button" data-gsv="${h.id}">▶ 看技能演出</button>`:''}
+        ${svOK?`<button class="gcard-sv" type="button" data-gsv="${h.id}">看技能演出</button>`:''}
       </div>
     </div>`;
     box.classList.add('on');
@@ -6830,11 +6832,11 @@ function renderHeroDetail(id){
         :`<div class="updone">已满阶（+30% 攻击）</div>`}
   </div>`;
 
-  const hasVid = (function(){ try{ return window.hasSkillVideo(id); }catch(e){ return false; } })();
+  const hasVid = (function(){ try{ return hasCine(h); }catch(e){ return false; } })();
   const cardA = `<div class="upcard">
     <div class="uptitle">主动技能 <span class="upstage">Lv.${A}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">技能威力 <b>×${skillPowerMul(h).toFixed(2)}</b> · 冷却缩减 ${Math.round(cdCutOf(h)*100)}%</div>
-    ${hasVid?`<button class="btn secondary" style="width:100%;margin-top:8px" data-sv="${id}">▶ 看技能演出</button>`:''}
+    ${hasVid?`<button class="btn secondary" style="width:100%;margin-top:8px" data-sv="${id}">看技能演出</button>`:''}
     <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${skillEffectText(h)}</div>
     <div class="mt8">${nodeRow('a', A, `主动技能 10 级效果（已点 ${A} 级）`)}</div>
     ${A<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="a" ${shardOf(id)<aCost?'disabled':''}>升到 Lv.${A+1} · 碎片 ${aCost}</button>`
@@ -7037,6 +7039,11 @@ function __svStyle(){
     '.svSkip{position:absolute;right:10px;bottom:10px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(0,0,0,.46);color:#fff;font-size:13px;cursor:pointer;z-index:3}',
     '.svSkip:active{background:rgba(0,0,0,.7)}',
     '.sv-gacha{background:radial-gradient(circle at 50% 42%,#4a2c10 0%,#1a0d05 46%,#07060a 100%)}',
+    '.svMask.full{padding:0;background:#000}',
+    '.svMask.full .svBox{width:100%;max-height:100%;height:100%;gap:0}',
+    '.svMask.full .svStage{border-radius:0;box-shadow:none;flex:1;display:flex;min-height:0}',
+    '.svMask.full .svStage video{width:100%;height:100%;max-height:100%;object-fit:contain}',
+    '.svMask.full .svBigPlay{font-size:40px}',
     '.sv-gacha .svBox{width:min(96vw,520px)}',
     '.sv-gacha .svStage{box-shadow:0 0 0 2px rgba(255,214,120,.6),0 0 64px rgba(255,178,58,.55),0 22px 60px rgba(0,0,0,.65)}',
     '.sv-battle{background:rgba(6,5,8,.95)}',
@@ -7067,13 +7074,17 @@ function playSkillVideo(id, opts){
   if(!useUrl && !dataOf()){ toast(h.name+'的技能演出还没做好'); return; }
   closeSkillVideo();
   __svStyle();
+  var full = true;
   var mask = document.createElement('div');
-  mask.className = 'svMask sv-' + mode;
+  mask.className = 'svMask sv-' + mode + (full ? ' full' : '');
+  var head = full ? ''
+    : '<div class="svTop"><div class="svTitle">' + (opts.title || (h.name + ' · ' + h.skillName)) + '</div><button class="svX" type="button">✕</button></div>';
+  var bar = full ? '' : '<div class="svBar"><div class="svFill"></div></div>';
+  var tip = full ? '' : '<div class="svTip">' + (mode==='detail' ? '点画面暂停 / 继续 · Esc 关闭' : '点击「跳过」直接进入下一步') + '</div>';
   mask.innerHTML = '<div class="svBox">'
-    + '<div class="svTop"><div class="svTitle">' + (opts.title || (h.name + ' · ' + h.skillName)) + '</div><button class="svX" type="button">✕</button></div>'
+    + head
     + '<div class="svStage"><video playsinline webkit-playsinline preload="auto" muted></video><div class="svLoad">技能演算中…</div><div class="svBigPlay">▶</div><div class="svSkip">跳过 ▶</div></div>'
-    + '<div class="svBar"><div class="svFill"></div></div>'
-    + '<div class="svTip">' + (mode==='detail' ? '点画面暂停 / 继续 · Esc 关闭' : '点击「跳过」直接进入下一步') + '</div>'
+    + bar + tip
     + '</div>';
   document.body.appendChild(mask);
   document.body.classList.add('svLock');
@@ -7141,10 +7152,11 @@ function battleSkillShow(h){
     if(typeof D!=='undefined' && D.opts && D.opts.svBattle===0) return;
     B.svShown = B.svShown || {};
     if(B.svShown[h.id]) return;
+    if(!hasCine(h)) return;
     if(!svHas(h.id)) return;
     B.svShown[h.id] = 1;
     B.paused = true;
-    playSkillVideo(h.id, {mode:'battle', maxSecs:6, title:'⚡ ' + h.name + ' · ' + h.skillName,
+    playSkillVideo(h.id, {mode:'battle', maxSecs:6, full:true, title:h.name + ' · ' + h.skillName,
       onEnd:function(){ try{ if(B) B.paused = false; }catch(e){} }});
   }catch(e){ try{ if(B) B.paused = false; }catch(e2){} }
 }
