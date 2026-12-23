@@ -1529,6 +1529,65 @@ body.land #page_team .teampick{max-height:calc(100vh - 210px);overflow-y:auto}
 .tile.orange .tsub{color:#8d5a1e}
 html:not(.art-ready) img{opacity:0}img{transition:opacity .2s}
 .ic16{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:2px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+
+/* ===== 娱乐中心 / 英雄对战 ===== */
+.fun-two{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.fun-card{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:none;border-radius:18px;padding:14px 16px;color:#fff}
+.fun-card.rogue{background:linear-gradient(140deg,#5b4bd6,#8a63e8)}
+.fun-card.duel{background:linear-gradient(140deg,#0f7a5a,#28a06c)}
+.fc-ico{font-size:26px;line-height:1.15}
+.fc-body{flex:1;min-width:0}
+.fc-t{font-size:17px;font-weight:900}
+.fc-s{font-size:12px;color:rgba(255,255,255,.93);margin-top:4px;line-height:1.5}
+.fc-tag{display:inline-block;font-size:11px;background:rgba(255,255,255,.24);padding:3px 8px;border-radius:999px;margin-top:6px}
+.duel-pick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:44vh;overflow:auto}
+.duel-pick-card{display:flex;flex-direction:column;border:2px solid transparent;border-radius:12px;background:#221d18;padding:0 0 5px;color:#f6ecd9}
+.duel-pick-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px 10px 0 0;display:block}
+.duel-pick-card.on{border-color:#f0b429;background:#3a2f1e}
+.dpc-n{font-size:10.5px;text-align:center;margin-top:3px;font-weight:700;padding:0 2px}
+.dpc-e{font-size:9px;color:#b9ac96;text-align:center}
+.duel-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}
+.duel-quit{background:#332c24;color:#f3e8d2;border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+.duel-round{font-size:12px;color:#4a4030;font-weight:800;background:rgba(255,255,255,.78);padding:3px 9px;border-radius:999px}
+.duel-strip{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.duel-chip{width:62px;background:#221d18;border:2px solid transparent;border-radius:12px;padding:0 0 3px}
+.duel-chip.on{border-color:#f0b429}
+.duel-chip.dead{background:#161210}
+.duel-chip.dead .dc-n{color:#6f6657}
+.duel-chip.dead .dc-img{filter:none;background:#0d0b09}
+.dc-img{width:100%;height:46px;object-fit:cover;object-position:top;border-radius:9px 9px 0 0;display:block;background:#171310}
+.dc-hp{height:4px;background:#4a4034;margin:3px 4px 0;border-radius:2px}
+.dc-hp i{display:block;height:4px;border-radius:2px;background:#5ec46a}
+.dc-n{font-size:9px;color:#f6ecd9;text-align:center;margin-top:2px;font-weight:700}
+.duel-arena{display:flex;flex-direction:column;gap:6px}
+.duel-side{display:flex;gap:8px;align-items:center;background:#221d18;border-radius:14px;padding:7px 8px}
+.duel-side.foe{background:#2a1f1c}
+.ds-art{width:62px;height:62px;object-fit:cover;object-position:top;border-radius:10px;flex:none;display:block;background:#171310}
+.ds-info{flex:1;min-width:0}
+.ds-name{font-size:12.5px;color:#f6ecd9;font-weight:800}
+.ds-cd{font-size:10px;color:#e0a33a;margin-left:4px}
+.ds-hprow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.ds-hpnum{font-size:10.5px;color:#f0e4cd;font-weight:800;flex:none}
+.ds-track{flex:1;height:8px;background:#4a4034;border-radius:4px}
+.ds-fill{height:8px;border-radius:4px;background:linear-gradient(90deg,#e35d5d,#c0392b)}
+.ds-fill.me{background:linear-gradient(90deg,#5ec46a,#37994a)}
+.duel-acts{background:#1b1713;border-radius:14px;padding:8px}
+.duel-ap{display:flex;gap:4px;align-items:center;justify-content:center;margin-bottom:7px}
+.duel-ap i{width:9px;height:9px;border-radius:50%;background:#3b342c;display:block}
+.duel-ap i.on{background:#f0b429}
+.duel-ap span{font-size:10.5px;color:#b9ac96;margin-left:4px}
+.duel-btns{display:flex;gap:6px}
+.db{flex:1;border:none;border-radius:11px;padding:9px 4px;font-size:12px;font-weight:800;color:#221a12;background:linear-gradient(180deg,#ffd166,#eaa93a);display:flex;flex-direction:column;align-items:center;gap:2px}
+.db span{font-size:9.5px;color:rgba(34,26,18,.6)}
+.db.sk{background:linear-gradient(180deg,#8fd3ff,#4f9fe0);color:#0d2233}
+.db.end{background:#3a332b;color:#f0e4cd}
+.db:disabled{background:#4a4239;color:#a49a8b}
+.duel-hint{font-size:10.5px;color:#4a4030;font-weight:700;text-align:center;margin-top:6px;background:rgba(255,255,255,.72);width:fit-content;margin-left:auto;margin-right:auto;padding:3px 9px;border-radius:999px}
+.duel-logbox{margin-top:6px;background:#221d18;border-radius:12px;padding:7px 10px;font-size:11px;color:#c9bda6;line-height:1.6;min-height:52px}
+.duel-over{margin-top:8px;background:#221d18;border:2px solid #f0b429;border-radius:16px;padding:12px;text-align:center}
+.duel-over .do-t{font-size:19px;font-weight:900;color:#f2b23a}
+.duel-over.win .do-t{color:#7ed957}
+.duel-over .do-s{font-size:12px;color:#b9ac96;margin-top:4px}
 </style>
 </head>
 <body>
@@ -10408,7 +10467,7 @@ function renderModes(){
 
   let body = '';
   if(MODE_TAB === 'rogue'){
-    body = rogueTabBody();
+    body = funHubBody();
   } else if(MODE_TAB === 'learn'){
     body = `<div class="card">
       <div style="font-weight:800;font-size:15px">🎯 素材关 · 只养两样东西</div>
@@ -10453,7 +10512,7 @@ function renderModes(){
     <button class="btn secondary mt8" style="width:100%" id="editSetup">改出题设定（科目 / 年级 / 单元）</button>
   </div>
 
-  <div class="tabs mt8">${tab('stage','⚔️ 推层守城')}${tab('rogue','🎲 娱乐乱斗')}${tab('learn','🎯 素材关')}${tab('wrong','📕 错题复习')}</div>
+  <div class="tabs mt8">${tab('stage','⚔️ 推层守城')}${tab('rogue','🎲 娱乐模式')}${tab('learn','🎯 素材关')}${tab('wrong','📕 错题复习')}</div>
   ${body}
   <div style="height:16px"></div>`;
 
@@ -10465,6 +10524,7 @@ function renderModes(){
     openPlayMode(k);
   });
   document.querySelectorAll('[data-sweep]').forEach(b=>b.onclick=()=>sweepStage(b.dataset.sweep));
+  if(MODE_TAB === 'rogue') funBind();
   const gs = document.getElementById('goStage');
   if(gs) gs.onclick = ()=>go('setup');
   const rgs = document.getElementById('rgStartBtn');
@@ -11867,6 +11927,291 @@ function rogueTeamRow(){
     return `<div class="rg-mini"><img src="${heroThumbSrc(h)}" alt="${h.name}">
       <div class="rgn">${h.name}</div><div class="rgs">共鸣 ${ROGUE.res[id]||0}</div></div>`;
   }).join('')}</div>`;
+}
+
+/* ================= 娱乐中心 · 英雄对战（3v3 简化版，参考七圣召唤） ================= */
+const DUEL_HP = 14, DUEL_AP = 6, DUEL_AP_AI = 5;
+const DUEL_ELEM = {
+  reason:{ icon:'🧠', label:'理性', beat:'emotion' },
+  emotion:{ icon:'❤️', label:'情感', beat:'memory' },
+  memory:{ icon:'🕳️', label:'记忆', beat:'reason' }
+};
+let FUN_TAB = 'pick';
+let DUE = null;
+let DUEL_PICK = [];
+let DUEL_BUSY = false;
+
+function duelStat(h){
+  const st = h.star || 3;
+  return { hp: DUEL_HP, atk: 2 + (st>=5?2:st>=4?1:0), sk: 4 + (st>=5?2:st>=4?1:0) };
+}
+function duelMake(id){
+  const h = HERO_MAP[id]; if(!h) return null;
+  const st = duelStat(h);
+  return { id:h.id, name:h.name, elem:h.element||'reason', star:h.star||3,
+           hp:st.hp, maxHp:st.hp, atk:st.atk, sk:st.sk, cd:0 };
+}
+function duelIcon(h){ const e = DUEL_ELEM[h.elem] || DUEL_ELEM.reason; return e.icon; }
+function duelBeats(a,b){ return (DUEL_ELEM[a.elem]||{}).beat === b.elem; }
+function duelArt(id){
+  const h = HERO_MAP[id]; if(!h) return '';
+  return heroArtSrc(h) || heroThumbSrc(h) || '';
+}
+function duelLog(t){
+  if(!DUE) return;
+  DUE.log.push(t);
+  if(DUE.log.length > 4) DUE.log.shift();
+}
+
+/* ---------- 选人 ---------- */
+function duelPickBody(){
+  const own = (D.heroes||[]).filter(id=>HERO_MAP[id]);
+  const pool = own.length >= 3 ? own : ['detective','archer','alchemist'];
+  const picked = DUEL_PICK.filter(id=>pool.includes(id));
+  DUEL_PICK = picked;
+  const enough = picked.length === 3;
+  const card = id => {
+    const h = HERO_MAP[id];
+    const on = picked.includes(id);
+    return `<button class="duel-pick-card ${on?'on':''}" data-pick="${id}">
+      <img src="${heroThumbSrc(h)}" alt="${h.name}">
+      <div class="dpc-n">${on?(picked.indexOf(id)+1)+'. ':''}${h.name}</div>
+      <div class="dpc-e">${duelIcon(h)} ${RARITY_OF(h)}</div>
+    </button>`;
+  };
+  return `<div class="card">
+    <div style="font-weight:900;font-size:16px">🃏 英雄对战 · 3 对 3</div>
+    <div class="small mt8" style="line-height:1.75">带 <b>3 名英雄</b>上场，一个个打；<b>🧠理性 克 ❤️情感 克 🕳️记忆 克 🧠理性</b>，克制关系伤害 +2。每个英雄 14 点血，血打完换下一个，谁先打光对方 3 个谁赢。</div>
+    <div class="small mt8" style="color:#8b8069">纯娱乐：不耗体力，不产点券/材料，只记胜负场次。</div>
+  </div>
+  <div class="card mt8">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div style="font-weight:800;font-size:14px">选 3 个英雄出场</div>
+      <div class="small" style="color:#8b8069">已选 ${picked.length}/3</div>
+    </div>
+    <div class="duel-pick-grid mt8">${pool.map(card).join('')}</div>
+  </div>
+  <button class="btn orange mt8" style="width:100%" id="duelStart" ${enough?'':'disabled style="opacity:.45"'}>${enough?'开始对战':'再选 '+(3-picked.length)+' 个'}</button>
+  <button class="btn secondary mt8" style="width:100%" id="funBack">‹ 返回娱乐中心</button>`;
+}
+
+/* ---------- 开局 ---------- */
+function duelStart(){
+  const me = DUEL_PICK.slice(0,3).map(duelMake).filter(Boolean);
+  if(me.length<3){ toast('先选满 3 个英雄'); return; }
+  const used = {}; me.forEach(h=>used[h.id]=1);
+  const pool = HEROES.filter(h=>!used[h.id]);
+  const foe = [];
+  while(foe.length<3 && pool.length){
+    const i = Math.floor(Math.random()*pool.length);
+    foe.push(duelMake(pool.splice(i,1)[0].id));
+  }
+  DUE = { me, foe, mi:0, fi:0, ap:DUEL_AP, turn:'me', over:0, round:1, log:[], fap:DUEL_AP_AI };
+  duelLog('对战开始！你的「'+me[0].name+'」对上了「'+foe[0].name+'」');
+  renderModes();
+}
+
+/* ---------- 伤害 ---------- */
+function duelHit(from, to, base){
+  let dmg = base;
+  let tag = '';
+  if(duelBeats(from,to)){ dmg += 2; tag = '（克制 +2）'; }
+  to.hp = Math.max(0, to.hp - dmg);
+  duelLog(`${from.name} → ${to.name} 造成 ${dmg} 点${tag}`);
+  return to.hp <= 0;
+}
+function duelCheckDown(side){
+  const arr = side==='me' ? DUE.me : DUE.foe;
+  const idx = side==='me' ? DUE.mi : DUE.fi;
+  if(arr[idx].hp > 0) return false;
+  duelLog(`${arr[idx].name} 倒下了`);
+  const alive = arr.findIndex(h=>h.hp>0);
+  if(alive < 0){
+    DUE.over = side==='me' ? 2 : 1;
+    if(DUE.over===1){ D.duelWin = (D.duelWin||0)+1; }
+    else { D.duelLose = (D.duelLose||0)+1; }
+    try{ writeSaveData(currentSaveId(), D); }catch(e){}
+    duelLog(DUE.over===1 ? '你赢了！' : '你输了，再来一局');
+    return true;
+  }
+  if(side==='me') DUE.mi = alive; else DUE.fi = alive;
+  return true;
+}
+
+/* ---------- 玩家行动 ---------- */
+function duelAct(kind, arg){
+  if(!DUE || DUE.over || DUE.turn!=='me' || DUEL_BUSY) return;
+  const me = DUE.me[DUE.mi], foe = DUE.foe[DUE.fi];
+  if(kind==='atk'){
+    if(DUE.ap < 1){ toast('行动点不够了，结束回合'); return; }
+    DUE.ap -= 1;
+    duelHit(me, foe, me.atk);
+    duelCheckDown('foe');
+  } else if(kind==='sk'){
+    if(DUE.ap < 3){ toast('战技要 3 点行动点'); return; }
+    if(me.cd > 0){ toast('战技还在冷却（还要 '+me.cd+' 回合）'); return; }
+    DUE.ap -= 3; me.cd = 2;
+    duelHit(me, foe, me.sk);
+    duelCheckDown('foe');
+  } else if(kind==='switch'){
+    const i = +arg;
+    if(i === DUE.mi) return;
+    if(DUE.me[i].hp <= 0){ toast('这位已经倒下了'); return; }
+    if(DUE.ap < 1){ toast('换人要 1 点行动点'); return; }
+    DUE.ap -= 1; DUE.mi = i;
+    duelLog(`换成「${DUE.me[i].name}」上场`);
+  }
+  renderModes();
+}
+
+/* ---------- 回合切换 ---------- */
+function duelEndTurn(){
+  if(!DUE || DUE.over || DUE.turn!=='me' || DUEL_BUSY) return;
+  DUE.me.forEach(h=>{ if(h.cd>0) h.cd--; });
+  DUE.turn = 'foe';
+  DUE.fap = DUEL_AP_AI;
+  DUEL_BUSY = true;
+  renderModes();
+  duelAiStep();
+}
+function duelAiStep(){
+  if(!DUE || DUE.over){ DUEL_BUSY = false; return; }
+  const foe = DUE.foe[DUE.fi], me = DUE.me[DUE.mi];
+  let did = false;
+  if(DUE.fap >= 3 && foe.cd <= 0){ DUE.fap -= 3; foe.cd = 2; duelHit(foe, me, foe.sk); did = true; }
+  else if(DUE.fap >= 1){ DUE.fap -= 1; duelHit(foe, me, foe.atk); did = true; }
+  if(did){
+    duelCheckDown('me');
+    renderModes();
+    if(DUE.over){ DUEL_BUSY = false; renderModes(); return; }
+  }
+  if(DUE.fap > 0 && did){
+    setTimeout(duelAiStep, 780);
+  } else {
+    setTimeout(()=>{
+      if(!DUE || DUE.over){ DUEL_BUSY = false; return; }
+      DUE.foe.forEach(h=>{ if(h.cd>0) h.cd--; });
+      DUE.turn = 'me'; DUE.ap = DUEL_AP; DUE.round++;
+      DUEL_BUSY = false;
+      renderModes();
+    }, 620);
+  }
+}
+
+/* ---------- 棋盘 ---------- */
+function duelChip(h, i, side){
+  const cur = side==='me' ? DUE.mi : DUE.fi;
+  const dead = h.hp <= 0;
+  const p = Math.round(h.hp/h.maxHp*100);
+  return `<button class="duel-chip ${i===cur?'on':''} ${dead?'dead':''}" ${side==='me'?`data-sw="${i}"`:''}>
+    <img class="dc-img" src="${heroThumbSrc(HERO_MAP[h.id])}" alt="${h.name}">
+    <div class="dc-hp"><i style="width:${p}%"></i></div>
+    <div class="dc-n">${h.name}</div>
+  </button>`;
+}
+function duelSide(h, side){
+  const cls = side==='me' ? 'me' : 'foe';
+  const cdTxt = h.cd>0 ? `<span class="ds-cd">战技冷却 ${h.cd}</span>` : '';
+  const p = Math.round(h.hp/h.maxHp*100);
+  return `<div class="duel-side ${cls}">
+    <img class="ds-art" src="${duelArt(h.id)}" alt="${h.name}">
+    <div class="ds-info">
+      <div class="ds-name">${duelIcon(h)} ${h.name}${cdTxt}</div>
+      <div class="ds-hprow"><div class="ds-hpnum">${h.hp}/${h.maxHp}</div><div class="ds-track"><div class="ds-fill ${cls}" style="width:${p}%"></div></div></div>
+    </div>
+  </div>`;
+}
+function duelBoard(){
+  const me = DUE.me[DUE.mi], foe = DUE.foe[DUE.fi];
+  const over = DUE.over;
+  const win = over===1;
+  const apDots = Array.from({length:DUEL_AP}, (_,i)=>`<i class="${i<DUE.ap?'on':''}"></i>`).join('');
+  return `<div class="duel-wrap">
+  <div class="duel-head">
+    <button class="duel-quit" id="duelQuit">‹ 退出</button>
+    <div class="duel-round">第 ${DUE.round} 回合 · ${over?'结束':(DUE.turn==='me'?'你的回合':'对手行动中…')}</div>
+  </div>
+  <div class="duel-strip">${DUE.foe.map((h,i)=>duelChip(h,i,'foe')).join('')}</div>
+  <div class="duel-arena">
+    ${duelSide(foe,'foe')}
+    <div class="duel-acts">
+      <div class="duel-ap">${apDots}<span>${DUE.ap}/${DUEL_AP}</span></div>
+      <div class="duel-btns">
+        <button class="db" data-duel="atk" ${over||DUE.turn!=='me'?'disabled':''}>⚔️ 普攻<span>1</span></button>
+        <button class="db sk" data-duel="sk" ${over||DUE.turn!=='me'||me.cd>0?'disabled':''}>${me.cd>0?'冷却 '+me.cd:'✨ 战技'}<span>3</span></button>
+        <button class="db end" data-duel="end" ${over||DUE.turn!=='me'?'disabled':''}>结束回合</button>
+      </div>
+    </div>
+    ${duelSide(me,'me')}
+  </div>
+  <div class="duel-strip mine">${DUE.me.map((h,i)=>duelChip(h,i,'me')).join('')}</div>
+  <div class="duel-hint">点头像换人（1 点） · 血条归零自动换下一个</div>
+  <div class="duel-logbox">${DUE.log.slice(-3).map(t=>`<div>${t}</div>`).join('')}</div>
+  ${over?`<div class="duel-over ${win?'win':''}">
+    <div class="do-t">${win?'🏆 赢了！':'💀 输了'}</div>
+    <div class="do-s">战绩：${D.duelWin||0} 胜 ${D.duelLose||0} 负</div>
+    <div class="row mt8"><button class="btn secondary" style="flex:1" id="duelAgain">再来一局</button><button class="btn" style="flex:1" id="duelHome">返回</button></div>
+  </div>`:''}
+</div>`;
+}
+
+/* ---------- 娱乐中心 ---------- */
+function funHubBody(){
+  if(FUN_TAB==='rogue'){
+    return `<button class="btn secondary" id="funBack" style="width:100%">‹ 返回娱乐中心</button>` + rogueTabBody();
+  }
+  if(FUN_TAB==='duel') return duelBody();
+  return `<div class="card">
+    <div style="font-weight:900;font-size:17px">🎮 娱乐模式</div>
+    <div class="small mt8" style="color:#8b8069">两个都是纯娱乐：不耗体力、不产材料，随便玩。</div>
+  </div>
+  <div class="fun-two">
+    <button class="fun-card rogue" data-fun="rogue">
+      <div class="fc-ico">🎲</div>
+      <div class="fc-body">
+        <div class="fc-t">乱斗模式</div>
+        <div class="fc-s">模拟抽卡 · 40 层爬塔。每层抽临时英雄，再三选一拿增益。</div>
+        <div class="fc-tag">历史最高 第 ${D.rogueBest||0} 层</div>
+      </div>
+    </button>
+    <button class="fun-card duel" data-fun="duel">
+      <div class="fc-ico">🃏</div>
+      <div class="fc-body">
+        <div class="fc-t">英雄对战</div>
+        <div class="fc-s">3 对 3 · 元素克制。带自己的英雄上场，跟对手一个个打。</div>
+        <div class="fc-tag">战绩 ${D.duelWin||0} 胜 ${D.duelLose||0} 负</div>
+      </div>
+    </button>
+  </div>`;
+}
+function funBind(){
+  const fb = document.getElementById('funBack');
+  if(fb) fb.onclick = ()=>{ FUN_TAB = 'pick'; renderModes(); };
+  document.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{ FUN_TAB = b.dataset.fun; renderModes(); });
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.pick;
+    const i = DUEL_PICK.indexOf(id);
+    if(i>=0) DUEL_PICK.splice(i,1);
+    else { if(DUEL_PICK.length>=3){ toast('最多 3 个，先点掉一个'); return; } DUEL_PICK.push(id); }
+    renderModes();
+  });
+  const ds = document.getElementById('duelStart');
+  if(ds) ds.onclick = ()=>duelStart();
+  document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>duelAct('switch', b.dataset.sw));
+  document.querySelectorAll('[data-duel]').forEach(b=>b.onclick=()=>{
+    const k = b.dataset.duel;
+    if(k==='end') duelEndTurn(); else duelAct(k);
+  });
+  const dq = document.getElementById('duelQuit');
+  if(dq) dq.onclick = ()=>{ const mid = DUE && !DUE.over; DUE=null; DUEL_BUSY=false; FUN_TAB='duel'; renderModes(); if(mid) toast('退出这一局，本局不算战绩'); };
+  const da = document.getElementById('duelAgain');
+  if(da) da.onclick = ()=>duelStart();
+  const dh = document.getElementById('duelHome');
+  if(dh) dh.onclick = ()=>{ DUE=null; FUN_TAB='pick'; renderModes(); };
+}
+function duelBody(){
+  if(!DUE) return duelPickBody();
+  return duelBoard();
 }
 
 /* --- 入口：开始守城 → 🎲 娱乐乱斗 --- */
