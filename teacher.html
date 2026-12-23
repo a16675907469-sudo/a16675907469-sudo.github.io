@@ -584,6 +584,12 @@ body.land #page_shop .recordcard{padding:10px 14px}
 body.land #page_shop .poolinfo .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
 body.land #page_shop .poolinfo .chips>*{flex:0 0 auto;white-space:nowrap}
 body.land #page_shop .poolinfo .chips::-webkit-scrollbar{height:0}
+/* 商城：页签/资源改成可竖排的两组，宽屏时分别贴左右两侧 */
+.shop-wrap{display:flex;flex-direction:column}
+.shop-tabs{order:1}.shop-wallet{order:2}.shop-main{order:3}
+.walletbar .witem{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+.walletbar .witem .wn{display:inline-flex;align-items:center;gap:3px;font-style:normal}
+.walletbar .witem .wv{font-weight:900;font-size:14px}
 .poolstage.wide:after{background:linear-gradient(180deg,rgba(247,241,231,.12) 0%,rgba(247,241,231,0) 8%,rgba(0,0,0,0) 100%)}
 .parrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.86);color:#5B6B48;font-size:24px;font-weight:900;line-height:36px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:3;padding:0}
 .parrow.l{left:8px}.parrow.r{right:8px}
@@ -1334,7 +1340,31 @@ body.land #page_team .presetbox .prow{margin-bottom:0}
 body.land #page_team.active,body.land #page_bag.active{column-count:unset!important;column-width:auto!important}
 body.land #page_bag.active{max-width:1180px}
 
-body.land #page_shop.active{column-count:unset!important;column-width:auto!important;padding-top:14px;max-width:980px}
+body.land #page_shop.active{column-count:unset!important;column-width:auto!important;padding-top:14px;max-width:1420px;
+  display:flex!important;flex-direction:column;overflow:hidden}
+/* 宽屏：左=抽卡/购买/皮肤 竖排，右=啤酒/红酒/点券 竖排，中间全给内容 */
+body.land .shop-wrap{display:grid;grid-template-columns:168px minmax(0,1fr) 172px;
+  grid-template-rows:minmax(0,1fr);gap:14px;align-items:stretch;flex:1 1 auto;min-height:0}
+body.land .shop-tabs{grid-column:1;grid-row:1}
+body.land .shop-main{grid-column:2;grid-row:1}
+body.land .shop-wallet{grid-column:3;grid-row:1}
+body.land .shop-tabs{display:flex!important;flex-direction:column;gap:10px;margin:0}
+body.land .shop-tabs .tab{flex:0 0 auto;padding:19px 6px;font-size:16px;border-radius:18px;line-height:1.2}
+body.land .shop-wallet{display:flex!important;flex-direction:column;gap:10px;margin:0}
+body.land .shop-wallet .witem{flex:0 0 auto;flex-direction:column;align-items:center;gap:5px;
+  padding:13px 6px;border-radius:16px}
+body.land .shop-wallet .witem .wn{font-size:13.5px}
+body.land .shop-wallet .witem .wv{font-size:21px;line-height:1.05;letter-spacing:.5px}
+body.land .shop-main{min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;padding:0 4px 4px 0;scrollbar-width:thin}
+body.land .shop-main>*{flex:0 0 auto;margin-bottom:12px}
+body.land #page_shop .shop-main .poolinfo .chips{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+body.land #page_shop .shop-main .poolviewer{flex:0 0 auto}
+body.land #page_shop .shop-main .recordcard{max-height:none;overflow:visible}
+body.land .shop-main .poolstage.wide{
+  --sh:clamp(190px,calc(100vh - 362px),340px);
+  height:var(--sh);width:min(100%,calc(var(--sh) * 2));aspect-ratio:auto;
+  max-width:none;margin:0 auto;border-radius:18px;overflow:hidden}
 body.land #page_peers.active{column-count:unset!important;column-width:auto!important;max-width:1180px}
 body.land #page_codex.active{column-count:unset!important;column-width:auto!important;max-width:1260px}
 body.land #page_heroes.active,body.land #page_treasure.active,body.land #page_maps.active,body.land #page_bestiary.active,body.land #page_guide.active,body.land #page_herodetail.active{
@@ -5970,7 +6000,7 @@ function poolShort(p){
   if(String(p.key).indexOf('lim_')===0){ const h=HERO_MAP[String(p.key).slice(4)]; return h?h.name:'限定'; }
   return '';
 }
-PAGES.shop = function(){
+const _shopRender = function(){
   firstTip('shop','啤酒抽普通和特邀，红酒抽限定');
   renderTop('王城商城', true);
   ensureInvitedPool(D);
@@ -5986,7 +6016,7 @@ PAGES.shop = function(){
   </div>`;
   if(SHOP_TAB==='buy'){
     document.getElementById('page_shop').innerHTML = tabBar + `
-    <div class="walletbar"><span>${itemIc('02','💎')}点券 ${D.gems}</span><span>${itemIc('09','🍺')}啤酒 ${matHave('beer')}</span><span>${itemIc('10','🍾')}红酒 ${matHave('wine')}</span></div>
+    <div class="walletbar"><span class="witem"><em class="wn">${itemIc('09','🍺')}啤酒</em><b class="wv">${matHave('beer')}</b></span><span class="witem"><em class="wn">${itemIc('10','🍾')}红酒</em><b class="wv">${matHave('wine')}</b></span><span class="witem"><em class="wn">${itemIc('02','💎')}点券</em><b class="wv">${D.gems}</b></span></div>
     <div class="matgrid">${BUY_LIST.map(b=>{const it=ITEM_BY_KEY[b.k],have=matHave(b.k),p=shopPriceOf(b);return `
       <div class="matcard">
         ${ART_ITEM[it.id]?`<img class="maticon" src="${ART_ITEM[it.id]}" alt="${it.name}">`:`<div class="maticon" style="display:flex;align-items:center;justify-content:center;font-size:28px">${it.emoji||'🔹'}</div>`}
@@ -6039,7 +6069,7 @@ PAGES.shop = function(){
       </div>`;
     }).join('');
     document.getElementById('page_shop').innerHTML = tabBar + `
-    <div class="walletbar"><span>${itemIc('02','💎')}点券 ${D.gems}</span></div>
+    <div class="walletbar"><span class="witem"><em class="wn">${itemIc('02','💎')}点券</em><b class="wv">${D.gems}</b></span></div>
     <div class="secttitle">🏯 防御塔皮肤</div>
     <div class="skingrid">${towerCards}</div>
     <div class="secttitle">🦸 英雄皮肤</div>
@@ -6122,7 +6152,7 @@ PAGES.shop = function(){
   const cur = POOLS[SHOP_POOL];
   window.__poolN = POOLS.length;
   document.getElementById('page_shop').innerHTML = tabBar + `
-  <div class="walletbar"><span>${itemIc('09','🍺')}啤酒 ${matHave('beer')}</span><span>${itemIc('10','🍾')}红酒 ${matHave('wine')}</span><span>${itemIc('02','💎')}${D.gems} 点券</span></div>
+  <div class="walletbar"><span class="witem"><em class="wn">${itemIc('09','🍺')}啤酒</em><b class="wv">${matHave('beer')}</b></span><span class="witem"><em class="wn">${itemIc('10','🍾')}红酒</em><b class="wv">${matHave('wine')}</b></span><span class="witem"><em class="wn">${itemIc('02','💎')}点券</em><b class="wv">${D.gems}</b></span></div>
   <div class="poolviewer">
     <div class="poolstage${cur.wide?' wide':''}${cur.empty?' pick':''}">
       ${cur.art?`<div class="pbg" style="background-image:url('${cur.art}')"></div><img class="pimg" src="${cur.art}" alt="${cur.title}">`:''}
@@ -6197,6 +6227,25 @@ PAGES.shop = function(){
     showGacha(results);
   });
 };
+PAGES.shop = function(){ _shopRender.apply(this, arguments); layoutShop(); };
+/* 把「抽卡/购买/皮肤」和「资源」两行从顶部挪到左右两侧（DOM 包装，三套分支共用） */
+function layoutShop(){
+  const pg = document.getElementById('page_shop');
+  if(!pg || pg.querySelector(':scope > .shop-wrap')) return;
+  const tb = pg.querySelector(':scope > .tabs');
+  const wb = pg.querySelector(':scope > .walletbar');
+  if(!tb || !wb) return;
+  const kids = Array.prototype.slice.call(pg.childNodes);
+  tb.classList.add('shop-tabs');
+  wb.classList.add('shop-wallet');
+  const wrap = document.createElement('div'); wrap.className = 'shop-wrap';
+  const main = document.createElement('div'); main.className = 'shop-main';
+  wrap.appendChild(tb);
+  kids.forEach(function(n){ if(n !== tb && n !== wb) main.appendChild(n); });
+  wrap.appendChild(main);
+  wrap.appendChild(wb);
+  pg.appendChild(wrap);
+}
 
 /* ---------- 抽卡演出 ---------- */
 function resultRank(r){
