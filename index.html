@@ -6624,7 +6624,7 @@ function showGachaDetail(){
     const h = HERO_MAP[r.heroId];
     if(r.kind==='hero' && resultRank(r)>=5 && heroArtSrc(h) && hasCine(h)){
       const afterGold = ()=>summonCinematic(h, ()=>drawCard(r, h));
-      if(goldVideoOnce(h.id)) playSkillVideo(h.id, {mode:'gacha', full:true, onEnd:afterGold});
+      if(goldVideoOnce(h.id)) playSkillVideo(h.id, {mode:'gacha', onEnd:afterGold});
       else afterGold();
     }
     else drawCard(r, h);
@@ -7096,7 +7096,7 @@ function playSkillVideo(id, opts){
   if(!useUrl && !dataOf()){ toast(h.name+'的技能演出还没做好'); return; }
   closeSkillVideo();
   __svStyle();
-  var full = true;
+  var full = false;
   var mask = document.createElement('div');
   mask.className = 'svMask sv-' + mode + (full ? ' full' : '');
   var head = full ? ''
@@ -7178,7 +7178,7 @@ function battleSkillShow(h){
     if(!svHas(h.id)) return;
     B.svShown[h.id] = 1;
     B.paused = true;
-    playSkillVideo(h.id, {mode:'battle', maxSecs:6, full:true, title:h.name + ' · ' + h.skillName,
+    playSkillVideo(h.id, {mode:'battle', maxSecs:6, title:h.name + ' · ' + h.skillName,
       onEnd:function(){ try{ if(B) B.paused = false; }catch(e){} }});
   }catch(e){ try{ if(B) B.paused = false; }catch(e2){} }
 }
