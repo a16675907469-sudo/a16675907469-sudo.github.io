@@ -710,6 +710,8 @@ body.land #page_shop .poolinfo .chips::-webkit-scrollbar{height:0}
 .tsinfo span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#8A7A62;font-weight:700;margin-top:3px}
 .tsdot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .tsx{position:absolute;right:8px;top:8px;font-size:12px;color:#C0B09A;font-weight:900}
+.echobar{margin-top:10px;padding:7px 10px;border-radius:12px;background:#F6EFDF;color:#8b8069;font-size:11.5px;font-weight:700;line-height:1.45;text-align:center;border:1.5px dashed #E3D3B2}
+.echobar.on{background:#FFF1D6;border:1.5px solid #E8A53C;color:#a06a12}
 .teamtip{text-align:center;color:#A8977C;margin-top:8px}
 @media (min-width:820px){
   .teamwrap{display:grid;grid-template-columns:minmax(0,1fr) 336px;align-items:start;gap:14px}
@@ -2231,6 +2233,27 @@ function critRateOf(h){ return Math.min(0.75, attrOf(h).crit*0.005 + wpnStat(h.i
 function critDmgOf(h){ return 1.5 + attrOf(h).critDmg*0.02 + wpnStat(h.id,'critDmg'); }
 function cdCutOf(h){ return Math.min(0.55, attrOf(h).cd*0.004 + (heroPassiveLv(h)>=8?0.15:0) + wpnStat(h.id,'cd')); }
 function factionMulOf(h){ return 1 + attrOf(h).faction*0.008; }
+/* ---------- 同属性回响：队伍里同属性的英雄越多，彼此攻击越高（2 人 +5%、3 人 +10%） ---------- */
+const ECHO_CN = {reason:'理性', emotion:'情感', memory:'记忆'};
+function echoTeamArr(){
+  if(typeof B !== 'undefined' && B && Array.isArray(B.team) && B.team.length) return B.team;
+  if(D && Array.isArray(D.team) && D.team.length) return D.team.map(id=>HERO_MAP[id]).filter(Boolean);
+  return [];
+}
+function echoMulFor(h){
+  if(!h || !h.element) return 1;
+  const arr = echoTeamArr();
+  if(arr.length < 2) return 1;
+  const n = arr.filter(x=>x && x.element === h.element).length;
+  return n >= 3 ? 1.10 : (n >= 2 ? 1.05 : 1);
+}
+function echoBest(){
+  const arr = echoTeamArr(), cnt = {};
+  arr.forEach(h=>{ if(h && h.element) cnt[h.element] = (cnt[h.element]||0)+1; });
+  let best = {elem:null, n:0, pct:0};
+  Object.keys(cnt).forEach(k=>{ const n=cnt[k], pct = n>=3?10:(n>=2?5:0); if(pct > best.pct) best = {elem:k, n, pct}; });
+  return best;
+}
 function heroAtkOf(h){
   const brk = ((D&&D.breaks)||{})[h.id]||0;
   const p = heroPassiveLv(h);
@@ -2238,7 +2261,7 @@ function heroAtkOf(h){
   const attrAtk = attrOf(h).atk*0.006;
   const wpn = (typeof weaponOfHero === 'function') ? weaponOfHero(h.id) : null;
   const skinB = (D && D.skins && D.skins[h.id]) ? HERO_SKIN_BUFF : 0;   // 皮肤微量加成
-  return Math.round((h.baseAtk||0)*(1 + 0.06*brk + passiveAtk + attrAtk + (wpn ? (wpn.atk||0) : 0) + skinB));
+  return Math.round((h.baseAtk||0)*(1 + 0.06*brk + passiveAtk + attrAtk + (wpn ? (wpn.atk||0) : 0) + skinB) * echoMulFor(h));   // 同属性回响
 }
 function mats(){ D.mats = D.mats || {}; return D.mats; }
 function matHave(k){ const m=mats(); if(k==='coins'||k==='gem') return D.gems; return m[k]||0; }
@@ -6002,6 +6025,9 @@ PAGES.team = function(fromSetup){
       ${fromSetup
         ? `<button class="btn" id="startBattle" style="width:100%;padding:14px;margin-top:12px" ${D.team.length?'':'disabled'}>开始战斗 · ${(!D.tutorialDone && D.highestLayer<=1)?'教学层免费':'⚡'+STAMINA_COST.battle}</button>`
         : `<button class="btn orange" id="goFight" style="width:100%;padding:13px;margin-top:12px">⚔️ 去开战（自动用默认编队）</button>`}
+      ${(()=>{const e=echoBest(); return e.pct
+        ? `<div class="echobar on">⚡ 同属性回响：${ECHO_CN[e.elem]} ×${e.n} · ${ECHO_CN[e.elem]}英雄攻击 +${e.pct}%</div>`
+        : `<div class="echobar">⚡ 同属性回响：2 名同属性 +5%、3 名 +10%（现在是 ${echoTeamArr().length} 人混编）</div>`;})()}
       <p class="small teamtip">3 名英雄的主动、被动都会生效<br>第 1 位是队长：耗能 1×、冷却 1×<br>队员也能放主动：耗能 1.25×、冷却 1.15×</p>
     </div>
     <div class="presetbox"${fromSetup?' style="display:none"':''}>
@@ -9032,6 +9058,7 @@ function startBattle(mapId, hard, endless){
     selectedTower: null, zones: [], towerBuff: null,
   };
   if(B.team && B.team[0] && heroSkillLv(B.team[0])>=10) B.mana += 15;   // 主动 Lv10：开局多 15 能量
+  try{ const _e = echoBest(); if(_e.pct) setTimeout(()=>toast(`⚡ 同属性回响：${ECHO_CN[_e.elem]} ×${_e.n}，${ECHO_CN[_e.elem]}英雄攻击 +${_e.pct}%`), 1400); }catch(e){}
   // 地图机制
   const _mod = (typeof MAP_MODS!=='undefined' && MAP_MODS[bmap.id]) || null;
   B.mod = _mod;
