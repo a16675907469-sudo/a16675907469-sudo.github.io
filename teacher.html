@@ -14560,6 +14560,8 @@ function hsRenderPanel(){
 
 function hsOpenPanel(kind, extra){
   const p = document.getElementById('hsPanel'); if(!p) return;
+  const keepSame = (p.dataset.open === kind) && p.classList.contains('show');
+  const keepScroll = keepSame ? p.scrollTop : 0;
   p.dataset.open = kind; p.classList.add('show');
   const s = hsState();
   let html = '';
@@ -14590,8 +14592,10 @@ function hsOpenPanel(kind, extra){
         <span class="small">本周已换 ${Object.keys(st.n).reduce((a,k)=>a+st.n[k],0)} 次</span></div>
       <div class="hs-shoplist">${HS_SHOP.map(it=>{
         const left = hsShopLeft(it), can = left>0 && (D.jade||0) >= it.price;
+        const _iid = (typeof ITEM_BY_KEY!=='undefined' && ITEM_BY_KEY[it.id] ? ITEM_BY_KEY[it.id].id : '');
+        const _src = (typeof ART_ITEM!=='undefined' && _iid && ART_ITEM[_iid]) ? ART_ITEM[_iid] : '';
         return `<div class="hs-shoprow ${left?'':'out'}">
-          <span class="ic">${it.ic}</span>
+          <span class="ic">${_src?`<img class="hsico" src="${_src}" style="width:26px;height:26px" alt="">`:`<b style="font-size:16px">${it.nm.slice(0,1)}</b>`}</span>
           <div class="st"><b>${it.nm} ×${it.qty}</b><small>${it.ds}</small>
             <em>本周还可换 ${left}/${it.cap}</em></div>
           <button class="hs-buy2" data-hsshopbuy="${it.id}" ${can?'':'disabled'}>
@@ -14699,6 +14703,7 @@ function hsOpenPanel(kind, extra){
       </div>`;
   }
   p.innerHTML = html;
+  if(keepSame) p.scrollTop = keepScroll;
 }
 function fmtMs(ms){
   ms = Math.max(0, ms);
