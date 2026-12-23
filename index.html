@@ -607,6 +607,26 @@ body.land #page_shop .poolinfo .chips::-webkit-scrollbar{height:0}
 .invcard span:not(.ivtag){position:absolute;left:0;right:0;bottom:0;padding:6px 9px;font-size:12.5px;font-weight:900;color:#fff;text-align:left;background:linear-gradient(to top,rgba(20,14,8,.86),rgba(20,14,8,0))}
 .invcard .ivtag{position:absolute;top:7px;left:8px;font-size:10.5px;font-weight:900;color:#6b4a12;background:rgba(255,255,255,.9);padding:2px 7px;border-radius:999px}
 @media(max-width:560px){.invpick{gap:7px;padding:8px}.invcard span{font-size:11px;padding:4px 7px}}
+/* 特邀池：还没选 UP 时的大字引导（否则学生看不到抽卡键，以为抽不了） */
+.invhintbar{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:center;
+  padding:11px 10px;font-size:17px;font-weight:900;color:#fff;letter-spacing:.4px;
+  background:linear-gradient(90deg,#FF9A2B,#EF5F2A);border-bottom:3px solid #fff;
+  box-shadow:0 5px 16px rgba(170,70,10,.38);animation:invPulse 1.5s ease-in-out infinite}
+@keyframes invPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.poolstage.pick .invpick{padding-top:58px}
+.poolstage.pick .invcard{outline:3px solid #FFC53D;outline-offset:-3px}
+.poolstage.pick .invcard:active{outline-color:#FF8A1F}
+/* 选英雄时别让左右箭头压在卡上，改用下面的「上一个池 / 下一个池」按钮切换 */
+.pickmode .parrow,.pickmode .ptip,.pickmode .pdots{display:none}
+.pickmode .pmswitch{display:flex}
+.invcta{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  background:#FFF4D9;border:3px dashed #F0A61E;border-radius:16px;padding:14px 10px;
+  font-size:16px;font-weight:900;color:#9C5600;text-align:center;line-height:1.35}
+@media(max-width:560px){
+  .invhintbar{font-size:15.5px;padding:12px 8px}
+  .poolstage.pick .invpick{padding-top:56px}
+  .invcta{font-size:15px;padding:12px 8px}
+}
 .pbadge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);color:#5B6B48;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;z-index:3}
 .pbadge.hot{background:linear-gradient(180deg,#FFB448,#FF8A1F);color:#fff}
 .pdots{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:3}
@@ -1364,6 +1384,11 @@ body.land .shop-main .poolstage.wide{
   --sh:clamp(190px,calc(100vh - 362px),340px);
   height:var(--sh);width:min(100%,calc(var(--sh) * 2));aspect-ratio:auto;
   max-width:none;margin:0 auto;border-radius:18px;overflow:hidden}
+/* 选英雄时：整宽一行摆四位，卡片更竖、更好点 */
+body.land .shop-main .poolstage.pick{
+  --sh:clamp(250px,calc(100vh - 412px),360px);
+  height:var(--sh);width:100%}
+body.land .shop-main .poolstage.pick .invpick{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.land #page_peers.active{column-count:unset!important;column-width:auto!important;max-width:1180px}
 body.land #page_codex.active{column-count:unset!important;column-width:auto!important;max-width:1260px}
 body.land #page_heroes.active,body.land #page_treasure.active,body.land #page_maps.active,body.land #page_bestiary.active,body.land #page_guide.active,body.land #page_herodetail.active{
@@ -6118,10 +6143,10 @@ const _shopRender = function(){
     key:'invited', title:'🌟 特邀抽卡', art:(D.invited&&ART_UI.heroWide&&ART_UI.heroWide[D.invited])||artInv, wide:true, empty:!D.invited, badge:(D.invited?'本期 UP':'待选 UP')+' · 每周刷新', hot:true,
     meta: D.invited
       ? `本期 UP：<b>${HERO_MAP[D.invited].name}</b> · 出 SSR/UR 时 50% 为 UP · 每次 1 瓶啤酒`
-      : '从以下四位英雄中挑选一位作为本期 UP（确认后本周不可更改）',
+      : '<b style="color:#C25A00">还没选 UP —— 先在下面四位里点一位</b>（选好就能抽卡，确认后本周不可改）',
     chips: D.invited ? '' : invPool.map(h=>`<button class="btn ghost" data-invite="${h.id}" style="padding:7px 11px;font-size:13px;box-shadow:none">${h.emoji} ${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></button>`).join(''),
     btns: D.invited ? `<button class="btn orange" data-pool="invited" data-n="1" ${matHave('beer')<1?'disabled':''}>单抽 · ${itemIc('09','🍺')}1</button>
-        <button class="btn secondary" data-pool="invited" data-n="10" ${matHave('beer')<9?'disabled':''}>十连 · ${itemIc('09','🍺')}9</button>` : ''
+        <button class="btn secondary" data-pool="invited" data-n="10" ${matHave('beer')<9?'disabled':''}>十连 · ${itemIc('09','🍺')}9</button>` : '<div class="invcta">👆 先在上面点一位英雄，选好就能抽卡</div>'
   });
   const _f10 = limFirst10Left();
   const _nextNm = limNextDayName();
@@ -6152,10 +6177,11 @@ const _shopRender = function(){
   window.__poolN = POOLS.length;
   document.getElementById('page_shop').innerHTML = tabBar + `
   <div class="walletbar"><span class="witem"><em class="wn">${itemIc('09','🍺')}啤酒</em><b class="wv">${matHave('beer')}</b></span><span class="witem"><em class="wn">${itemIc('10','🍾')}红酒</em><b class="wv">${matHave('wine')}</b></span><span class="witem"><em class="wn">${itemIc('02','💎')}点券</em><b class="wv">${D.gems}</b></span></div>
-  <div class="poolviewer">
+  <div class="poolviewer${cur.empty?' pickmode':''}">
     <div class="poolstage${cur.wide?' wide':''}${cur.empty?' pick':''}">
       ${cur.art?`<div class="pbg" style="background-image:url('${cur.art}')"></div><img class="pimg" src="${cur.art}" alt="${cur.title}">`:''}
-      ${cur.empty?`<div class="invpick">${invPool.map(h=>`<button class="invcard" data-invite="${h.id}" aria-label="选择 ${h.name}作为UP">
+      ${cur.empty?`<div class="invhintbar">👇 先点一名英雄，选他当本期 UP</div>
+      <div class="invpick">${invPool.map(h=>`<button class="invcard" data-invite="${h.id}" aria-label="选择 ${h.name}作为UP">
         <img src="${(ART_UI.heroWide&&ART_UI.heroWide[h.id])||heroArtSrc(h)||heroThumbSrc(h)}" alt="${h.name}">
         <span class="ivtag">${RARITY_OF(h)}</span>
         <span>${h.emoji} ${h.name}</span></button>`).join('')}</div>`:''}
@@ -6192,6 +6218,7 @@ const _shopRender = function(){
       D.invitedHistory.push(id);
       writeSaveData(currentSaveId(), D);
       closeModal(); PAGES.shop();
+      try{ toast(`已选好「${HERO_MAP[id].name}」，现在可以抽卡了`); }catch(e){}
     };
   });
   document.querySelectorAll('[data-rates]').forEach(b=>b.onclick=()=>showRates(b.dataset.rates));
