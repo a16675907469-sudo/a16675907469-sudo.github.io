@@ -12035,7 +12035,8 @@ function duelStart(){
   const foe = [];
   while(foe.length<3 && pool.length){
     const i = Math.floor(Math.random()*pool.length);
-    foe.push(duelMake(pool.splice(i,1)[0].id));
+    const fh = duelMake(pool.splice(i,1)[0].id);
+    if(fh){ fh.hp = fh.maxHp = 12; foe.push(fh); }
   }
   DUE = { me, foe, mi:0, fi:0, ap:DUEL_AP, turn:'me', over:0, round:1, log:[], fap:DUEL_AP_AI };
   duelLog('对战开始！你的「'+me[0].name+'」对上了「'+foe[0].name+'」');
@@ -12112,7 +12113,7 @@ function duelAiStep(){
   if(!DUE || DUE.over){ DUEL_BUSY = false; return; }
   const foe = DUE.foe[DUE.fi], me = DUE.me[DUE.mi];
   let did = false;
-  if(DUE.fap >= 3 && foe.cd <= 0){ DUE.fap -= 3; foe.cd = 2; duelHit(foe, me, foe.sk); did = true; }
+  if(DUE.fap >= 3 && foe.cd <= 0 && Math.random() < 0.45){ DUE.fap -= 3; foe.cd = 2; duelHit(foe, me, foe.sk); did = true; }
   else if(DUE.fap >= 1){ DUE.fap -= 1; duelHit(foe, me, foe.atk); did = true; }
   if(did){
     duelCheckDown('me');
