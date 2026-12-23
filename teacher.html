@@ -1532,63 +1532,74 @@ html:not(.art-ready) img{opacity:0}img{transition:opacity .2s}
 .ic16{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:2px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
 
 /* ===== 娱乐中心 / 英雄对战 ===== */
+body.land #page_modes.duel-wide{max-width:min(100%,1080px)!important}
+body.land #page_modes.duel-wide > .duel-wrap{column-span:all}
+body.land #page_modes.duel-wide > .card{break-inside:avoid}
 .fun-two{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.fun-card{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:none;border-radius:18px;padding:14px 16px;color:#fff}
+.fun-card{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:none;border-radius:18px;padding:16px;color:#fff}
 .fun-card.rogue{background:linear-gradient(140deg,#5b4bd6,#8a63e8)}
 .fun-card.duel{background:linear-gradient(140deg,#0f7a5a,#28a06c)}
-.fc-ico{font-size:26px;line-height:1.15}
+.fc-ico{font-size:28px;line-height:1.15}
 .fc-body{flex:1;min-width:0}
-.fc-t{font-size:17px;font-weight:900}
-.fc-s{font-size:12px;color:rgba(255,255,255,.93);margin-top:4px;line-height:1.5}
-.fc-tag{display:inline-block;font-size:11px;background:rgba(255,255,255,.24);padding:3px 8px;border-radius:999px;margin-top:6px}
-.duel-pick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:44vh;overflow:auto}
-.duel-pick-card{display:flex;flex-direction:column;border:2px solid transparent;border-radius:12px;background:#221d18;padding:0 0 5px;color:#f6ecd9}
-.duel-pick-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px 10px 0 0;display:block}
+.fc-t{font-size:18px;font-weight:900}
+.fc-s{font-size:12.5px;color:rgba(255,255,255,.93);margin-top:4px;line-height:1.5}
+.fc-tag{display:inline-block;font-size:11.5px;background:rgba(255,255,255,.26);padding:3px 9px;border-radius:999px;margin-top:7px}
+.duel-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px;max-height:52vh;overflow:auto}
+.duel-pick-card{display:flex;flex-direction:column;border:2px solid transparent;border-radius:13px;background:#221d18;padding:0 0 6px;color:#f6ecd9}
+.duel-pick-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:11px 11px 0 0;display:block}
 .duel-pick-card.on{border-color:#f0b429;background:#3a2f1e}
-.dpc-n{font-size:10.5px;text-align:center;margin-top:3px;font-weight:700;padding:0 2px}
-.dpc-e{font-size:9px;color:#b9ac96;text-align:center}
-.duel-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}
-.duel-quit{background:#332c24;color:#f3e8d2;border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
-.duel-round{font-size:12px;color:#4a4030;font-weight:800;background:rgba(255,255,255,.78);padding:3px 9px;border-radius:999px}
-.duel-strip{display:flex;gap:6px;justify-content:center;margin:6px 0}
-.duel-chip{width:62px;background:#221d18;border:2px solid transparent;border-radius:12px;padding:0 0 3px}
+.dpc-n{font-size:11.5px;text-align:center;margin-top:3px;font-weight:700;padding:0 2px}
+.dpc-e{font-size:9.5px;color:#b9ac96;text-align:center}
+.duel-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 9px}
+.duel-quit{background:#332c24;color:#f3e8d2;border:none;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+.duel-round{font-size:clamp(11.5px,3vw,14px);color:#4a4030;font-weight:800;background:rgba(255,255,255,.8);padding:4px 11px;border-radius:999px}
+.duel-strip{display:flex;gap:8px;justify-content:center;margin:7px 0}
+.duel-chip{width:clamp(66px,17vw,88px);background:#221d18;border:2px solid transparent;border-radius:13px;padding:0 0 4px}
 .duel-chip.on{border-color:#f0b429}
-.duel-chip.dead{background:#161210}
+.duel-chip.dead{background:#141110}
 .duel-chip.dead .dc-n{color:#6f6657}
-.duel-chip.dead .dc-img{filter:none;background:#0d0b09}
-.dc-img{width:100%;height:46px;object-fit:cover;object-position:top;border-radius:9px 9px 0 0;display:block;background:#171310}
-.dc-hp{height:4px;background:#4a4034;margin:3px 4px 0;border-radius:2px}
-.dc-hp i{display:block;height:4px;border-radius:2px;background:#5ec46a}
-.dc-n{font-size:9px;color:#f6ecd9;text-align:center;margin-top:2px;font-weight:700}
-.duel-arena{display:flex;flex-direction:column;gap:6px}
-.duel-side{display:flex;gap:8px;align-items:center;background:#221d18;border-radius:14px;padding:7px 8px}
+.dc-img{width:100%;height:clamp(52px,14vw,70px);object-fit:cover;object-position:top;border-radius:10px 10px 0 0;display:block;background:#171310}
+.dc-hp{height:5px;background:#4a4034;margin:3px 5px 0;border-radius:3px}
+.dc-hp i{display:block;height:5px;border-radius:3px;background:#5ec46a}
+.dc-n{font-size:clamp(9.5px,2.5vw,12px);color:#f6ecd9;text-align:center;margin-top:3px;font-weight:700}
+.duel-arena{display:flex;flex-direction:column;gap:8px}
+.duel-side{display:flex;gap:10px;align-items:center;background:#221d18;border-radius:16px;padding:9px 10px}
 .duel-side.foe{background:#2a1f1c}
-.ds-art{width:62px;height:62px;object-fit:cover;object-position:top;border-radius:10px;flex:none;display:block;background:#171310}
+.ds-art{width:clamp(78px,21vw,112px);height:clamp(78px,21vw,112px);object-fit:cover;object-position:top;border-radius:12px;flex:none;display:block;background:#171310}
 .ds-info{flex:1;min-width:0}
-.ds-name{font-size:12.5px;color:#f6ecd9;font-weight:800}
-.ds-cd{font-size:10px;color:#e0a33a;margin-left:4px}
-.ds-hprow{display:flex;align-items:center;gap:6px;margin-top:6px}
-.ds-hpnum{font-size:10.5px;color:#f0e4cd;font-weight:800;flex:none}
-.ds-track{flex:1;height:8px;background:#4a4034;border-radius:4px}
-.ds-fill{height:8px;border-radius:4px;background:linear-gradient(90deg,#e35d5d,#c0392b)}
+.ds-name{font-size:clamp(13px,3.4vw,17px);color:#f6ecd9;font-weight:800}
+.ds-cd{font-size:clamp(10px,2.6vw,12px);color:#e0a33a;margin-left:5px}
+.ds-hprow{display:flex;align-items:center;gap:8px;margin-top:9px}
+.ds-hpnum{font-size:clamp(11px,3vw,14px);color:#f0e4cd;font-weight:800;flex:none}
+.ds-track{flex:1;height:clamp(9px,2.6vw,13px);background:#4a4034;border-radius:6px}
+.ds-fill{height:clamp(9px,2.6vw,13px);border-radius:6px;background:linear-gradient(90deg,#e35d5d,#c0392b)}
 .ds-fill.me{background:linear-gradient(90deg,#5ec46a,#37994a)}
-.duel-acts{background:#1b1713;border-radius:14px;padding:8px}
-.duel-ap{display:flex;gap:4px;align-items:center;justify-content:center;margin-bottom:7px}
-.duel-ap i{width:9px;height:9px;border-radius:50%;background:#3b342c;display:block}
+.duel-acts{background:#1b1713;border-radius:16px;padding:10px}
+.dq-box{background:#241e19;border:1px solid #4a3f30;border-radius:13px;padding:11px 11px 10px;margin-bottom:10px}
+.dq-tag{font-size:clamp(10.5px,2.7vw,12.5px);color:#e8b355;font-weight:800}
+.dq-txt{font-size:clamp(13px,3.5vw,16.5px);color:#f7edd9;font-weight:700;line-height:1.55;margin-top:6px}
+.dq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dq-opt{border:none;border-radius:12px;padding:11px 9px;font-size:clamp(12px,3.2vw,15px);font-weight:700;background:#3d352b;color:#f2e7d2;text-align:left;line-height:1.35}
+.dq-fb{font-size:clamp(11.5px,3vw,13.5px);font-weight:800;margin-bottom:9px;line-height:1.5}
+.dq-fb.ok{color:#7ed957}
+.dq-fb.no{color:#ff9482}
+.duel-ap{display:flex;gap:5px;align-items:center;justify-content:center;margin-bottom:9px}
+.duel-ap i{width:clamp(10px,2.6vw,13px);height:clamp(10px,2.6vw,13px);border-radius:50%;background:#3b342c;display:block}
 .duel-ap i.on{background:#f0b429}
-.duel-ap span{font-size:10.5px;color:#b9ac96;margin-left:4px}
-.duel-btns{display:flex;gap:6px}
-.db{flex:1;border:none;border-radius:11px;padding:9px 4px;font-size:12px;font-weight:800;color:#221a12;background:linear-gradient(180deg,#ffd166,#eaa93a);display:flex;flex-direction:column;align-items:center;gap:2px}
-.db span{font-size:9.5px;color:rgba(34,26,18,.6)}
+.duel-ap span{font-size:clamp(11px,3vw,13.5px);color:#b9ac96;margin-left:5px}
+.duel-btns{display:flex;gap:8px}
+.db{flex:1;border:none;border-radius:14px;padding:clamp(11px,3vw,16px) 4px;font-size:clamp(13px,3.4vw,16px);font-weight:800;color:#221a12;background:linear-gradient(180deg,#ffd166,#eaa93a);display:flex;flex-direction:column;align-items:center;gap:3px}
+.db span{font-size:clamp(10px,2.6vw,12px);color:rgba(34,26,18,.62)}
 .db.sk{background:linear-gradient(180deg,#8fd3ff,#4f9fe0);color:#0d2233}
 .db.end{background:#3a332b;color:#f0e4cd}
-.db:disabled{background:#4a4239;color:#a49a8b}
-.duel-hint{font-size:10.5px;color:#4a4030;font-weight:700;text-align:center;margin-top:6px;background:rgba(255,255,255,.72);width:fit-content;margin-left:auto;margin-right:auto;padding:3px 9px;border-radius:999px}
-.duel-logbox{margin-top:6px;background:#221d18;border-radius:12px;padding:7px 10px;font-size:11px;color:#c9bda6;line-height:1.6;min-height:52px}
-.duel-over{margin-top:8px;background:#221d18;border:2px solid #f0b429;border-radius:16px;padding:12px;text-align:center}
-.duel-over .do-t{font-size:19px;font-weight:900;color:#f2b23a}
+.db:disabled{background:#413a31;color:#9e9486}
+.db:disabled span{color:#8a8172}
+.duel-hint{font-size:clamp(10.5px,2.8vw,13px);color:#4a4030;font-weight:700;text-align:center;margin-top:8px;background:rgba(255,255,255,.75);width:fit-content;margin-left:auto;margin-right:auto;padding:4px 11px;border-radius:999px}
+.duel-logbox{margin-top:8px;background:#221d18;border-radius:14px;padding:9px 12px;font-size:clamp(11.5px,3vw,14px);color:#c9bda6;line-height:1.65;min-height:66px}
+.duel-over{margin-top:9px;background:#221d18;border:2px solid #f0b429;border-radius:18px;padding:14px;text-align:center}
+.duel-over .do-t{font-size:clamp(18px,5vw,24px);font-weight:900;color:#f2b23a}
 .duel-over.win .do-t{color:#7ed957}
-.duel-over .do-s{font-size:12px;color:#b9ac96;margin-top:4px}
+.duel-over .do-s{font-size:clamp(12px,3.2vw,14px);color:#b9ac96;margin-top:5px}
 </style>
 </head>
 <body>
@@ -10506,6 +10517,8 @@ function renderModes(){
     ${endlessCard()}`;
   }
 
+  const _pgm = document.getElementById('page_modes');
+  if(_pgm) _pgm.classList.toggle('duel-wide', MODE_TAB==='rogue' && FUN_TAB!=='pick');
   document.getElementById('page_modes').innerHTML = `
   <div class="card">
     <div style="font-weight:800;font-size:16px">当前进度：最高第 ${Math.min(D.highestLayer, MAPS.length)} / ${MAPS.length} 层${(D.endlessBest||0)>0?` · 边境之外最深 ${D.endlessBest} 层`:''}</div>
@@ -10526,6 +10539,14 @@ function renderModes(){
   });
   document.querySelectorAll('[data-sweep]').forEach(b=>b.onclick=()=>sweepStage(b.dataset.sweep));
   if(MODE_TAB === 'rogue') funBind();
+  if(MODE_TAB === 'rogue' && FUN_TAB === 'duel' && DUE){
+    setTimeout(()=>{
+      try{
+        if(DUE.over){ const el=document.querySelector('.duel-over'); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+        else if(DUE_Q){ const q=document.querySelector('.dq-box'); if(q) q.scrollIntoView({block:'center',behavior:'smooth'}); }
+      }catch(e){}
+    }, 60);
+  }
   const gs = document.getElementById('goStage');
   if(gs) gs.onclick = ()=>go('setup');
   const rgs = document.getElementById('rgStartBtn');
@@ -11941,6 +11962,8 @@ let FUN_TAB = 'pick';
 let DUE = null;
 let DUEL_PICK = [];
 let DUEL_BUSY = false;
+let DUE_Q = null;            // 本回合待答的题
+let DUE_QF = '';             // 答题反馈
 
 function duelStat(h){
   const st = h.star || 3;
@@ -12009,6 +12032,7 @@ function duelStart(){
   }
   DUE = { me, foe, mi:0, fi:0, ap:DUEL_AP, turn:'me', over:0, round:1, log:[], fap:DUEL_AP_AI };
   duelLog('对战开始！你的「'+me[0].name+'」对上了「'+foe[0].name+'」');
+  duelQuiz();
   renderModes();
 }
 
@@ -12042,6 +12066,7 @@ function duelCheckDown(side){
 /* ---------- 玩家行动 ---------- */
 function duelAct(kind, arg){
   if(!DUE || DUE.over || DUE.turn!=='me' || DUEL_BUSY) return;
+  if(DUE_Q){ toast('先把题答了'); return; }
   const me = DUE.me[DUE.mi], foe = DUE.foe[DUE.fi];
   if(kind==='atk'){
     if(DUE.ap < 1){ toast('行动点不够了，结束回合'); return; }
@@ -12068,6 +12093,7 @@ function duelAct(kind, arg){
 /* ---------- 回合切换 ---------- */
 function duelEndTurn(){
   if(!DUE || DUE.over || DUE.turn!=='me' || DUEL_BUSY) return;
+  if(DUE_Q){ toast('先把题答了'); return; }
   DUE.me.forEach(h=>{ if(h.cd>0) h.cd--; });
   DUE.turn = 'foe';
   DUE.fap = DUEL_AP_AI;
@@ -12093,6 +12119,7 @@ function duelAiStep(){
       if(!DUE || DUE.over){ DUEL_BUSY = false; return; }
       DUE.foe.forEach(h=>{ if(h.cd>0) h.cd--; });
       DUE.turn = 'me'; DUE.ap = DUEL_AP; DUE.round++;
+      duelQuiz();
       DUEL_BUSY = false;
       renderModes();
     }, 620);
@@ -12122,11 +12149,45 @@ function duelSide(h, side){
     </div>
   </div>`;
 }
+function duelQuiz(){
+  DUE_Q = null; DUE_QF = '';
+  try{
+    const q = pickQuestion(D);
+    if(q) DUE_Q = q;
+  }catch(e){}
+}
+function duelQuizPanel(){
+  if(DUE_Q){
+    const q = DUE_Q;
+    const keys = ['A','B','C','D'].filter(k=>q['选项'+k]);
+    return `<div class="dq-box">
+      <div class="dq-tag">📝 先答一道题：答对行动点 +2，答错 -2（错题会自动进错题本）</div>
+      <div class="dq-txt">${escT(q['题干']||'')}</div>
+      <div class="dq-opts">${keys.map(k=>`<button class="dq-opt" data-ans="${k}">${k}. ${escT(q['选项'+k])}</button>`).join('')}</div>
+    </div>`;
+  }
+  return DUE_QF ? `<div class="dq-fb ${DUE_QF.ok?'ok':'no'}">${DUE_QF.t}</div>` : '';
+}
+function duelAnswer(k){
+  if(!DUE || !DUE_Q || DUE.over) return;
+  const q = DUE_Q;
+  const right = (k === q['答案']);
+  if(right){
+    DUE.ap = Math.min(10, DUE.ap + 2);
+    DUE_QF = { ok:1, t:'✅ 答对了！本回合行动点 +2' };
+  } else {
+    DUE.ap = Math.max(2, DUE.ap - 2);
+    try{ pushWrong(q, k); }catch(e){}
+    DUE_QF = { ok:0, t:`❌ 答错了，行动点 -2。正确答案 ${q['答案']}. ${escT(q['选项'+q['答案']]||'')}` };
+  }
+  DUE_Q = null;
+  renderModes();
+}
 function duelBoard(){
   const me = DUE.me[DUE.mi], foe = DUE.foe[DUE.fi];
   const over = DUE.over;
   const win = over===1;
-  const apDots = Array.from({length:DUEL_AP}, (_,i)=>`<i class="${i<DUE.ap?'on':''}"></i>`).join('');
+  const apDots = Array.from({length:Math.max(DUEL_AP,DUE.ap)}, (_,i)=>`<i class="${i<DUE.ap?'on':''}"></i>`).join('');
   return `<div class="duel-wrap">
   <div class="duel-head">
     <button class="duel-quit" id="duelQuit">‹ 退出</button>
@@ -12136,11 +12197,12 @@ function duelBoard(){
   <div class="duel-arena">
     ${duelSide(foe,'foe')}
     <div class="duel-acts">
-      <div class="duel-ap">${apDots}<span>${DUE.ap}/${DUEL_AP}</span></div>
+      ${duelQuizPanel()}
+      <div class="duel-ap">${apDots}<span>${DUE.ap}/${Math.max(DUEL_AP,DUE.ap)}</span></div>
       <div class="duel-btns">
-        <button class="db" data-duel="atk" ${over||DUE.turn!=='me'?'disabled':''}>⚔️ 普攻<span>1</span></button>
-        <button class="db sk" data-duel="sk" ${over||DUE.turn!=='me'||me.cd>0?'disabled':''}>${me.cd>0?'冷却 '+me.cd:'✨ 战技'}<span>3</span></button>
-        <button class="db end" data-duel="end" ${over||DUE.turn!=='me'?'disabled':''}>结束回合</button>
+        <button class="db" data-duel="atk" ${over||DUE_Q||DUE.turn!=='me'||DUE.ap<1?'disabled':''}>⚔️ 普攻<span>1</span></button>
+        <button class="db sk" data-duel="sk" ${over||DUE_Q||DUE.turn!=='me'||me.cd>0||DUE.ap<3?'disabled':''}>${me.cd>0?'冷却 '+me.cd:'✨ 战技'}<span>3</span></button>
+        <button class="db end" data-duel="end" ${over||DUE_Q||DUE.turn!=='me'?'disabled':''}>结束回合</button>
       </div>
     </div>
     ${duelSide(me,'me')}
@@ -12199,6 +12261,7 @@ function funBind(){
   const ds = document.getElementById('duelStart');
   if(ds) ds.onclick = ()=>duelStart();
   document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>duelAct('switch', b.dataset.sw));
+  document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>duelAnswer(b.dataset.ans));
   document.querySelectorAll('[data-duel]').forEach(b=>b.onclick=()=>{
     const k = b.dataset.duel;
     if(k==='end') duelEndTurn(); else duelAct(k);
