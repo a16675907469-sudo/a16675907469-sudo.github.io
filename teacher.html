@@ -892,6 +892,17 @@ input:focus,select:focus{border-color:var(--green)}
 .hd-story{background:#FFFDF8;border:2px solid #fff;border-radius:18px;padding:12px;box-shadow:0 6px 14px rgba(120,95,60,.12)}
 .hd-story summary{font-size:14px;font-weight:800;color:#5a4326;cursor:pointer}
 .hd-story .small{margin-top:6px}
+/* 技能升级效果：默认折叠，省空间 */
+.hd-nodes{margin-top:8px;border:2px dashed #E8DCC6;border-radius:14px;background:#FFFAF0;overflow:hidden}
+.hd-nodes>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;font-size:13.5px;font-weight:800;color:#6d5535;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.hd-nodes>summary::-webkit-details-marker{display:none}
+.hd-nodes>summary::after{content:'展开 ▾';font-size:12px;font-weight:800;color:#A87A2A;
+  background:#FFF1D4;border-radius:999px;padding:3px 9px;flex:none}
+.hd-nodes[open]>summary::after{content:'收起 ▴'}
+.hd-nodes[open]>summary{border-bottom:1px dashed #E8DCC6}
+.hd-nodes-body{padding:2px 12px 8px}
 @media(min-width:640px){
   .hd-wrap{display:grid;grid-template-columns:288px 1fr;align-items:start;gap:14px}
   .hd-side{position:sticky;top:0}
@@ -6557,14 +6568,18 @@ function renderHeroDetail(id){
   const aCost = A<SKILL_LV_MAX ? skillUpCost('a',A) : 0;
   const pCost = P<SKILL_LV_MAX ? skillUpCost('p',P) : 0;
   const pts = attrOf(h), used = attrUsed(h), pool = attrPool(h), free = Math.max(0, pool-used);
-  const nodeRow = (kind, cur)=>{
-    return SKILL_NODES[kind].map(nd=>{
+  const nodeRow = (kind, cur, label)=>{
+    const body = SKILL_NODES[kind].map(nd=>{
       const on = cur>=nd.lv;
       return `<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px dashed #efe6d3">
         <div style="width:32px;flex:none;font-size:11px;font-weight:800;text-align:center;border-radius:6px;padding:2px 0;background:${on?'#f6c453':'#efe8da'};color:${on?'#5a431a':'#b7ab93'}">Lv.${nd.lv}</div>
         <div class="small" style="flex:1;min-width:0;line-height:1.45;color:${on?'#4a4136':'#a89b84'}">${nd.evolve?`<b style="color:#c2571f">质变</b> · `:''}${nd.text}${on?' ✅':''}</div>
       </div>`;
     }).join('');
+    return `<details class="hd-nodes">
+      <summary><span>${label}</span></summary>
+      <div class="hd-nodes-body">${body}</div>
+    </details>`;
   };
   const expPct = Math.min(100, hl/HERO_LV_MAX*100);
   const wcur = (typeof weaponOfHero==='function') ? weaponOfHero(id) : null;
@@ -6604,7 +6619,7 @@ function renderHeroDetail(id){
     <div class="upsub">技能威力 <b>×${skillPowerMul(h).toFixed(2)}</b> · 冷却缩减 ${Math.round(cdCutOf(h)*100)}%</div>
     ${hasVid?`<button class="btn secondary" style="width:100%;margin-top:8px" data-sv="${id}">▶ 看技能演出</button>`:''}
     <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${skillEffectText(h)}</div>
-    <div class="mt8">${nodeRow('a', A)}</div>
+    <div class="mt8">${nodeRow('a', A, `📜 主动技能 10 级效果（已点 ${A} 级）`)}</div>
     ${A<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="a" ${shardOf(id)<aCost?'disabled':''}>升到 Lv.${A+1} · 碎片 ${aCost}</button>`
       :`<div class="updone">主动技能已满级</div>`}
   </div>`;
@@ -6613,7 +6628,7 @@ function renderHeroDetail(id){
     <div class="uptitle">🌿 被动技能 <span class="upstage">Lv.${P}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">英雄攻击 +${((P-1)*0.6 + (P>=3?2:0) + (P>=6?6:0) + (P>=10?4:0)).toFixed(1)}%${P>=2?' · 答对额外回蓝 +3':''}${P>=4?' · 默契护连对':''}</div>
     <div class="card mt8 small"><b class="small" style="color:#8b8069">被动 / 主动说明书</b><br>${(h.desc&&h.desc[Math.min(2,Math.floor((A-1)/4))])||'（被动描述待补充）'}</div>
-    <div class="mt8">${nodeRow('p', P)}</div>
+    <div class="mt8">${nodeRow('p', P, `📜 被动技能 10 级效果（已点 ${P} 级）`)}</div>
     ${P<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="p" ${shardOf(id)<pCost?'disabled':''}>升到 Lv.${P+1} · 碎片 ${pCost}</button>`
       :`<div class="updone">被动技能已满级</div>`}
     ${(A>1||P>1)?`<button class="btn secondary mt8" style="width:100%" data-forget="${id}">💧 用忘情水遗忘技能（返还 70% 碎片）</button>`:''}
