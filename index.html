@@ -3784,7 +3784,7 @@ PAGES.saves = function(){
         </div>
         ${IS_TEACHER()?`<button class="sv-reset" data-act="reset" title="老师重置这个账号的密码">🔓</button>`:''}
         <button class="sv-btn" data-act="enter">进入</button>
-        <button class="sv-del" data-act="del">✕</button>
+        ${isTeacherName(s.name)?'':'<button class="sv-del" data-act="del">✕</button>'}
       </div>`;
     }).join(''):`<p class="small center mt8">还没有存档，先注册一个吧</p>`}
     </div>
@@ -3821,7 +3821,24 @@ PAGES.saves = function(){
 };
 
 /* ---------- 账号密码：注册 / 登录 / 改密 / 老师重置 ---------- */
-function IS_TEACHER(){ return !!window.__TEACHER; }
+const TEACHER_NAME = '龙龙老师';
+function isTeacherName(n){ return String(n||'') === TEACHER_NAME; }
+function ensureTeacherAccount(){
+  try{
+    const list = saveList();
+    let t = list.find(function(x){ return x.name===TEACHER_NAME; });
+    if(!t){
+      t = { id:'teacher', name:TEACHER_NAME, pwd:null, created:Date.now() };
+      list.push(t); Storage.set('saves', list);
+      writeSaveData('teacher', sanitizeSave(freshSaveData(TEACHER_NAME)));
+    }
+    return t;
+  }catch(e){ return null; }
+}
+function IS_TEACHER(){
+  if(window.__TEACHER) return true;
+  try{ const m = accMetaOf(currentSaveId()); return !!m && isTeacherName(m.name); }catch(e){ return false; }
+}
 function escT(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 function pwdOk(v){ return /^[0-9]{4,8}$/.test(String(v||'')); }
 function accMetaOf(id){ return saveList().find(function(s){ return s.id===id; }) || null; }
@@ -3862,7 +3879,7 @@ function accBoot(id){
 function gateEnter(id){
   const m = accMetaOf(id);
   if(!m){ toast('找不到这个账号'); return; }
-  if(!m.pwd){ openSetPwd(id); return; }
+  if(!m.pwd){ if(isTeacherName(m.name)){ accBoot(id); return; } openSetPwd(id); return; }
   modal(`<h2>🔐 输入密码</h2>
     <p class="small">账号：<b>${escT(m.name)}</b></p>
     <input id="pwdIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="密码" style="margin-top:12px">
@@ -3931,6 +3948,7 @@ function openRegAcc(){
     const e = document.getElementById('accErr');
     if(name.length < 2){ e.textContent = '账号名至少 2 个字'; return; }
     if(accNameNum(name).length !== name.length){ e.textContent = '账号名里不要加空格'; return; }
+    if(isTeacherName(name)){ e.textContent = '这个名字不能用'; return; }
     if(saveList().some(function(s){ return s.name === name; })){ e.textContent = '这个账号名已经有人用了，换一个'; return; }
     if(!pwdOk(a)){ e.textContent = '密码要 4~8 位数字'; return; }
     if(a !== b){ e.textContent = '两次输入不一样'; return; }
@@ -3947,6 +3965,7 @@ function openRegAcc(){
 /* 删除：要密码 */
 function gateDel(id){
   const m = accMetaOf(id) || {};
+  if(isTeacherName(m.name)){ toast('测试账户不能删除'); return; }
   if(!m.pwd){
     modal(`<h2>删除存档</h2><p>确定删除「${escT(m.name||'')}」吗？进度不可恢复。</p>
     <div class="row mt16"><button class="btn secondary" style="flex:1" onclick="closeModal()">取消</button><button class="btn danger" style="flex:1" id="delSave">删除</button></div>`);
@@ -3969,6 +3988,7 @@ function gateDel(id){
 }
 function doDelSave(id){
   const meta = accMetaOf(id) || {};
+  if(isTeacherName(meta.name)){ toast('测试账户不能删除'); return; }
   trashPush({id: id, name: meta.name||'未命名', no: meta.no||'', save: Storage.get('save_'+id, null)});
   Storage.set('saves', saveList().filter(function(s){ return s.id !== id; }));
   Storage.del('save_'+id);
@@ -4896,10 +4916,7 @@ PAGES.cloud = function(){
     </div>
     <label class="clcheck"><input type="checkbox" id="clAuto" ${c.auto ? 'checked' : ''}> 每局结束自动上传成绩</label>
   </div>` : ''}
-  <div class="card small" style="color:#8b8069">
-    <p>老师后台：在地址后面加 <b>/teacher</b>，例如 http://192.168.1.23:8787/teacher</p>
-    <p>连不上先确认：手机和电脑在同一个 WiFi、老师那台电脑上的服务窗口没关。</p>
-  </div>`;
+  `;
   const j = document.getElementById('clJoin');
   if(j) j.onclick = ()=>cloudJoin();
   const up = document.getElementById('clUp');
@@ -8287,6 +8304,7 @@ function accRename(){
   if(ok) ok.onclick = ()=>{
     const v = (document.getElementById('rnInput').value||'').trim();
     if(v.length < 2 || v.length > 8){ toast('昵称要 2~8 个字'); return; }
+    if(isTeacherName(v)){ toast('这个名字不能用'); return; }
     if(v === D.name){ toast('和现在的昵称一样'); return; }
     if(!matSpend({rename:1})){ toast('改名卡不足'); return; }
     D.name = v; writeSaveData(currentSaveId(), D); closeModal(); PAGES.account(); renderRes();
@@ -13280,6 +13298,7 @@ function rogueFinishAll(){
 }
 
 /* ---------- 启动 ---------- */
+ensureTeacherAccount();
 const savedId = currentSaveId();
 function migrateSave(d){ // 旧档金币折点券（金币改为纯局内货币）
   if(d && d.coins>0){ d.gems = (d.gems||0) + Math.floor(d.coins/10); d.coins = 0; }
@@ -15135,6 +15154,410 @@ window.ART_VER = 0;
     if(t.closest('.qopt')) return;
     if(t.closest('button,.btn,[data-act],[data-go],.tab,.fchip,.hcard,.savecard,.poollock')) { try{ Sfx.click(); }catch(err){} }
   }, true);
+})();
+</script>
+
+<!-- 教师测试工具条（仅龙龙老师账号可见） -->
+<style>
+#tmBar{position:fixed;right:6px;top:50%;z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:flex-end;touch-action:none}
+#tmBar #tmToggle{width:40px;height:40px;border-radius:50%;border:0;font-size:18px;background:rgba(28,24,18,.88);
+  box-shadow:0 6px 16px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+#tmBar .tmbtns{display:none;flex-direction:column;align-items:stretch;gap:5px;background:rgba(28,24,18,.92);padding:6px;border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);position:absolute;right:0;top:calc(100% + 6px);min-width:132px;z-index:10000}
+#tmBar .tmbtns.up{top:auto;bottom:calc(100% + 6px)}
+#tmBar .tmbtns button{white-space:nowrap}
+#tmBar.open .tmbtns{display:flex}
+#tmBar .tmbtns button{border:0;border-radius:8px;padding:6px 9px;font-size:10.5px;font-weight:800;
+  background:#4a4030;color:#E8D6B4;white-space:nowrap}
+#tmBar .tmbtns button.on{background:#E8A33C;color:#2A1D07}
+#tmBagPane{position:fixed;inset:0;z-index:99999;background:#F7F0E3;display:none;flex-direction:column;
+  padding:14px 12px 18px;overflow:auto;color:#33240F;font-size:13px}
+#tmBagPane.on{display:flex}
+#tmBagPane .bpHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tmBagPane .bpHead b{font-size:17px}
+#tmBagPane .bpX{border:0;background:#E8DCC4;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:800;color:#5A4526}
+#tmBagPane .bpTip{margin-top:8px;background:#FFFCF4;border:1px solid #E6D8BC;border-radius:12px;padding:10px;line-height:1.75;font-size:12px;color:#6B5738}
+#tmBagPane .bpBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#tmBagPane .bpBar button{border:0;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:800;background:#EADFC6;color:#4B3718}
+#tmBagPane .bpBar button.main{background:#6BA354;color:#fff}
+#tmBagPane textarea{width:100%;height:74px;margin-top:9px;border:1.5px solid #E0D1B4;border-radius:12px;
+  padding:9px;font-size:11px;line-height:1.4;background:#FFFDF8;resize:none;box-sizing:border-box}
+#tmBagPane .bpList{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+#tmBagPane .bItem{background:#FFFCF4;border:1px solid #E6D8BC;border-radius:12px;padding:9px 10px}
+#tmBagPane .bName{font-weight:800;font-size:13.5px}
+#tmBagPane .bMeta{font-size:11px;color:#8B7550;margin-top:3px}
+#tmBagPane .bActs{display:flex;gap:6px;margin-top:7px}
+#tmBagPane .bActs button{flex:1;border:0;border-radius:9px;padding:7px 4px;font-size:11.5px;font-weight:800;background:#EDE2CA;color:#4B3718}
+#tmBagPane .bActs button.del{flex:0 0 46px;background:#F3D9D3;color:#8C3A22}
+#tmBagPane .bEmpty{text-align:center;color:#A08C68;font-size:12px;padding:22px 0}
+</style>
+<div id="tmBagPane">
+  <div class="bpHead"><b>🏫 班级存档柜</b><button class="bpX" id="bpClose">关闭</button></div>
+  <div class="bpTip">
+    <b>这是干什么的：</b>学生换手机、手机丢了、清缓存清没了，只要这儿收过他的档，就能把进度还给他。<br>
+    <b>怎么收：</b>让学生在游戏里点「账户信息 → 备份 / 换设备 → 📎 存成文件 / 发给老师」，把 .json 发给你，这里点「📂 选文件」一次可多选几十份。<br>
+    <b>怎么还：</b>找到那个学生，点「⬇ 发文件」，把 .json 发给他，他在登录页点「📥 导入 → 选文件」就回来了。
+  </div>
+  <div class="bpBar">
+    <button class="main" id="bgPick">📂 选文件（可多选）</button>
+    <button id="bgExportAll">⬇ 导出全部备份</button>
+    <button id="bgImportBag">⬆ 导入备份</button>
+    <button id="bgClear">🗑 清空</button>
+  </div>
+  <textarea id="bgTa" placeholder="也可以把学生发来的换机码粘在这里（多份可以一起粘，自动拆分）"></textarea>
+  <div class="bpBar"><button class="main" id="bgAdd">📋 把上面的换机码加入柜子</button></div>
+  <div class="bpList" id="bgList"></div>
+  <input type="file" id="bgFile" multiple accept=".json,application/json,text/plain" style="display:none">
+  <input type="file" id="bgBagFile" accept=".json,application/json" style="display:none">
+</div>
+<div id="tmBar">
+  <button id="tmToggle" title="教师测试版">🧪</button>
+  <div class="tmbtns">
+    <button id="tmAns" class="on">自动答题 · 3s</button>
+    <button id="tmSkill" class="on">自动放技能</button>
+    <button id="tmBag">🏫 存档柜</button>
+  </div>
+</div>
+<script>
+(function(){
+  var TM={ans:true, skill:true, ready:false};
+  var tmOn=null, tmTimers=[];
+  function tmSync(){
+    var on = IS_TEACHER();
+    if(on===tmOn) return;
+    tmOn=on;
+    ['tmBagPane','tmBar'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display=on?'':'none'; });
+    if(on){
+      fill();
+      tmTimers=[setInterval(fill,500),setInterval(autoAnswer,3000),setInterval(autoSkill,3200)];
+    }else{
+      tmTimers.forEach(clearInterval); tmTimers=[];
+    }
+  }
+
+  function allHeroIds(){
+    try{ return Object.keys(HERO_MAP); }catch(e){ return []; }
+  }
+
+  function fill(){
+    if(typeof D==='undefined' || !D) return;
+    /* 从班级备份还原出来的学生存档不参与“测试号拉满”，保住真实进度 */
+    if(D.classNo) return;
+    var ids = allHeroIds();
+    if(!ids.length) return;
+    try{
+      /* 1) 全英雄 + 满养成 */
+      if(!Array.isArray(D.heroes)) D.heroes=[];
+      var heroChanged = (D.heroes.length !== ids.length);
+      D.heroes = ids.slice();
+      D.heroLv = D.heroLv || {}; D.heroLvExp = D.heroLvExp || {};
+      D.heroLvBreak = D.heroLvBreak || {}; D.skillLv = D.skillLv || {};
+      D.shard = D.shard || {}; D.breaks = D.breaks || {};
+      ids.forEach(function(id){
+        D.heroLv[id]=100; D.heroLvBreak[id]=4; D.heroLvExp[id]=0;
+        D.skillLv[id]={a:10,p:10}; D.shard[id]=9999; D.breaks[id]=5;
+      });
+
+      /* 2) 宝物 / 名片 / 头像框全解锁 */
+      if(typeof TREASURES!=='undefined'){
+        D.treasures = D.treasures || {};
+        TREASURES.forEach(function(t){ D.treasures[t.id]=1; });
+      }
+      if(typeof cardList==='function' && !cardList.__tm){
+        var _cl = cardList;
+        cardList = function(){ return _cl().map(function(c){ return Object.assign({}, c, {ok:function(){return true;}}); }); };
+        cardList.__tm = 1;
+      }
+      if(typeof FRAMES!=='undefined') FRAMES.forEach(function(f){ f.ok=function(){return true;}; });
+      if(typeof AV_UNLOCK!=='undefined') AV_UNLOCK.forEach(function(a){ a.ok=function(){return true;}; });
+
+      /* 3) 货币 / 素材 / 体力 / 等级 / 城墙 / 科技 拉满 */
+      D.gems = 999999;
+      D.jade = 999999;
+      D.level = Math.max(D.level||1, 60);
+      D.highestLayer = Math.max(D.highestLayer||1, 100);
+      D.guideSeen = 1;
+      D.wallLv = 10;
+      D.mats = D.mats || {};
+      ['wood','stone','iron','copper','mithril'].forEach(function(k){ D.mats[k]=99999; });
+      ['scroll','beer','wine','forget','sweep','tea','feed','cryE','cryR','cryM'].forEach(function(k){ D.mats[k]=9999; });
+      D.tech = D.tech || {};
+      try{ Object.keys(TECH_TREES).forEach(function(tp){ TECH_TREES[tp].nodes.forEach(function(nd){ D.tech[nd.id]=1; }); }); }catch(e){}
+      D.techPts = 999; D.techPtsUsed = 0;
+      D.stamina = D.stamina || {}; D.stamina.cur = 100; D.stamina.t = Date.now();
+
+      /* 4) 武器全给 */
+      D.weapons = D.weapons || [];
+      try{
+        var defs = Object.keys(WEAPONS);
+        if(D.weapons.length < defs.length){
+          D.weaponSeq = D.weaponSeq || 0;
+          defs.forEach(function(d){ D.weaponSeq++; D.weapons.push({u:D.weaponSeq, def:d}); });
+        }
+      }catch(e){}
+
+      /* 4.5) 题库兜底：没选出单元就自动挂一个有题的单元 */
+      try{
+        if(typeof QUESTIONS!=='undefined' && QUESTIONS.length && typeof unitQuestions==='function'){
+          if(unitQuestions(D).length === 0){
+            var first = QUESTIONS[0];
+            var subj = 'math';
+            Object.keys(SUBJ_CN).forEach(function(k){ if(SUBJ_CN[k]===first['科目']) subj=k; });
+            var grade = 4;
+            Object.keys(GRADE_CN).forEach(function(k){ if(GRADE_CN[k]===first['年级']) grade=+k; });
+            D.question = Object.assign({vol:'上册'}, D.question||{});
+            D.question.subject = subj;
+            D.question.grade = grade;
+            D.question.edition = first['版本'] || D.question.edition;
+            D.question.units = [first['单元']];
+          }
+        }
+      }catch(e){}
+
+      /* 5) 编队兜底 */
+      if(!Array.isArray(D.team) || !D.team.length) D.team = ids.slice(0,3);
+
+      /* 6) 局内金币（造塔测试） */
+      if(typeof B!=='undefined' && B && typeof B.gold==='number' && B.gold < 5000) B.gold = 99999;
+
+      /* 第一次应用后重画一次，让图鉴/建筑立即可见 */
+      if(!TM.ready){
+        TM.ready = true;
+        try{ if(currentSaveId()) writeSaveData(currentSaveId(), D); }catch(e){}
+        try{ if(typeof renderRes==='function') renderRes(); }catch(e){}
+        try{ if(typeof go==='function' && document.querySelector('#page_home.active')) go('home'); }catch(e){}
+      }
+    }catch(err){}
+  }
+
+  function autoAnswer(){
+    if(!TM.ans) return;
+    try{
+      if(typeof currentQuestion!=='undefined' && currentQuestion){
+        var box = document.getElementById('qOpts');
+        if(box && box.children.length){
+          var key = currentQuestion['答案'];
+          var btns = box.querySelectorAll('.qopt');
+          for(var i=0;i<btns.length;i++){ if(btns[i].dataset.k === key){ btns[i].click(); return; } }
+        }
+      }
+      if(typeof MATH!=='undefined' && MATH && !MATH.over && document.querySelector('[data-pm]')){
+        var mb = [].slice.call(document.querySelectorAll('[data-pm]')).filter(function(x){ return String(x.dataset.pm)===String(MATH.ans); })[0];
+        if(mb){ mb.click(); return; }
+      }
+      if(typeof POEM!=='undefined' && POEM && !POEM.over && document.querySelector('[data-pp]')){
+        var pb = [].slice.call(document.querySelectorAll('[data-pp]')).filter(function(x){ return String(x.dataset.pp)===String(POEM.ans); })[0];
+        if(pb){ pb.click(); return; }
+      }
+      if(typeof MATCH!=='undefined' && MATCH && !MATCH.over && document.querySelector('[data-mc]')){
+        var cs = MATCH.cards, a1 = -1, a2 = -1;
+        for(var i2=0;i2<cs.length && a1<0;i2++){
+          if(cs[i2].done) continue;
+          for(var j=i2+1;j<cs.length;j++){ if(!cs[j].done && cs[j].text===cs[i2].text){ a1=i2; a2=j; break; } }
+        }
+        if(a1>=0){
+          var e1 = document.querySelector('[data-mc="'+a1+'"]'); if(e1) e1.click();
+          setTimeout(function(){ var e2 = document.querySelector('[data-mc="'+a2+'"]'); if(e2) e2.click(); }, 280);
+          return;
+        }
+      }
+    }catch(e){}
+  }
+
+  function autoSkill(){
+    if(!TM.skill) return;
+    try{
+      var btns = document.querySelectorAll('.battle-panel [data-skill], #skillBar [data-skill]');
+      btns.forEach(function(b){ if(!b.disabled) b.click(); });
+    }catch(e){}
+  }
+
+  setInterval(tmSync, 500);
+  tmSync();
+
+  var tg = document.getElementById('tmToggle'), bar = document.getElementById('tmBar');
+  var drag = {on:false, moved:false, sx:0, sy:0, ox:0, oy:0};
+  function barRect(){
+    var r = bar.getBoundingClientRect();
+    bar.style.left = r.left+'px'; bar.style.top = r.top+'px';
+    bar.style.right = 'auto'; bar.style.bottom = 'auto';
+    return r;
+  }
+  if(tg){
+    tg.addEventListener('pointerdown', function(e){
+      var r = barRect();
+      drag.on = true; drag.moved = false; drag.sx = e.clientX; drag.sy = e.clientY; drag.ox = r.left; drag.oy = r.top;
+      tg.setPointerCapture && tg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    tg.addEventListener('pointermove', function(e){
+      if(!drag.on) return;
+      var dx = e.clientX-drag.sx, dy = e.clientY-drag.sy;
+      if(Math.abs(dx)>4 || Math.abs(dy)>4) drag.moved = true;
+      var w = Math.max(bar.offsetWidth, 132), h = bar.offsetHeight;
+      var nx = Math.min(Math.max(2, drag.ox+dx), window.innerWidth-w-2);
+      var ny = Math.min(Math.max(2, drag.oy+dy), window.innerHeight-h-2);
+      bar.style.left = nx+'px'; bar.style.top = ny+'px';
+    });
+    function placeBtns(){
+      var p=bar.querySelector('.tmbtns'); if(!p) return;
+      p.classList.remove('up');
+      var r=p.getBoundingClientRect();
+      if(r.bottom > window.innerHeight-8){ p.classList.add('up'); r=p.getBoundingClientRect(); }
+      /* 面板比按钮宽：右边缘对齐按钮右侧，若左边出屏就把整条往右推 */
+      if(r.left < 6){
+        var nx = parseFloat(bar.style.left||'0') + (6 - r.left);
+        bar.style.left = Math.round(nx)+'px';
+      }
+    }
+    tg.addEventListener('pointerup', function(e){
+      if(drag.on && !drag.moved){
+        bar.classList.toggle('open');
+        if(bar.classList.contains('open')) placeBtns();
+      }
+      drag.on = false;
+    });
+    tg.addEventListener('pointercancel', function(){ drag.on = false; });
+  }
+  var a = document.getElementById('tmAns'), k = document.getElementById('tmSkill');
+  if(a) a.onclick = function(){ TM.ans = !TM.ans; a.classList.toggle('on', TM.ans); a.textContent = '自动答题 · 3s' + (TM.ans?'':'（关）'); };
+  if(k) k.onclick = function(){ TM.skill = !TM.skill; k.classList.toggle('on', TM.skill); k.textContent = '自动放技能' + (TM.skill?'':'（关）'); };
+
+  /* ================= 班级存档柜 ================= */
+  var BAGK = 'tmBagV1';
+  function bagLoad(){ try{ return JSON.parse(localStorage.getItem(BAGK)||'[]')||[]; }catch(e){ return []; } }
+  function bagStore(a){ try{ localStorage.setItem(BAGK, JSON.stringify(a)); return true; }catch(e){ alert('这台电脑的浏览器存不下了，先导出备份再清空一些'); return false; } }
+  function bagCodeSplit(t){
+    var re=/BSC[12]:[A-Za-z0-9+/=_\-]+/g;
+    return String(t||'').match(re)||[];
+  }
+  function bagTime(ts){
+    var d=new Date(ts); function p(n){ return (n<10?'0':'')+n; }
+    return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function bagDownload(text, filename, mime){
+    var blob=new Blob([text],{type:mime||'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
+  }
+  function bagRender(){
+    var box=document.getElementById('bgList'); if(!box) return;
+    var bag=bagLoad();
+    if(!bag.length){ box.innerHTML='<div class="bEmpty">柜子还是空的。让学生把存档文件发你，点上面「📂 选文件」收进来。</div>'; return; }
+    box.innerHTML='';
+    bag.forEach(function(rec, i){
+      var d=document.createElement('div'); d.className='bItem';
+      d.innerHTML='<div class="bName">'+rec.name+'</div>'+
+        '<div class="bMeta">最高 '+rec.layer+' 层 · '+(rec.heroes||0)+' 位英雄 · 收录 '+bagTime(rec.ts)+'</div>'+
+        '<div class="bActs"><button data-a="file">⬇ 发文件</button><button data-a="code">📋 复制码</button><button class="del" data-a="del">删除</button></div>';
+      d.querySelector('[data-a="file"]').onclick=function(){
+        bagDownload(JSON.stringify(rec.data), '存档_'+rec.name+'_'+rec.layer+'层_'+bagTime(rec.ts).replace(/[ :]/g,'')+'.json');
+      };
+      d.querySelector('[data-a="code"]').onclick=async function(){
+        var code=await saveCodeOf(rec.data);
+        try{ await navigator.clipboard.writeText(code); alert('复制好了（'+code.length+' 字符），微信粘贴发给 '+rec.name); }
+        catch(e){
+          var ta=document.createElement('textarea'); ta.value=code; document.body.appendChild(ta); ta.select();
+          try{ document.execCommand('copy'); alert('复制好了'); }catch(e2){ alert('复制失败，改用「⬇ 发文件」'); }
+          ta.remove();
+        }
+      };
+      d.querySelector('[data-a="del"]').onclick=function(){
+        if(!confirm('确定把 '+rec.name+' 的存档从柜子里删掉？')) return;
+        var b=bagLoad(); b.splice(i,1); bagStore(b); bagRender();
+      };
+      box.appendChild(d);
+    });
+  }
+  async function bagAddData(d){
+    if(!d || typeof d!=='object') return false;
+    var bag=bagLoad();
+    var name=String(d.name||'未命名').slice(0,12);
+    var rec={ name:name, layer:d.highestLayer||0, heroes:(d.heroes||[]).length, ts:Date.now(), data:d };
+    var idx=-1;
+    for(var i=0;i<bag.length;i++){ if(bag[i].name===name){ idx=i; break; } }
+    if(idx>=0) bag[idx]=rec; else bag.push(rec);
+    bag.sort(function(a,b){ return b.ts-a.ts; });
+    if(!bagStore(bag)) return false;
+    bagRender(); return true;
+  }
+  async function bagAddCode(txt){
+    try{ var d=await parseSaveCode(txt); return await bagAddData(d); }
+    catch(e){ return false; }
+  }
+  function bagReadFile(f){
+    return new Promise(function(res){
+      var rd=new FileReader();
+      rd.onload=function(){ res(String(rd.result||'')); };
+      rd.onerror=function(){ res(''); };
+      rd.readAsText(f);
+    });
+  }
+  (function bindBag(){
+    var pane=document.getElementById('tmBagPane');
+    var openBtn=document.getElementById('tmBag');
+    if(!pane || !openBtn) return;
+    openBtn.onclick=function(){ pane.classList.add('on'); bagRender(); };
+    document.getElementById('bpClose').onclick=function(){ pane.classList.remove('on'); };
+
+    var fIn=document.getElementById('bgFile');
+    document.getElementById('bgPick').onclick=function(){ fIn.click(); };
+    fIn.onchange=async function(){
+      var fs=fIn.files||[]; var ok=0, bad=0;
+      for(var i=0;i<fs.length;i++){
+        var t=(await bagReadFile(fs[i])).trim();
+        if(!t){ bad++; continue; }
+        var codes=bagCodeSplit(t);
+        var done=false;
+        if(codes.length===1 && t.replace(codes[0],'').trim()===''){
+          done=await bagAddCode(codes[0]);
+        }else{
+          try{ done=await bagAddData(sanitizeSave(JSON.parse(t))); }catch(e){ done=false; }
+          if(!done && codes.length){ for(var j=0;j<codes.length;j++){ if(await bagAddCode(codes[j])) ok++; } done=true; }
+        }
+        if(done) ok++; else bad++;
+      }
+      fIn.value='';
+      alert('收了 '+ok+' 份'+(bad?('，'+bad+' 个文件读不出来'):''));
+    };
+
+    document.getElementById('bgAdd').onclick=async function(){
+      var ta=document.getElementById('bgTa');
+      var codes=bagCodeSplit(ta.value);
+      if(!codes.length){ alert('没找到换机码，码要以 BSC1: 或 BSC2: 开头'); return; }
+      var ok=0;
+      for(var i=0;i<codes.length;i++){ if(await bagAddCode(codes[i])) ok++; }
+      ta.value='';
+      alert('收录 '+ok+' / '+codes.length+' 份');
+    };
+
+    document.getElementById('bgExportAll').onclick=function(){
+      var bag=bagLoad();
+      if(!bag.length){ alert('柜子是空的'); return; }
+      var tail=new Date().toISOString().slice(0,10);
+      bagDownload(JSON.stringify({type:'bscBAG', version:1, exported:Date.now(), items:bag}), '班级存档柜_'+tail+'.json');
+    };
+
+    var bIn=document.getElementById('bgBagFile');
+    document.getElementById('bgImportBag').onclick=function(){ bIn.click(); };
+    bIn.onchange=async function(){
+      var f=(bIn.files||[])[0]; if(!f) return;
+      var t=(await bagReadFile(f)).trim(); bIn.value='';
+      var arr=null;
+      try{ var o=JSON.parse(t); arr=Array.isArray(o)?o:(o.items||null); }catch(e){}
+      if(!arr){ alert('这不是存档柜的备份文件'); return; }
+      var ok=0;
+      for(var i=0;i<arr.length;i++){ if(arr[i] && arr[i].data && await bagAddData(arr[i].data)) ok++; }
+      alert('合并 '+ok+' 份');
+    };
+
+    document.getElementById('bgClear').onclick=function(){
+      if(!confirm('清空整个存档柜？建议先「导出全部备份」。')) return;
+      bagStore([]); bagRender();
+    };
+  })();
 })();
 </script>
 </body>
