@@ -2293,7 +2293,7 @@ function limitedScheduleCard(){
   const today=new Date().getDay();
   const chips=LIMITED_POOLS.map(p=>{
     const on=p.days.includes(today);
-    return `<span class="herochip" style="${on?'outline:2px solid #E8A33C;background:#FFF3DA':''}">${p.label} ${HERO_MAP[p.heroId].emoji}${HERO_MAP[p.heroId].name}${on?' · 今天':''}</span>`;
+    return `<span class="herochip" style="${on?'outline:2px solid #E8A33C;background:#FFF3DA':''}">${p.label} ${heroMini(HERO_MAP[p.heroId])}${HERO_MAP[p.heroId].name}${on?' · 今天':''}</span>`;
   }).join('') + `<span class="herochip" style="${today===0?'outline:2px solid #E8A33C;background:#FFF3DA':''}">周日 今天不开放</span>`;
   const tip = today===0
     ? '今天是<b>周日，限定池今天不开放</b>，6 位限定角色都不开放；想抽的话明天（周一）轮到鲁班。'
@@ -2321,16 +2321,45 @@ function heroArtSrc(h){
 }
 function heroFace(h, cls){
   const src = (typeof heroThumbSrc==='function' ? heroThumbSrc(h) : '') || heroArtSrc(h);
-  if(!src) return h.emoji;
-  // onerror 兜底：老设备不支持 webp 时也不至于显示破碎图，退回 emoji
-  return `<img class="face ${cls||''}" src="${src}" alt="${h.name}" data-emoji="${h.emoji}"
-    onerror="this.replaceWith(document.createTextNode(this.getAttribute('data-emoji')||this.alt))">`;
+  if(!src) return heroMini(h);
+  return `<img class="face ${cls||''}" src="${src}" alt="${h.name}" data-fb="${(h.name||'?').slice(0,1)}"
+    onerror="this.replaceWith(document.createTextNode(this.getAttribute('data-fb')||this.alt))">`;
+}
+/* 英雄小头像：一律用立绘缩略图，没有图就用名字首字徽章 —— 不再用 emoji 代替英雄 */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=''
+    +'.hmini{width:1.45em;height:1.45em;border-radius:50%;object-fit:cover;object-position:center 18%;vertical-align:-.36em;margin-right:.3em;background:#fff;border:1px solid rgba(120,90,50,.28);box-shadow:0 1px 2px rgba(0,0,0,.08);flex:0 0 auto}'
+    +'.hmini.fa{display:inline-flex;align-items:center;justify-content:center;font-size:.86em;font-weight:900;color:#7a5a2e;background:linear-gradient(180deg,#FFEEC6,#F3D399);border:1px solid rgba(150,110,50,.36);font-family:inherit;line-height:1}'
+    +'.eico-ch{font-size:21px;font-weight:900;line-height:1;color:#F4EAD6}'
+    +'.eico.el-emotion .eico-ch{color:#FFB3A0}'
+    +'.eico.el-reason .eico-ch{color:#A9D2F2}'
+    +'.eico.el-memory .eico-ch{color:#D3BDFA}';
+  document.head.appendChild(st);
+  document.addEventListener('error', function(e){
+    var t=e.target;
+    if(t && t.tagName==='IMG' && t.classList && t.classList.contains('hmini')){
+      var sp=document.createElement('span');
+      sp.className='hmini fa';
+      sp.textContent=String(t.alt||'?').slice(0,1);
+      try{ t.replaceWith(sp); }catch(e2){}
+    }
+  }, true);
+})();
+function heroMini(h, extra){
+  if(!h) return '';
+  var ch = String(h.name||'?').slice(0,1);
+  var src = '';
+  try{ src = (typeof heroThumbSrc==='function' ? heroThumbSrc(h) : '') || ''; }catch(e){}
+  var cls = 'hmini' + (extra ? (' ' + extra) : '');
+  if(src) return '<img class="' + cls + '" src="' + src + '" alt="' + h.name + '">';
+  return '<span class="' + cls + ' fa">' + ch + '</span>';
 }
 function heroArtTag(h, style){
   const src = heroArtSrc(h);
-  if(!src) return h.emoji;
-  return `<img src="${src}" alt="${h.name}" style="${style||''}" data-emoji="${h.emoji}"
-    onerror="this.replaceWith(document.createTextNode(this.getAttribute('data-emoji')||this.alt))">`;
+  if(!src) return heroMini(h);
+  return `<img src="${src}" alt="${h.name}" style="${style||''}" data-fb="${(h.name||'?').slice(0,1)}"
+    onerror="this.replaceWith(document.createTextNode(this.getAttribute('data-fb')||this.alt))">`;
 }
 
 const ART_MAP={"desert":"@@A76@@","grassland":"@@A77@@","forest":"@@A78@@","lake":"@@A79@@","deepsea":"@@A80@@","cave":"@@A81@@","reason":"@@A82@@","cosmos":"@@A83@@","mars":"@@A84@@","abyss":"@@A85@@","lava":"@@A86@@","tundra":"@@A87@@","bridge":"@@A88@@","stage":"@@A89@@","plateau":"@@A90@@","moon":"@@A91@@","thundercloud":"@@A92@@","wulin":"@@A93@@","heaven":"@@A94@@","backstage":"@@A95@@","sandglass":"@@A96@@","frostlake":"@@A97@@","lavarift":"@@A98@@","fogcity":"@@A99@@","windplateau":"@@A100@@","tideharbor":"@@A101@@","wormhole":"@@A102@@","twinhall":"@@A103@@","nighttheater":"@@A104@@","starring":"@@A105@@","bramble":"@@A106@@","cloudstairs":"@@A107@@"};
@@ -4526,7 +4555,7 @@ function openSettlePick(fromBag, kind){
     return;
   }
   const rows = pool.map(h=>`<button class="spick" data-spick="${h.id}">
-      <span class="spick-ic">${h.emoji||'✨'}</span>
+      <span class="spick-ic">${heroMini(h)}</span>
       <span class="spick-nm">${h.name}</span>
       <span class="spick-rar rSSR">SSR</span>
     </button>`).join('');
@@ -4934,7 +4963,7 @@ function openGiftModal(peer){
   const rows = GIFT_ORDER.map(k=>{
     const it = ITEM_BY_KEY[k], have = matHave(k), max = Math.min(GIFT_LIMIT[k], have);
     return `<div class="grow">
-      <span class="gic">${ART_ITEM[it.id] ? `<img src="${ART_ITEM[it.id]}" alt="">` : (it.emoji||'🔹')}</span>
+      <span class="gic">${ART_ITEM[it.id] ? `<img src="${ART_ITEM[it.id]}" alt="">` : `<b style="font-size:12px">${(it.name||'').slice(0,1)}</b>`}</span>
       <span class="gnm">${it.name}<i>持有 ${have}${max<=0?' · 不够送':''}</i></span>
       <span class="gq">
         <button class="gqb" data-gm="${k}" data-d="-1" ${max<=0?'disabled':''}>−</button>
@@ -5196,11 +5225,11 @@ PAGES.fort = function(){
 
   <div class="card skinpanel">
     <div class="skinhead"><b>${TOWER_META[type].name} · 外观皮肤</b><span class="small">同一套四塔共用 · 塔伤害 +2%</span></div>
-    <div class="skinrow">${[{id:'',name:'默认',ic:'🏯'}].concat(TOWER_SKIN_DEFS).map(sk=>{
+    <div class="skinrow">${[{id:'',name:'默认'}].concat(TOWER_SKIN_DEFS).map(sk=>{
       const cur = towerSkinOf(type) === sk.id;
       const key = sk.id ? (sk.id + '_' + TOWER_META[type].art) : TOWER_META[type].art;
       return `<button class="skcell ${cur?'on':''}" data-tskin="${sk.id}">
-        <img src="${ART_TOWER[key]||''}" alt=""><span>${sk.ic} ${sk.name}</span></button>`;
+        <img src="${ART_TOWER[key]||''}" alt=""><span>${sk.name}</span></button>`;
     }).join('')}</div>
   </div>
 
@@ -5963,7 +5992,7 @@ function teamCardHTML(h){
   const thumb = (typeof avArtUrl==='function' && avArtUrl(h.id)) || heroThumbSrc(h) || heroArtSrc(h);
   const ec = ELEM_COLOR[h.element] || '#8a8a8a';
   return `<div class="hcard ${i>=0?'sel':''}" data-hero="${h.id}">
-    <div class="hc-ava">${thumb?`<img src="${thumb}" alt="${h.name}" draggable="false">`:`<span>${h.emoji||'❔'}</span>`}</div>
+    <div class="hc-ava">${thumb?`<img src="${thumb}" alt="${h.name}" draggable="false">`:`<span>${(h.name||'?').slice(0,1)}</span>`}</div>
     ${i>=0?`<span class="hc-slot">${i+1}</span>`:''}
     ${i===0?`<span class="hc-lead">队长</span>`:''}
     <div class="hc-name">${h.name}</div>
@@ -6002,7 +6031,7 @@ PAGES.team = function(fromSetup){
     const thumb = heroThumbSrc(h) || heroArtSrc(h);
     const ec = ELEM_COLOR[h.element] || '#8a8a8a';
     return `<div class="tslot filled" data-slot="${k}" data-drop="${h.id}">
-      <div class="tsart">${thumb?`<img src="${thumb}" alt="${h.name}">`:h.emoji}</div>
+      <div class="tsart">${thumb?`<img src="${thumb}" alt="${h.name}">`:heroMini(h)}</div>
       <div class="tsinfo"><b>${h.name}${k===0?' <em>队长</em>':''}</b>
         <span><i class="tsdot" style="background:${ec}"></i>${ELEM_NAME[h.element]} · Lv.${heroLvOf(h)} · 攻 ${heroAtkOf(h)}</span></div>
       <span class="tsx">✕</span>
@@ -6187,7 +6216,7 @@ const _shopRender = function(){
     <div class="walletbar"><span class="witem"><em class="wn">${itemIc('09','🍺')}啤酒</em><b class="wv">${matHave('beer')}</b></span><span class="witem"><em class="wn">${itemIc('10','🍾')}红酒</em><b class="wv">${matHave('wine')}</b></span><span class="witem"><em class="wn">${itemIc('02','💎')}点券</em><b class="wv">${D.gems}</b></span></div>
     <div class="matgrid">${BUY_LIST.map(b=>{const it=ITEM_BY_KEY[b.k],have=matHave(b.k),p=shopPriceOf(b);return `
       <div class="matcard">
-        ${ART_ITEM[it.id]?`<img class="maticon" src="${ART_ITEM[it.id]}" alt="${it.name}">`:`<div class="maticon" style="display:flex;align-items:center;justify-content:center;font-size:28px">${it.emoji||'🔹'}</div>`}
+        ${ART_ITEM[it.id]?`<img class="maticon" src="${ART_ITEM[it.id]}" alt="${it.name}">`:`<div class="maticon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800">${(it.name||'').slice(0,1)}</div>`}
         <div class="matname">${it.name} ×${b.n}${(p<b.price)?'<span class="dsc">🔥周五5折</span>':''}</div>
         <div class="matsub">持有 ${have}${b.wk?` · 本周还可买 ${buyLeftOf(b)}`:''}</div>
         <button class="btn orange sm" data-buy="${b.k}" data-n="${b.n}" data-price="${p}" ${(D.gems<p||buyLeftOf(b)<=0)?'disabled':''}>${buyLeftOf(b)<=0?'本周已购满':(p<b.price?`${p} 点券 <s style="opacity:.55">${b.price}</s>`:p+' 点券')}</button>
@@ -6214,7 +6243,7 @@ const _shopRender = function(){
       const price = TOWER_SKIN_PRICE[sk.id]||800;
       return `<div class="skcard ${own?'own':''}">
         <img src="${ART_TOWER[sk.id+'_book']||''}" alt="${sk.name}">
-        <b>${sk.ic} ${sk.name}</b>
+        <b>${sk.name}</b>
         <div class="skbuff">四座塔伤害 +2%</div>
         <div class="skprice">${own?(usingAll?'已装在 4 座塔上':'已拥有'):price+' 点券'}</div>
         ${own
@@ -6278,7 +6307,7 @@ const _shopRender = function(){
   POOLS.push({
     key:'normal', title:'🏰 普通抽卡池', art:ART_UI.recruitWide, wide:true, badge:`共 ${HEROES.filter(h=>!h.limited).length} 位英雄`, hot:false,
     meta: `老英雄都在这儿 · 5★ 0.8%（全 ${normalSSR.length} 位老英雄）· 4★ 5.1% · 80 抽必出 5★ · 每次 1 瓶啤酒`,
-    chips: normalSSR.map(h=>`<span class="herochip">${h.emoji}${h.name}<span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></span>`).join(''),
+    chips: normalSSR.map(h=>`<span class="herochip">${heroMini(h)}${h.name}<span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></span>`).join(''),
     btns: `<button class="btn orange" data-pool="normal" data-n="1" ${matHave('beer')<1?'disabled':''}>单抽 · ${itemIc('09','🍺')}1</button>
         <button class="btn secondary" data-pool="normal" data-n="10" ${matHave('beer')<9?'disabled':''}>十连 · ${itemIc('09','🍺')}9</button>
         <button class="btn sm" data-rates="normal">中奖率说明</button>`
@@ -6288,7 +6317,7 @@ const _shopRender = function(){
     meta: D.invited
       ? `本期 UP：<b>${HERO_MAP[D.invited].name}</b> · 出 SSR/UR 时 50% 为 UP · 每次 1 瓶啤酒`
       : '<b style="color:#C25A00">还没选 UP —— 先在下面四位里点一位</b>（选好就能抽卡，确认后本周不可改）',
-    chips: D.invited ? '' : invPool.map(h=>`<button class="btn ghost" data-invite="${h.id}" style="padding:7px 11px;font-size:13px;box-shadow:none">${h.emoji} ${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></button>`).join(''),
+    chips: D.invited ? '' : invPool.map(h=>`<button class="btn ghost" data-invite="${h.id}" style="padding:7px 11px;font-size:13px;box-shadow:none">${heroMini(h)} ${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></button>`).join(''),
     btns: D.invited ? `<button class="btn orange" data-pool="invited" data-n="1" ${matHave('beer')<1?'disabled':''}>单抽 · ${itemIc('09','🍺')}1</button>
         <button class="btn secondary" data-pool="invited" data-n="10" ${matHave('beer')<9?'disabled':''}>十连 · ${itemIc('09','🍺')}9</button>` : '<div class="invcta">👆 先在上面点一位英雄，选好就能抽卡</div>'
   });
@@ -6298,7 +6327,7 @@ const _shopRender = function(){
     const h=HERO_MAP[p.heroId], open=limitedOpen(p), pity=D.pity?.['lim_'+h.id]||0;
     if(!open) return;   // 每天只渲染今天开放的那一个限定池，不用左右翻
     POOLS.push({
-      key:'lim_'+h.id, title:`${h.emoji} ${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span>`,
+      key:'lim_'+h.id, title:`${heroMini(h)} ${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span>`,
       art: (ART_UI.heroWide && ART_UI.heroWide[h.id]) || heroArtSrc(h) || heroThumbSrc(h) || ART_UI.recruit,
       wide: true,
       badge:'限定 UP · 今日开放', hot:true,
@@ -6328,7 +6357,7 @@ const _shopRender = function(){
       <div class="invpick">${invPool.map(h=>`<button class="invcard" data-invite="${h.id}" aria-label="选择 ${h.name}作为UP">
         <img src="${(ART_UI.heroWide&&ART_UI.heroWide[h.id])||heroArtSrc(h)||heroThumbSrc(h)}" alt="${h.name}">
         <span class="ivtag">${RARITY_OF(h)}</span>
-        <span>${h.emoji} ${h.name}</span></button>`).join('')}</div>`:''}
+        <span>${heroMini(h)} ${h.name}</span></button>`).join('')}</div>`:''}
       <button class="parrow l" data-pnav="-1" aria-label="上一个池：${poolShort(POOLS[(SHOP_POOL-1+POOLS.length)%POOLS.length])}">‹</button>
       <span class="ptip l">${poolShort(POOLS[(SHOP_POOL-1+POOLS.length)%POOLS.length])}</span>
       <button class="parrow r" data-pnav="1" aria-label="下一个池：${poolShort(POOLS[(SHOP_POOL+1)%POOLS.length])}">›</button>
@@ -6429,7 +6458,7 @@ function gcardHTML(r){
     const h = HERO_MAP[r.heroId];
     const src = heroArtSrc(h);
     front = `<div class="g-front">
-      ${src?`<img src="${src}" alt="${h.name}">`:`<div class="g-emo">${h.emoji}</div>`}
+      ${src?`<img src="${src}" alt="${h.name}">`:`<div class="g-emo">${(h.name||'?').slice(0,1)}</div>`}
       <div class="g-cap"><b>${h.name}</b><span>${RARITY_OF(h)} · ${ELEM_NAME[h.element]}</span></div>
       ${r.kind==='hero'?'<i class="g-new">NEW</i>':'<i class="g-dupe">重复</i>'}
     </div>`;
@@ -6537,7 +6566,11 @@ function showGachaDetail(){
     const r = queue.shift();
     if(!r){ box.classList.remove('on'); box.onclick = null; return; }
     const h = HERO_MAP[r.heroId];
-    if(r.kind==='hero' && resultRank(r)>=5 && heroArtSrc(h)) summonCinematic(h, ()=>drawCard(r, h));
+    if(r.kind==='hero' && resultRank(r)>=5 && heroArtSrc(h)){
+      const afterGold = ()=>summonCinematic(h, ()=>drawCard(r, h));
+      if(goldVideoOnce(h.id)) playSkillVideo(h.id, {mode:'gacha', title:'✦ 5★ 登场 · '+h.name+' · '+h.skillName, onEnd:afterGold});
+      else afterGold();
+    }
     else drawCard(r, h);
   };
   const drawCard = (r, h)=>{
@@ -6881,7 +6914,7 @@ function renderHeroDetail(id){
     for(let x=1;x<cur.p;x++) back+=skillUpCost('p',x);
     back = Math.max(1, Math.round(back*0.7));
     modal(`<h2>💧 用忘情水重设技能？</h2>
-      <p class="small mt8">${h.emoji} <b>${h.name}</b> 的技能会清空重来：</p>
+      <p class="small mt8">${heroMini(h)} <b>${h.name}</b> 的技能会清空重来：</p>
       <p class="small mt8">主动技能 <b>Lv.${cur.a}</b> → <b>Lv.1</b><br>被动技能 <b>Lv.${cur.p}</b> → <b>Lv.1</b></p>
       <p class="small mt8">返还碎片 <b>×${back}</b>（已花碎片的 70%），消耗忘情水 1 瓶（现有 ${have} 瓶）。</p>
       <p class="small mt8" style="color:#b3541e">重设后要重新点技能，退不回来。</p>
@@ -6931,7 +6964,21 @@ function __ensureVidPackUnused(){
   window.__VID_STATE = 2;
   return true;
 }
-window.hasSkillVideo = function(id){ ensureVidPack(); return !!window.VID[id]; };
+window.hasSkillVideo = function(id){ return svHas(id); };
+/* 站点模式（http/https）直接按需请求 videos/<id>.mp4，不再解析 50MB 内嵌包；
+   单文件 / file:// 才解析 vidpack 的 base64，两者互为兜底。 */
+function svIsHttp(){
+  try{ return location.protocol==='http:' || location.protocol==='https:'; }catch(e){ return false; }
+}
+function svDataSrc(id){
+  if(!ensureVidPack()) return '';
+  return (window.VID && window.VID[id]) || '';
+}
+function svHas(id){
+  if(!HERO_MAP[id]) return false;
+  if(svIsHttp()) return true;
+  return !!svDataSrc(id);
+}
 
 var __svMask = null;
 function __svStyle(){
@@ -6941,51 +6988,60 @@ function __svStyle(){
   st.textContent = [
     '.svMask{position:fixed;inset:0;z-index:99999;background:#0a0708;display:flex;align-items:center;justify-content:center;padding:10px;animation:svIn .18s ease-out}',
     '@keyframes svIn{from{opacity:0}to{opacity:1}}',
-    '.svBox{width:min(96vw,470px);max-height:96vh;display:flex;flex-direction:column;gap:8px;position:relative}',
+    '.svBox{width:min(96vw,470px);max-height:97vh;display:flex;flex-direction:column;gap:8px;position:relative}',
     '.svTop{display:flex;align-items:center;gap:10px;color:#f3ead9}',
-    '.svTitle{flex:1;min-width:0;font-size:13px;line-height:1.4;color:#e8dcc4}',
-    '.svTitle b{color:#ffd88a;font-size:15px}',
+    '.svTitle{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:#ffe6b8;font-weight:700}',
     '.svX{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f3ead9;font-size:16px;line-height:1;cursor:pointer}',
     '.svX:active{background:rgba(255,255,255,.22)}',
     '.svStage{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 46px rgba(0,0,0,.55)}',
-    '.svStage video{display:block;width:100%;max-height:76vh;object-fit:contain;background:#000}',
+    '.svStage video{display:block;width:100%;max-height:78vh;object-fit:contain;background:#000}',
     '.svBar{height:4px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}',
     '.svFill{height:100%;width:0%;background:linear-gradient(90deg,#f6c453,#e08a35);transition:width .12s linear}',
-    '.svTip{font-size:11px;color:#9c9284;text-align:center;letter-spacing:.02em}',
+    '.svTip{font-size:11.5px;color:#b3a893;text-align:center;letter-spacing:.02em}',
     '.svBigPlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:46px;color:rgba(255,255,255,.9);text-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none}',
     '.svMask.paused .svBigPlay{display:flex}',
     '.svLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#cfc4ae;background:#0b0806}',
     '.svMask.playing .svLoad{display:none}',
+    '.svSkip{position:absolute;right:10px;bottom:10px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(0,0,0,.46);color:#fff;font-size:13px;cursor:pointer;z-index:3}',
+    '.svSkip:active{background:rgba(0,0,0,.7)}',
+    '.sv-gacha{background:radial-gradient(circle at 50% 42%,#4a2c10 0%,#1a0d05 46%,#07060a 100%)}',
+    '.sv-gacha .svBox{width:min(96vw,520px)}',
+    '.sv-gacha .svStage{box-shadow:0 0 0 2px rgba(255,214,120,.6),0 0 64px rgba(255,178,58,.55),0 22px 60px rgba(0,0,0,.65)}',
+    '.sv-battle{background:rgba(6,5,8,.95)}',
     'body.svLock{overflow:hidden}'
   ].join('\n');
   document.head.appendChild(st);
 }
 function closeSkillVideo(){
   if(!__svMask) return;
+  var m = __svMask; __svMask = null;
   try{
-    var v = __svMask.querySelector('video');
+    var v = m.querySelector('video');
     if(v){ v.pause(); v.removeAttribute('src'); try{ v.load(); }catch(e){} }
   }catch(e){}
-  try{ __svMask.parentNode.removeChild(__svMask); }catch(e){}
-  __svMask = null;
+  try{ m.parentNode.removeChild(m); }catch(e){}
   document.body.classList.remove('svLock');
+  try{ if(m.__done) m.__done(); }catch(e){}
 }
 window.closeSkillVideo = closeSkillVideo;
-function playSkillVideo(id){
+function playSkillVideo(id, opts){
+  opts = opts || {};
   var h = HERO_MAP[id];
   if(!h){ toast('英雄不存在'); return; }
-  if(!ensureVidPack()){ toast('演出视频包缺失'); return; }
-  var src = window.VID[id];
-  if(!src){ toast(`${h.name}的技能演出还没做好`); return; }
+  var mode = opts.mode || 'detail';
+  var useUrl = svIsHttp();
+  var cached = null;
+  function dataOf(){ if(cached===null){ try{ cached = svDataSrc(id); }catch(e){ cached=''; } } return cached; }
+  if(!useUrl && !dataOf()){ toast(h.name+'的技能演出还没做好'); return; }
   closeSkillVideo();
   __svStyle();
   var mask = document.createElement('div');
-  mask.className = 'svMask';
+  mask.className = 'svMask sv-' + mode;
   mask.innerHTML = '<div class="svBox">'
-    + '<div class="svTop"><div class="svTitle"><b>'+h.name+'</b> · '+h.skillName+'</div><button class="svX" type="button">✕</button></div>'
-    + '<div class="svStage"><video playsinline webkit-playsinline preload="auto"></video><div class="svLoad">技能演算中…</div><div class="svBigPlay">▶</div></div>'
+    + '<div class="svTop"><div class="svTitle">' + (opts.title || (h.name + ' · ' + h.skillName)) + '</div><button class="svX" type="button">✕</button></div>'
+    + '<div class="svStage"><video playsinline webkit-playsinline preload="auto" muted></video><div class="svLoad">技能演算中…</div><div class="svBigPlay">▶</div><div class="svSkip">跳过 ▶</div></div>'
     + '<div class="svBar"><div class="svFill"></div></div>'
-    + '<div class="svTip">点画面暂停 / 继续 · Esc 关闭</div>'
+    + '<div class="svTip">' + (mode==='detail' ? '点画面暂停 / 继续 · Esc 关闭' : '点击「跳过」直接进入下一步') + '</div>'
     + '</div>';
   document.body.appendChild(mask);
   document.body.classList.add('svLock');
@@ -6993,31 +7049,84 @@ function playSkillVideo(id){
   var v = mask.querySelector('video');
   var fill = mask.querySelector('.svFill');
   var stage = mask.querySelector('.svStage');
-  v.src = src;
-  /* 演出配音：31 段演出 mp4 都是纯 h264 画面、本身没有音轨，所以用音效引擎按时间点现场合成 */
-  var svDone = {}, svNext = 1.2;
+  var doneCalled = false, guard = null;
+  function fire(){
+    if(doneCalled) return;
+    doneCalled = true;
+    if(guard){ clearTimeout(guard); guard = null; }
+    if(opts.onEnd){ try{ opts.onEnd(); }catch(e){} }
+  }
+  mask.__done = fire;
+  function finish(){ closeSkillVideo(); fire(); }
+  /* 演出配音：这些 mp4 是纯画面无音轨，用音效引擎按时间点现场合成 */
+  var svNext = 1.2, svEnded = false;
   function svSfx(fn){ try{ if(window.Sfx && typeof Sfx[fn]==='function') Sfx[fn](); }catch(e){} }
-  function svStart(){ svDone = {}; svNext = 1.2; svSfx('skillShow'); }
   function svTick(){
     var dur = v.duration || 6;
     if(v.currentTime >= svNext && svNext < dur - 1.3){ svSfx('skillPulse'); svNext = v.currentTime + 1.35; }
-    if(!svDone.end && v.currentTime >= Math.max(0.6, dur - 1.2)){ svDone.end = 1; svSfx('skillEnd'); }
+    if(!svEnded && v.currentTime >= Math.max(0.6, dur - 1.2)){ svEnded = true; svSfx('skillEnd'); }
   }
-  v.addEventListener('playing', ()=>{ mask.classList.add('playing'); mask.classList.remove('paused'); });
-  v.addEventListener('timeupdate', ()=>{ if(v.duration) fill.style.width = (v.currentTime/v.duration*100).toFixed(1)+'%'; svTick(); });
-  v.addEventListener('ended', ()=>{ mask.classList.remove('playing'); mask.classList.add('ended'); fill.style.width='100%'; });
-  v.addEventListener('error', ()=>{ var ld=mask.querySelector('.svLoad'); if(ld){ ld.textContent='视频加载失败，请重试'; ld.style.display='flex'; } });
-  mask.querySelector('.svX').onclick = closeSkillVideo;
+  v.addEventListener('playing', ()=>{ mask.classList.add('playing'); mask.classList.remove('paused'); svSfx('skillShow'); });
+  v.addEventListener('timeupdate', ()=>{
+    if(v.duration) fill.style.width = (v.currentTime/v.duration*100).toFixed(1)+'%';
+    svTick();
+    if(opts.maxSecs && v.currentTime >= opts.maxSecs){ svSfx('skillEnd'); finish(); }
+  });
+  v.addEventListener('ended', ()=>{
+    fill.style.width = '100%';
+    if(mode==='detail'){ mask.classList.add('ended'); mask.classList.remove('playing'); }
+    else setTimeout(finish, 240);
+  });
+  var fbTried = false;
+  v.addEventListener('error', ()=>{
+    if(!fbTried){
+      fbTried = true;
+      var d = dataOf();
+      if(d){ v.src = d; try{ var pr2=v.play(); if(pr2&&pr2.catch) pr2.catch(function(){}); }catch(e){} return; }
+    }
+    var ld = mask.querySelector('.svLoad');
+    if(ld){ ld.textContent = '视频加载失败'; ld.style.display = 'flex'; }
+    setTimeout(finish, 900);
+  });
+  mask.querySelector('.svX').onclick = finish;
+  mask.querySelector('.svSkip').onclick = (e)=>{ e.stopPropagation(); finish(); };
   stage.onclick = ()=>{
-    if(mask.classList.contains('ended')){ try{ v.currentTime=0; v.play(); }catch(e){} mask.classList.remove('ended'); svStart(); return; }
+    if(mask.classList.contains('ended')){ try{ v.currentTime=0; v.play(); }catch(e){} mask.classList.remove('ended'); svNext=1.2; svEnded=false; return; }
     if(v.paused){ try{ v.play(); }catch(e){} } else { try{ v.pause(); }catch(e){} }
   };
-  svStart();
-  try{ var pr = v.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
-  var esc = function(ev){ if(ev.key==='Escape'){ closeSkillVideo(); document.removeEventListener('keydown', esc); } };
+  v.src = useUrl ? ('videos/' + id + '.mp4') : dataOf();
+  try{ var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+  if(mode!=='detail') guard = setTimeout(finish, mode==='battle' ? 11000 : 12000);
+  var esc = function(ev){ if(ev.key==='Escape'){ finish(); document.removeEventListener('keydown', esc); } };
   document.addEventListener('keydown', esc);
 }
 window.playSkillVideo = playSkillVideo;
+
+/* 战斗内技能演出：每局每位英雄第一次放大招播一次，播完自动恢复战斗 */
+function battleSkillShow(h){
+  try{
+    if(!B || !B.running || B.paused) return;
+    if(typeof D!=='undefined' && D.opts && D.opts.svBattle===0) return;
+    B.svShown = B.svShown || {};
+    if(B.svShown[h.id]) return;
+    if(!svHas(h.id)) return;
+    B.svShown[h.id] = 1;
+    B.paused = true;
+    playSkillVideo(h.id, {mode:'battle', maxSecs:6, title:'⚡ ' + h.name + ' · ' + h.skillName,
+      onEnd:function(){ try{ if(B) B.paused = false; }catch(e){} }});
+  }catch(e){ try{ if(B) B.paused = false; }catch(e2){} }
+}
+/* 出金演出：每位 5★ 英雄第一次抽到时播完整演出，之后不再播 */
+function goldVideoOnce(id){
+  try{
+    if(!svHas(id)) return false;
+    D.svGold = D.svGold || {};
+    if(D.svGold[id]) return false;
+    D.svGold[id] = 1;
+    try{ writeSaveData(currentSaveId(), D); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
 
 function showHeroModal(id){ go('herodetail', id); }
 window.showHeroModal = showHeroModal;
@@ -7038,7 +7147,7 @@ PAGES.bag = function(){
   const matKeys=['wood','stone','iron','copper','mithril','scroll','cryE','cryR','cryM'];
   const itemKeys=['tea','feed','beer','wine','forget','sweep','rename'].filter(k=>['rename','feed'].indexOf(k)<0 || matHave(k)>0);
   const cell=k=>{const it=ITEM_BY_KEY[k];return `<div class="matcard">
-      ${ART_ITEM[it.id]?`<img class="maticon" src="${ART_ITEM[it.id]}" alt="${it.name}">`:`<div class="maticon" style="display:flex;align-items:center;justify-content:center;font-size:28px">${it.emoji||'🔹'}</div>`}
+      ${ART_ITEM[it.id]?`<img class="maticon" src="${ART_ITEM[it.id]}" alt="${it.name}">`:`<div class="maticon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800">${(it.name||'').slice(0,1)}</div>`}
       <div class="matname">${it.name}</div>
       <div class="matnum">×${matHave(k)}</div>
       <div class="matuse">${it.desc}</div>
@@ -7113,7 +7222,7 @@ PAGES.bestiary = function(){
     const abil = e.ability ? `<span class="echip ab">✦ ${({steal:'偷金币',revive:'复活一次',venom:'额外扣心',berserk:'残血加速',roar:'额外扣心',armor:'减伤',regenerate:'持续回血'})[e.ability]||e.ability}</span>` : '';
     const badge = e.isBoss?'<span class="ebadge boss">BOSS</span>':e.isElite?'<span class="ebadge elite">精英</span>':'';
     return `<div class="ecard">
-      <div class="eico el-${e.element||'none'}">${e.emoji||'❓'}</div>
+      <div class="eico el-${e.element||'none'}"><span class="eico-ch">${(e.name||'?').slice(0,1)}</span></div>
       <div style="flex:1;min-width:0">
         <div class="ename">${e.name}${badge}</div>
         <div class="emeta">${ELEM_CN[e.element]||''} · 基础血量 ${Math.round(300*(e.hpMul||1))} · 速度 ×${e.speedMul||1}</div>
@@ -7167,7 +7276,7 @@ PAGES.maps = function(){
       <div class="card mt8 small"><b>关卡强度 · 难度 ×${(1+Math.max(0,MAPS.findIndex(x=>x.id===m.id))*0.055).toFixed(2)}</b>
         <p class="mt8">推荐作为第 ${MAPS.findIndex(x=>x.id===m.id)+1} 关攻略；敌人血量与速度按区域序号递增。</p></div>
       <div class="card mt8 small"><b>场地 Buff · ${m.buffName}</b><p class="mt8">${m.buffDesc}</p></div>
-      ${boss?`<div class="ecard mt8"><div class="eico el-${boss.element||'none'}">${boss.emoji}</div>
+      ${boss?`<div class="ecard mt8"><div class="eico el-${boss.element||'none'}"><span class="eico-ch">${(boss.name||'?').slice(0,1)}</span></div>
         <div style="flex:1"><div class="ename">${boss.name}<span class="ebadge boss">特色 BOSS</span></div>
         <div class="emeta">${ELEM_CN[boss.element]} · 基础血量 ${Math.round(300*(boss.hpMul||1))}</div>
         <div class="etrait">${boss.trait}</div></div></div>`:''}
@@ -8268,7 +8377,7 @@ PAGES.account = function(){
       const lv = ((D.heroLv||{})[h.id]) || 1;
       const src = heroThumbSrc(h);
       return `<div class="hcell ${ok?'':'lock'}">
-        ${src?`<img src="${src}" alt="${h.name}">`:`<div class="hnoimg">${h.emoji||'🦸'}</div>`}
+        ${src?`<img src="${src}" alt="${h.name}">`:`<div class="hnoimg">${(h.name||'?').slice(0,1)}</div>`}
         <div class="hcn">${ok?h.name:'???'}</div>
         <div class="hcs"><span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span></div>
         <div class="hcl">${ok?('Lv.'+lv):'未获得'}</div>
@@ -9140,6 +9249,7 @@ function renderBattleShell(){
   </div>
   <div class="battle-sub">
     <button class="rushbtn" id="rushBtn">⏩ 催战</button>
+    <button class="rushbtn" id="svToggle">🎬 演出 ${D.opts&&D.opts.svBattle===0?'关':'开'}</button>
     <span id="waveLine"></span>
     <span class="bs-map">${B.map?.name||''} ${B.map?.buffName||''}</span>
   </div>
@@ -9162,6 +9272,14 @@ function renderBattleShell(){
   renderSkillBtns();
   document.getElementById('quitBattle').onclick = ()=>endBattle(false);
   document.getElementById('rushBtn').onclick = ()=>rushWave();
+  const svt = document.getElementById('svToggle');
+  if(svt) svt.onclick = ()=>{
+    D.opts = D.opts || {};
+    D.opts.svBattle = (D.opts.svBattle===0) ? 1 : 0;
+    try{ writeSaveData(currentSaveId(), D); }catch(e){}
+    svt.textContent = '🎬 演出 ' + (D.opts.svBattle===0?'关':'开');
+    toast(D.opts.svBattle===0 ? '战斗内技能演出已关闭' : '战斗内技能演出已开启');
+  };
   updateWaveLine();
   const cv = document.getElementById('battleCanvas');
   cv.addEventListener('click', onCanvasClick);
@@ -9451,6 +9569,7 @@ function castSkill(id){
   B.skillPower = Math.pow(fireMulNow(), 1.35) * (0.18 + 0.82*Math.min(1, (B.combo||0)/3));
   B.skillActive[id] = {until: B.time + 8, hero: h};
   skillCinematic(h, h.skillName);
+  battleSkillShow(h);
   B.flash = SKILL_TIER(h)===2 ? 0.14 : (SKILL_TIER(h)===1 ? 0.20 : 0.30);
   const _slv = heroSkillLv(h);
   let SK = skillPowerMul(h);   // 主动技能等级 × 节点加成
@@ -11936,9 +12055,13 @@ function drawBattle(){
     ctx.lineWidth = m.def.isBoss ? 3 : 2;
     ctx.strokeStyle = m.def.isBoss ? '#e0483c' : (m.elite ? '#ffd76a' : col);
     ctx.stroke();
-    ctx.font = ((m.elite || m.def.isBoss ? 17 : 14) * es | 0) + 'px sans-serif';
+    ctx.font = '900 ' + (((m.elite || m.def.isBoss ? 16 : 14) * es) | 0) + 'px system-ui,sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(m.def.emoji, x, y+5.5);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = m.def.isBoss ? '#FFD9A0' : '#F0E8D8';
+    ctx.fillText(String(m.def.name||'?').slice(0,1), x, y+0.5);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(14,20,30,.58)';
     // 朝向标记：沿路线切线的小箭头（转折路线上也永远指向前进方向）
     const pA = lanePos(m.lane, Math.max(0, m.progress-0.006)), pB = lanePos(m.lane, m.progress+0.006);
     let fx = (pB.x-pA.x)*W, fy = (pB.y-pA.y)*H;
@@ -14969,8 +15092,10 @@ window.ART_VER = 0;
 #tmBar{position:fixed;right:6px;top:50%;z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:flex-end;touch-action:none}
 #tmBar #tmToggle{width:40px;height:40px;border-radius:50%;border:0;font-size:18px;background:rgba(28,24,18,.88);
   box-shadow:0 6px 16px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
-#tmBar .tmbtns{display:none;flex-direction:column;align-items:flex-end;gap:5px;background:rgba(28,24,18,.9);padding:6px;border-radius:12px;
-  box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#tmBar .tmbtns{display:none;flex-direction:column;align-items:stretch;gap:5px;background:rgba(28,24,18,.92);padding:6px;border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);position:absolute;right:0;top:calc(100% + 6px);min-width:132px;z-index:10000}
+#tmBar .tmbtns.up{top:auto;bottom:calc(100% + 6px)}
+#tmBar .tmbtns button{white-space:nowrap}
 #tmBar.open .tmbtns{display:flex}
 #tmBar .tmbtns button{border:0;border-radius:8px;padding:6px 9px;font-size:10.5px;font-weight:800;
   background:#4a4030;color:#E8D6B4;white-space:nowrap}
@@ -15187,13 +15312,27 @@ window.ART_VER = 0;
       if(!drag.on) return;
       var dx = e.clientX-drag.sx, dy = e.clientY-drag.sy;
       if(Math.abs(dx)>4 || Math.abs(dy)>4) drag.moved = true;
-      var w = bar.offsetWidth, h = bar.offsetHeight;
+      var w = Math.max(bar.offsetWidth, 132), h = bar.offsetHeight;
       var nx = Math.min(Math.max(2, drag.ox+dx), window.innerWidth-w-2);
       var ny = Math.min(Math.max(2, drag.oy+dy), window.innerHeight-h-2);
       bar.style.left = nx+'px'; bar.style.top = ny+'px';
     });
+    function placeBtns(){
+      var p=bar.querySelector('.tmbtns'); if(!p) return;
+      p.classList.remove('up');
+      var r=p.getBoundingClientRect();
+      if(r.bottom > window.innerHeight-8){ p.classList.add('up'); r=p.getBoundingClientRect(); }
+      /* 面板比按钮宽：右边缘对齐按钮右侧，若左边出屏就把整条往右推 */
+      if(r.left < 6){
+        var nx = parseFloat(bar.style.left||'0') + (6 - r.left);
+        bar.style.left = Math.round(nx)+'px';
+      }
+    }
     tg.addEventListener('pointerup', function(e){
-      if(drag.on && !drag.moved) bar.classList.toggle('open');
+      if(drag.on && !drag.moved){
+        bar.classList.toggle('open');
+        if(bar.classList.contains('open')) placeBtns();
+      }
       drag.on = false;
     });
     tg.addEventListener('pointercancel', function(){ drag.on = false; });
