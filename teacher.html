@@ -24,7 +24,7 @@ h2{font-size:17px;margin:12px 0 8px}
 .btn.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
 .btn.ghost{background:#eef4fa;color:var(--ink2)}
 .btn.danger{background:var(--bad)}
-.btn:disabled{opacity:.4;pointer-events:none}
+.btn:disabled{pointer-events:none;background:#cfc8b8!important;color:#7d7466!important;border-color:#cfc8b8!important;box-shadow:none!important;text-shadow:none!important}
 .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
 .row{display:flex;gap:10px;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1548,6 +1548,7 @@ body.land #page_modes.duel-wide > .card{break-inside:avoid}
 .duel-pick-card{display:flex;flex-direction:column;border:2px solid transparent;border-radius:13px;background:#221d18;padding:0 0 6px;color:#f6ecd9}
 .duel-pick-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:11px 11px 0 0;display:block}
 .duel-pick-card.on{border-color:#f0b429;background:#3a2f1e}
+.btn.dimm{background:#cfc8b8!important;color:#7d7466!important;border-color:#cfc8b8!important}
 .dpc-n{font-size:11.5px;text-align:center;margin-top:3px;font-weight:700;padding:0 2px}
 .dpc-e{font-size:9.5px;color:#b9ac96;text-align:center}
 .duel-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 9px}
@@ -10518,7 +10519,7 @@ function renderModes(){
   }
 
   const _pgm = document.getElementById('page_modes');
-  if(_pgm) _pgm.classList.toggle('duel-wide', MODE_TAB==='rogue' && FUN_TAB!=='pick');
+  if(_pgm) _pgm.classList.toggle('duel-wide', MODE_TAB==='rogue' && FUN_TAB==='duel');
   document.getElementById('page_modes').innerHTML = `
   <div class="card">
     <div style="font-weight:800;font-size:16px">当前进度：最高第 ${Math.min(D.highestLayer, MAPS.length)} / ${MAPS.length} 层${(D.endlessBest||0)>0?` · 边境之外最深 ${D.endlessBest} 层`:''}</div>
@@ -12003,7 +12004,8 @@ function duelPickBody(){
       <div class="dpc-e">${duelIcon(h)} ${RARITY_OF(h)}</div>
     </button>`;
   };
-  return `<div class="card">
+  return `<div class="duel-wrap">
+  <div class="card">
     <div style="font-weight:900;font-size:16px">🃏 英雄对战 · 3 对 3</div>
     <div class="small mt8" style="line-height:1.75">带 <b>3 名英雄</b>上场，一个个打；<b>🧠理性 克 ❤️情感 克 🕳️记忆 克 🧠理性</b>，克制关系伤害 +2。每个英雄 14 点血，血打完换下一个，谁先打光对方 3 个谁赢。</div>
     <div class="small mt8" style="color:#8b8069">纯娱乐：不耗体力，不产点券/材料，只记胜负场次。</div>
@@ -12015,8 +12017,9 @@ function duelPickBody(){
     </div>
     <div class="duel-pick-grid mt8">${pool.map(card).join('')}</div>
   </div>
-  <button class="btn orange mt8" style="width:100%" id="duelStart" ${enough?'':'disabled style="opacity:.45"'}>${enough?'开始对战':'再选 '+(3-picked.length)+' 个'}</button>
-  <button class="btn secondary mt8" style="width:100%" id="funBack">‹ 返回娱乐中心</button>`;
+  <button class="btn orange mt8 ${enough?'':'dimm'}" style="width:100%" id="duelStart" ${enough?'':'disabled'}>${enough?'开始对战':'再选 '+(3-picked.length)+' 个'}</button>
+  <button class="btn secondary mt8" style="width:100%" id="funBack">← 返回娱乐中心</button>
+  </div>`;
 }
 
 /* ---------- 开局 ---------- */
