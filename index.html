@@ -2668,7 +2668,7 @@ const PLAYER_LEVEL_MAX = 60;
 const MANA_REGEN_PER_SEC = 4;
 const MANA_REGEN_IDLE = 0.5;   // 非教学层的被动能量回复：极低，能量主要靠答对题攒
 const RARITY_OF = h => h.limited ? 'UR' : (h.star===5?'SSR':h.star===4?'SR':'R');
-const RARITY_CINE = {};   /* 演出视频库存已清空，等新素材回填后恢复 {UR:1,SSR:1} */
+const RARITY_CINE = {UR:1, SSR:1};
 function hasCine(h){ return h && RARITY_CINE[RARITY_OF(h)] ? true : false; }
 const ELEM_NAME = {emotion:'情感',reason:'理性',memory:'记忆'};
 const ELEM_CLS = {emotion:'emotion',reason:'reason',memory:'memory'};
@@ -7001,7 +7001,7 @@ function renderHeroDetail(id){
   if(back) back.onclick = ()=>go('heroes');
 }
 /* ---------- 技能演出视频（vidpack 延迟解析） ---------- */
-window.VID = {};
+window.VID = {'libai':'videos/libai.mp4'};
 window.__VID_STATE = 2;
 function ensureVidPack(){ return true; }
 function __ensureVidPackUnused(){
@@ -7052,6 +7052,7 @@ function __svStyle(){
     '.svX:active{background:rgba(255,255,255,.22)}',
     '.svStage{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 46px rgba(0,0,0,.55)}',
     '.svStage video{display:block;width:100%;max-height:78vh;object-fit:contain;background:#000}',
+    '.svUnmute{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;cursor:pointer;z-index:4;animation:svIn .2s ease-out}',
     '.svBar{height:4px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}',
     '.svFill{height:100%;width:0%;background:linear-gradient(90deg,#f6c453,#e08a35);transition:width .12s linear}',
     '.svTip{font-size:11.5px;color:#b3a893;text-align:center;letter-spacing:.02em}',
@@ -7106,7 +7107,7 @@ function playSkillVideo(id, opts){
   var tip = full ? '' : '<div class="svTip">' + (mode==='detail' ? '点画面暂停 / 继续 · Esc 关闭' : '点击「跳过」直接进入下一步') + '</div>';
   mask.innerHTML = '<div class="svBox">'
     + head
-    + '<div class="svStage"><video playsinline webkit-playsinline preload="auto" muted></video><div class="svLoad">技能演算中…</div><div class="svBigPlay">▶</div><div class="svSkip">跳过 ▶</div></div>'
+    + '<div class="svStage"><video playsinline webkit-playsinline preload="auto"></video><div class="svLoad">技能演算中…</div><div class="svBigPlay">▶</div><div class="svSkip">跳过 ▶</div></div>'
     + bar + tip
     + '</div>';
   document.body.appendChild(mask);
@@ -7124,15 +7125,24 @@ function playSkillVideo(id, opts){
   }
   mask.__done = fire;
   function finish(){ closeSkillVideo(); fire(); }
-  /* 演出配音：这些 mp4 是纯画面无音轨，用音效引擎按时间点现场合成 */
-  var svNext = 1.2, svEnded = false;
-  function svSfx(fn){ try{ if(window.Sfx && typeof Sfx[fn]==='function') Sfx[fn](); }catch(e){} }
-  function svTick(){
-    var dur = v.duration || 6;
-    if(v.currentTime >= svNext && svNext < dur - 1.3){ svSfx('skillPulse'); svNext = v.currentTime + 1.35; }
-    if(!svEnded && v.currentTime >= Math.max(0.6, dur - 1.2)){ svEnded = true; svSfx('skillEnd'); }
+  /* 演出音轨：自带音轨的 mp4 用画面里的声音；纯画面素材仍走音效引擎打点 */
+  var svNext = 1.2, svEnded = false, svHasAudio = null;
+  v.volume = 0.92;
+  function svSfx(fn){ if(svHasAudio) return; try{ if(window.Sfx && typeof Sfx[fn]==='function') Sfx[fn](); }catch(e){} }
+  function svProbe(){
+    if(svHasAudio!==null) return;
+    if(v.webkitAudioDecodedByteCount>0 || v.mozHasAudio===true){ svHasAudio = true; return; }
+    if(v.currentTime > 1.4){ svHasAudio = false; }
   }
-  v.addEventListener('playing', ()=>{ mask.classList.add('playing'); mask.classList.remove('paused'); svSfx('skillShow'); });
+  function svTick(){
+    svProbe();
+    if(svHasAudio===false){
+      var dur = v.duration || 6;
+      if(v.currentTime >= svNext && svNext < dur - 1.3){ svSfx('skillPulse'); svNext = v.currentTime + 1.35; }
+      if(!svEnded && v.currentTime >= Math.max(0.6, dur - 1.2)){ svEnded = true; svSfx('skillEnd'); }
+    }
+  }
+  v.addEventListener('playing', ()=>{ mask.classList.add('playing'); mask.classList.remove('paused'); svProbe(); if(svHasAudio===false) svSfx('skillShow'); });
   v.addEventListener('timeupdate', ()=>{
     if(v.duration) fill.style.width = (v.currentTime/v.duration*100).toFixed(1)+'%';
     svTick();
@@ -7161,8 +7171,26 @@ function playSkillVideo(id, opts){
     if(v.paused){ try{ v.play(); }catch(e){} } else { try{ v.pause(); }catch(e){} }
   };
   v.src = useUrl ? ('videos/' + id + '.mp4') : dataOf();
-  try{ var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
-  if(mode!=='detail') guard = setTimeout(finish, mode==='battle' ? 11000 : 12000);
+  svBoot();
+  function svBoot(){
+    var pr = null;
+    try{ pr = v.play(); }catch(e){}
+    if(pr && pr.catch){
+      pr.catch(function(){
+        if(v.muted) return;
+        v.muted = true;
+        try{ var p2 = v.play(); if(p2 && p2.catch) p2.catch(function(){}); }catch(e){}
+        if(!mask.querySelector('.svUnmute')){
+          var ub = document.createElement('div');
+          ub.className = 'svUnmute';
+          ub.textContent = '🔊 点亮开启声音';
+          ub.onclick = function(ev){ ev.stopPropagation(); v.muted = false; v.volume = 0.92; ub.remove(); try{ v.play(); }catch(e){} };
+          stage.appendChild(ub);
+        }
+      });
+    }
+  }
+  if(mode!=='detail') guard = setTimeout(finish, mode==='battle' ? 13000 : 14000);
   var esc = function(ev){ if(ev.key==='Escape'){ finish(); document.removeEventListener('keydown', esc); } };
   document.addEventListener('keydown', esc);
 }
@@ -7179,7 +7207,7 @@ function battleSkillShow(h){
     if(!svHas(h.id)) return;
     B.svShown[h.id] = 1;
     B.paused = true;
-    playSkillVideo(h.id, {mode:'battle', maxSecs:6, title:h.name + ' · ' + h.skillName,
+    playSkillVideo(h.id, {mode:'battle', maxSecs:10.4, title:h.name + ' · ' + h.skillName,
       onEnd:function(){ try{ if(B) B.paused = false; }catch(e){} }});
   }catch(e){ try{ if(B) B.paused = false; }catch(e2){} }
 }
