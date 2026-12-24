@@ -2163,7 +2163,7 @@ const ATTR_DEFS=[
   {k:'faction',name:'阵营', color:'#4eae76', desc:'每点 +0.8% 对异阵营伤害'},
 ];
 const SKILL_NODES={
-  a:[
+  ult:[
     {lv:2, evolve:true, text:'答对一题，技能冷却直接 -1 秒（答得越快，大招越密）'},
     {lv:3, text:'技能威力 +8%'},
     {lv:4, evolve:true, text:'技能持续期间答对，追加一次全额齐射（技能窗口里答题收益翻倍）'},
@@ -2171,13 +2171,27 @@ const SKILL_NODES={
     {lv:8, text:'范围与持续 +20%，命中定身 1.2 秒'},
     {lv:10,text:'威力再 +15%，开局能量 +15'},
   ],
-  p:[
+  passive:[
     {lv:2, evolve:true, text:'每答对额外回蓝 +3（技能转得更快）'},
     {lv:3, text:'英雄攻击 +2%'},
     {lv:4, evolve:true, text:'每局 2 次「默契」：答错也不断连对'},
     {lv:6, text:'英雄攻击 +6%'},
     {lv:8, evolve:true, text:'技能冷却再 -15%'},
     {lv:10,text:'英雄攻击再 +4%，被动技能整体更强'},
+  ],
+  entry:[
+    {lv:2, text:'入场技效果强化（后续版本实装）'},
+    {lv:4, evolve:true, text:'入场技效果强化（后续版本实装）'},
+    {lv:6, text:'入场技效果强化（后续版本实装）'},
+    {lv:8, evolve:true, text:'入场技效果强化（后续版本实装）'},
+    {lv:10,text:'入场技效果强化（后续版本实装）'},
+  ],
+  link:[
+    {lv:2, text:'连携技效果强化（后续版本实装）'},
+    {lv:4, evolve:true, text:'连携技效果强化（后续版本实装）'},
+    {lv:6, text:'连携技效果强化（后续版本实装）'},
+    {lv:8, evolve:true, text:'连携技效果强化（后续版本实装）'},
+    {lv:10,text:'连携技效果强化（后续版本实装）'},
   ],
 };
 const CRY_KEY={emotion:'cryE', reason:'cryR', memory:'cryM'};
@@ -2190,19 +2204,25 @@ function shardOf(id, d){ return shardMap(d)[id] || 0; }
 function shardAdd(id, n, d){ const m = shardMap(d); m[id] = Math.max(0, (m[id]||0) + n); return m[id]; }
 function shardSpend(id, n){ const m = shardMap(); if((m[id]||0) < n) return false; m[id] -= n; return true; }
 
-/* ---------- 技能养成（主动 / 被动，各 Lv1~10，只吃英雄碎片） ---------- */
+/* ---------- 技能养成（入场技 / 被动技 / 决战技 / 连携技，各 Lv1~10，只吃英雄碎片） ---------- */
+const SKILL_KIND_LABEL = {entry:'入场技', passive:'被动技', ult:'决战技', link:'连携技'};
 function skillLvMap(d){ d=d||D; d.skillLv=d.skillLv||{}; return d.skillLv; }
 function skillLvOf(id, d){
-  const m = (skillLvMap(d)[id])||{};
-  let a = Math.min(SKILL_LV_MAX, Math.max(1, m.a||1));
-  const p = Math.min(SKILL_LV_MAX, Math.max(1, m.p||1));
+  const m = skillLvMap(d)[id]||{};
+  // 旧档兼容：a→决战技(ult)，p→被动技(passive)；入场/连携默认 1
+  const entry  = Math.min(SKILL_LV_MAX, Math.max(1, m.entry??1));
+  const passive= Math.min(SKILL_LV_MAX, Math.max(1, m.passive??(m.p??1)));
+  let    ult   = Math.min(SKILL_LV_MAX, Math.max(1, m.ult??(m.a??1)));
+  const link   = Math.min(SKILL_LV_MAX, Math.max(1, m.link??1));
   // 娱乐模式「共鸣」：本局临时加技能等级，不写存档
-  if(typeof rogueSkillBonus === 'function') a = Math.min(SKILL_LV_MAX, a + rogueSkillBonus(id));
-  return {a, p};
+  if(typeof rogueSkillBonus === 'function') ult = Math.min(SKILL_LV_MAX, ult + rogueSkillBonus(id));
+  return {entry, passive, ult, link};
 }
-function skillUpCost(kind, lv){ return kind==='a' ? (3+2*(lv-1)) : (2+2*(lv-1)); }   // 升到下一级所需碎片
-function heroSkillLv(h){ return skillLvOf(h.id).a; }      // 主动技能等级
-function heroPassiveLv(h){ return skillLvOf(h.id).p; }    // 被动技能等级
+function skillUpCost(kind, lv){ return kind==='ult' ? (3+2*(lv-1)) : (2+2*(lv-1)); }   // 决战技偏贵，其余三类偏便宜
+function heroSkillLv(h){ return skillLvOf(h.id).ult; }      // 决战技等级（原主动）
+function heroPassiveLv(h){ return skillLvOf(h.id).passive; }    // 被动技等级
+function heroEntryLv(h){ return skillLvOf(h.id).entry; }    // 入场技等级
+function heroLinkLv(h){ return skillLvOf(h.id).link; }      // 连携技等级
 function skillUp(id, kind){
   const h = HERO_MAP[id]; if(!h) return false;
   const cur = skillLvOf(id)[kind];
@@ -2212,7 +2232,7 @@ function skillUp(id, kind){
   shardSpend(id, need);
   const m = skillLvMap(); m[id] = m[id] || {}; m[id][kind] = cur + 1;
   writeSaveData(currentSaveId(), D);
-  toast(`${h.name} ${kind==='a'?'主动':'被动'}技能 → Lv.${cur+1}`);
+  toast(`${h.name} ${SKILL_KIND_LABEL[kind]||'技能'} → Lv.${cur+1}`);
   return true;
 }
 /* ---------- 历练等级（Lv1~100，每级 1 点能力点，每 20 级一次突破） ---------- */
@@ -2575,7 +2595,7 @@ function skillCinematic(h, label){
     <div class="skx-box">
       <div class="skx-rar">${rar}${h.limited?' · 限定':''}</div>
       <div class="skx-name">${chars}</div>
-      <div class="skx-hero">${h.name} · 技能 ${heroSkillLv(h)}/${heroPassiveLv(h)}</div>
+      <div class="skx-hero">${h.name} · 决战 ${heroSkillLv(h)} / 被动 ${heroPassiveLv(h)}</div>
       <div class="skx-bar"><i></i></div>
     </div>
     <div class="skx-burst b1"></div><div class="skx-burst b2"></div><div class="skx-burst b3"></div>
@@ -2792,7 +2812,7 @@ function freshSaveData(name){
     highestLayer: 1,
     pity: {normal:0, echo:0, limited:0},
     shards: {},   // 英雄碎片：技能升级只吃这个
-    skillLv: {},  // {英雄:{a:主动技能等级, p:被动技能等级}} 各 1~10
+    skillLv: {},  // {英雄:{entry:入场, passive:被动, ult:决战, link:连携}} 各 1~10
     heroLv: {},   // 历练等级 1~100
     heroLvExp: {},// 历练经验
     heroLvBreak: {},// 突破次数 0~4
@@ -6983,7 +7003,7 @@ PAGES.heroes = function(){
     </div></div>
     <div class="fcount">显示 ${list.length} / ${HEROES.length} 位英雄</div>
   </div>
-  <p class="small" style="margin:4px 4px 10px">👆 点你有的英雄卡片，能做三件事：<b>练级</b>（1~100 级，每升 1 级送 1 点）、<b>升技能</b>（主动、被动各 10 级，只吃<b>这个英雄的碎片</b>）、<b>加点</b>（攻击 / 暴击 / 暴伤 / 冷却 / 阵营）。没得到的英雄也能点开看大图和技能，只是颜色会变暗；要用啤酒 / 红酒抽到才能练。</p>
+  <p class="small" style="margin:4px 4px 10px">👆 点你有的英雄卡片，能做三件事：<b>练级</b>（1~100 级，每升 1 级送 1 点）、<b>升技能</b>（入场技 / 被动技 / 决战技 / 连携技各 10 级，各自吃<b>这个英雄的碎片</b>）、<b>加点</b>（攻击 / 暴击 / 暴伤 / 冷却 / 阵营）。没得到的英雄也能点开看大图和技能，只是颜色会变暗；要用啤酒 / 红酒抽到才能练。</p>
   <div class="hgrid">
   ${list.map(h=>{
     const has = owned.has(h.id);
@@ -6995,7 +7015,7 @@ PAGES.heroes = function(){
       <div class="hinfo">
         <div class="hname">${h.name}</div>
         <div class="hrar"><span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span><span class="elemchip">${elemIco(h.element,'ets')}</span></div>
-        <div class="hlv">${has?`Lv.${hlv} · 技能 ${skl.a}/${skl.p}${sh?` · 碎片${sh}`:''}`:'未获得'}</div>
+        <div class="hlv">${has?`Lv.${hlv} · 决战 ${skl.ult}/被动 ${skl.passive}${sh?` · 碎片${sh}`:''}`:'未获得'}</div>
       </div>
     </div>`;
   }).join('')}
@@ -7039,9 +7059,11 @@ function renderHeroDetail(id){
   const hl = heroLvOf(h), hb = heroLvBreakOf(h), scrollN = matHave('scroll');
   const needBrk = heroLvNeedBreak(h), brkCost = needBrk ? heroLvBreakCost(h) : null;
   const brk = (D.breaks||{})[id]||0, bc = brk<BREAK_MAX ? breakCost(brk) : null;
-  const skl = skillLvOf(id), A = skl.a, P = skl.p;
-  const aCost = A<SKILL_LV_MAX ? skillUpCost('a',A) : 0;
-  const pCost = P<SKILL_LV_MAX ? skillUpCost('p',P) : 0;
+  const skl = skillLvOf(id), E = skl.entry, P = skl.passive, U = skl.ult, L = skl.link;
+  const uCost = U<SKILL_LV_MAX ? skillUpCost('ult',U) : 0;
+  const pCost = P<SKILL_LV_MAX ? skillUpCost('passive',P) : 0;
+  const eCost = E<SKILL_LV_MAX ? skillUpCost('entry',E) : 0;
+  const lCost = L<SKILL_LV_MAX ? skillUpCost('link',L) : 0;
   const pts = attrOf(h), used = attrUsed(h), pool = attrPool(h), free = Math.max(0, pool-used);
   const nodeRow = (kind, cur, label)=>{
     const body = SKILL_NODES[kind].map(nd=>{
@@ -7113,23 +7135,41 @@ function renderHeroDetail(id){
   </div>`;
 
   const hasVid = (function(){ try{ return hasCine(h); }catch(e){ return false; } })();
-  const cardA = `<div class="upcard">
-    <div class="uptitle">主动技能 <span class="upstage">Lv.${A}/${SKILL_LV_MAX}</span></div>
+  const cardUlt = `<div class="upcard">
+    <div class="uptitle">决战技 <span class="upstage">Lv.${U}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">技能威力 <b>×${skillPowerMul(h).toFixed(2)}</b> · 冷却缩减 ${Math.round(cdCutOf(h)*100)}%</div>
     ${hasVid?`<button class="btn secondary" style="width:100%;margin-top:8px" data-sv="${id}">看技能演出</button>`:''}
     <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${skillEffectText(h)}</div>
-    <div class="mt8">${nodeRow('a', A, `主动技能 10 级效果（已点 ${A} 级）`)}</div>
-    ${A<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="a" ${shardOf(id)<aCost?'disabled':''}>升到 Lv.${A+1} · 碎片 ${aCost}</button>`
-      :`<div class="updone">主动技能已满级</div>`}
+    <div class="mt8">${nodeRow('ult', U, `决战技 10 级效果（已点 ${U} 级）`)}</div>
+    ${U<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="ult" ${shardOf(id)<uCost?'disabled':''}>升到 Lv.${U+1} · 碎片 ${uCost}</button>`
+      :`<div class="updone">决战技已满级</div>`}
   </div>`;
 
-  const cardP = `<div class="upcard">
-    <div class="uptitle">被动技能 <span class="upstage">Lv.${P}/${SKILL_LV_MAX}</span></div>
+  const cardPassive = `<div class="upcard">
+    <div class="uptitle">被动技 <span class="upstage">Lv.${P}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">英雄攻击 +${((P-1)*0.6 + (P>=3?2:0) + (P>=6?6:0) + (P>=10?4:0)).toFixed(1)}%${P>=2?' · 答对额外回蓝 +3':''}${P>=4?' · 默契护连对':''}</div>
-    <div class="card mt8 small"><b class="small" style="color:#8b8069">被动 / 主动说明书</b><br>${(h.desc&&h.desc[Math.min(2,Math.floor((A-1)/4))])||'（被动描述待补充）'}</div>
-    <div class="mt8">${nodeRow('p', P, `被动技能 10 级效果（已点 ${P} 级）`)}</div>
-    ${P<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="p" ${shardOf(id)<pCost?'disabled':''}>升到 Lv.${P+1} · 碎片 ${pCost}</button>`
-      :`<div class="updone">被动技能已满级</div>`}
+    <div class="card mt8 small"><b class="small" style="color:#8b8069">被动 / 决战说明书</b><br>${(h.desc&&h.desc[Math.min(2,Math.floor((U-1)/4))])||'（被动描述待补充）'}</div>
+    <div class="mt8">${nodeRow('passive', P, `被动技 10 级效果（已点 ${P} 级）`)}</div>
+    ${P<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="passive" ${shardOf(id)<pCost?'disabled':''}>升到 Lv.${P+1} · 碎片 ${pCost}</button>`
+      :`<div class="updone">被动技已满级</div>`}
+  </div>`;
+
+  const cardEntry = `<div class="upcard">
+    <div class="uptitle">入场技 <span class="upstage">Lv.${E}/${SKILL_LV_MAX}</span></div>
+    <div class="upsub">战斗开始时立即释放，整场仅一次</div>
+    <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${h.entryDesc||'该英雄的入场技效果将在后续版本实装'}</div>
+    <div class="mt8">${nodeRow('entry', E, `入场技 10 级效果（已点 ${E} 级）`)}</div>
+    ${E<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="entry" ${shardOf(id)<eCost?'disabled':''}>升到 Lv.${E+1} · 碎片 ${eCost}</button>`
+      :`<div class="updone">入场技已满级</div>`}
+  </div>`;
+
+  const cardLink = `<div class="upcard">
+    <div class="uptitle">连携技 <span class="upstage">Lv.${L}/${SKILL_LV_MAX}</span></div>
+    <div class="upsub">同属性队友释放决战技时，协助出战</div>
+    <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${h.linkDesc||'该英雄的连携技效果将在后续版本实装'}</div>
+    <div class="mt8">${nodeRow('link', L, `连携技 10 级效果（已点 ${L} 级）`)}</div>
+    ${L<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="link" ${shardOf(id)<lCost?'disabled':''}>升到 Lv.${L+1} · 碎片 ${lCost}</button>`
+      :`<div class="updone">连携技已满级</div>`}
   </div>`;
 
   const cardAttr = `<div class="upcard">
@@ -7166,7 +7206,7 @@ function renderHeroDetail(id){
           <h2>${h.name} <span class="tag ${RARITY_OF(h)}">${RARITY_OF(h)}</span>${h.limited?' <span class="tag">限定</span>':''}</h2>
           <div class="hd-line">${elemIco(h.element,'ets')} · 攻击 <b>${heroAtkOf(h)}</b>（基础 ${h.baseAtk}）</div>
           <div class="hd-line">历练 Lv.${hl}/${HERO_LV_MAX} · 突破 ${hb}/4 · 阶位 ${brk}/5</div>
-          <div class="hd-line">技能 ${A}/10（主动）· ${P}/10（被动） ｜ 碎片 <b>${shardOf(id)}</b> 张</div>
+          <div class="hd-line">入场 ${E} · 被动 ${P} · 决战 ${U} · 连携 ${L} ｜ 碎片 <b>${shardOf(id)}</b> 张</div>
         </div>
       </div>
     </div>
@@ -7174,8 +7214,10 @@ function renderHeroDetail(id){
       ${cardSkin}
       ${cardLevel}
       ${cardBreak}
-      ${cardA}
-      ${cardP}
+      ${cardEntry}
+      ${cardPassive}
+      ${cardUlt}
+      ${cardLink}
       ${cardWeapon}
       ${cardAttr}
       ${cardStory}
@@ -7217,7 +7259,9 @@ function renderHeroDetail(id){
     toast(`${h.name} 换上了「${sk.name}」`);
     renderHeroDetail(id);
   });
-  on('[data-skill="a"]', ()=>{ if(skillUp(id,'a')) renderHeroDetail(id); });  on('[data-skill="p"]', ()=>{ if(skillUp(id,'p')) renderHeroDetail(id); });
+  ['entry','passive','ult','link'].forEach(kind=>{
+    on(`[data-skill="${kind}"]`, ()=>{ if(skillUp(id, kind)) renderHeroDetail(id); });
+  });
   on(`[data-forget="${id}"]`, ()=>{
     const have = matHave('forget');
     if(have<1){ toast('没有遗忘水：王城商城 240 点券一瓶'); return; }
@@ -7975,7 +8019,7 @@ PAGES.guide = function(){
     <p class="small mt8"><b>经验卷轴</b>：英雄历练每升 1 级吃 1 张（Lv1~100），是英雄养成的主力消耗；5 张也能换 1 张英雄碎片。</p>
     <p class="small mt8"><b>属性结晶</b>：情感 / 理性 / 记忆三色，对应属性英雄每 20 级突破时消耗，推层和商城都能拿。</p>
     <p class="small mt8"><b>技能质变节点</b>：主动 Lv2 答对减技能冷却 1 秒、Lv4 技能期间答对追加齐射、Lv6 连对满 3 放技能威力 ×1.6；被动 Lv2 答对多回蓝、Lv4 每局 2 次答错不断连对、Lv8 技能冷却 -15%。这些不是数值堆叠，会直接改手感。</p>
-    <p class="small mt8"><b>英雄碎片</b>：英雄主动 / 被动技能升级的唯一材料，打关胜利、抽到重复英雄都给；<b>经验卷轴</b>可 5 张换 1 张碎片，不再直接升级技能。</p>
+    <p class="small mt8"><b>英雄碎片</b>：英雄入场 / 被动 / 决战 / 连携四类技能升级的唯一材料，打关胜利、抽到重复英雄都给；<b>经验卷轴</b>可 5 张换 1 张碎片，不再直接升级技能。</p>
     <p class="small mt8">来源：通关按层数掉落（层数越高，铁矿/铜矿/秘银越多），也可以在商城「购买」用点券补货。</p>
   </div>
   <div class="card">
@@ -9962,7 +10006,7 @@ function castSkill(id){
   battleSkillShow(h);
   B.flash = SKILL_TIER(h)===2 ? 0.14 : (SKILL_TIER(h)===1 ? 0.20 : 0.30);
   const _slv = heroSkillLv(h);
-  let SK = skillPowerMul(h);   // 主动技能等级 × 节点加成
+  let SK = skillPowerMul(h);   // 决战技等级 × 节点加成
   let c6 = 0;
   if(_slv>=6 && (B.combo||0)>=3){ SK *= 1.6; c6 = 1; }   // 六命·终焉：连对满 3 时爆发
   const L = (h.levels && h.levels[_slv>=8?2:_slv>=4?1:0]) || h.levels?.[0] || {};
@@ -13747,14 +13791,22 @@ function migrateSave(d){ // 旧档金币折点券（金币改为纯局内货币�
     if(!d.wrongDay) d.wrongDay='';
     if(!d.shards || typeof d.shards!=='object') d.shards = {};
     ['skillLv','heroLv','heroLvExp','heroLvBreak','attrPts'].forEach(k=>{ if(!d[k] || typeof d[k]!=='object') d[k] = {}; });
-    if(d.heroLevels && typeof d.heroLevels==='object'){   // 旧的 0~6 命座 → 折算成主动/被动技能等级
+    if(d.heroLevels && typeof d.heroLevels==='object'){   // 旧的 0~6 命座 → 折算成决战/被动技能等级
       for(const id in d.heroLevels){
         const lv = Math.max(0, Math.min(6, d.heroLevels[id]||0));
         if(!HERO_MAP[id]) continue;
-        d.skillLv[id] = d.skillLv[id] || {a:1, p:1};
-        d.skillLv[id].a = Math.min(SKILL_LV_MAX, Math.max(d.skillLv[id].a||1, 1+lv));
-        d.skillLv[id].p = Math.min(SKILL_LV_MAX, Math.max(d.skillLv[id].p||1, 1+lv));
+        d.skillLv[id] = d.skillLv[id] || {};
+        d.skillLv[id].ult = Math.min(SKILL_LV_MAX, Math.max(d.skillLv[id].ult ?? d.skillLv[id].a ?? 1, 1+lv));
+        d.skillLv[id].passive = Math.min(SKILL_LV_MAX, Math.max(d.skillLv[id].passive ?? d.skillLv[id].p ?? 1, 1+lv));
       }
+    }
+    // 旧档技能键规整：a→ult(决战)，p→passive(被动)，入场/连携默认 1
+    for(const id in d.skillLv){
+      const s = d.skillLv[id]; if(!s || typeof s!=='object') continue;
+      if(s.ult==null) s.ult = s.a??1;
+      if(s.passive==null) s.passive = s.p??1;
+      s.entry = s.entry??1; s.link = s.link??1;
+      delete s.a; delete s.p;
     }
   }
   return d;
@@ -15694,7 +15746,7 @@ window.ART_VER = 0;
       D.shard = D.shard || {}; D.breaks = D.breaks || {};
       ids.forEach(function(id){
         D.heroLv[id]=100; D.heroLvBreak[id]=4; D.heroLvExp[id]=0;
-        D.skillLv[id]={a:10,p:10}; D.shard[id]=9999; D.breaks[id]=5;
+        D.skillLv[id]={entry:10,passive:10,ult:10,link:10}; D.shard[id]=9999; D.breaks[id]=5;
       });
 
       /* 2) 宝物 / 名片 / 头像框全解锁 */
