@@ -3850,7 +3850,7 @@ PAGES.saves = function(){
     ${trashList().length?`<button class="btn secondary mt8" style="width:100%" data-act="trash">🗑 回收站（${trashList().length}）· 可恢复误删的存档</button>`:''}
     <p class="small center mt8" style="opacity:.75">账号名 + 密码就是你的钥匙，别人登不进你的存档；换手机用上面的备份搬过去</p>
   </div>
-  <button data-act="teahidden" title="教师入口" style="position:fixed;left:10px;bottom:10px;z-index:30;opacity:.9;border:1px solid rgba(120,95,50,.35);background:rgba(255,255,255,.65);color:#5a4526;font-size:12px;font-weight:800;line-height:1;padding:8px 11px;border-radius:999px;cursor:pointer">师</button>`;
+  <button data-act="teahidden" title="教师入口" style="position:fixed;left:10px;bottom:10px;z-index:30;width:36px;height:30px;opacity:0;pointer-events:auto;background:transparent;border:0;color:transparent;padding:0;cursor:default;border-radius:999px">师</button>`;
   app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', e=>{
     e.stopPropagation();
     const act = b.dataset.act;
@@ -3864,7 +3864,7 @@ PAGES.saves = function(){
     if(act==='restoreall'){ importAllSaves(); return; }
     if(act==='trash'){ openTrash(); return; }
     if(act==='reset'){ openTeacherReset(b.closest('.savecard').dataset.id); return; }
-    if(act==='teahidden'){ gateEnter('teacher'); return; }
+    if(act==='teahidden'){ ensureTeacherAccount(); gateEnter('teacher'); return; }
     {
       const card = b.closest('.savecard'); const id = card.dataset.id;
       if(act==='enter'){ gateEnter(id); }
