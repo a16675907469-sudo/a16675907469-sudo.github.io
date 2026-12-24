@@ -15652,7 +15652,7 @@ window.ART_VER = 0;
   var TM={ans:true, skill:true, ready:false};
   var tmOn=null, tmTimers=[];
   function tmSync(){
-    var on = IS_TEACHER();
+    var on = IS_TEACHER() && !!D && NAV_CURRENT!=='saves';
     if(on===tmOn) return;
     tmOn=on;
     ['tmBagPane','tmBar'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display=on?'':'none'; });
