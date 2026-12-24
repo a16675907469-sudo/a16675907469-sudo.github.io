@@ -39,6 +39,32 @@ h2{font-size:17px;margin:12px 0 8px}
 .modal-mask{position:fixed;inset:0;background:rgba(20,40,60,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 .modal-mask.show{display:flex}
 .modal{background:var(--card);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow-y:auto}
+.ck-month{font-size:13px;color:#8b8069;margin:6px 2px 10px}
+.ck-acts{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ck-act{display:flex;gap:10px;align-items:center;background:#f6f1e6;border-radius:12px;padding:8px}
+.ck-act img{width:46px;height:58px;object-fit:cover;border-radius:8px;flex:none;background:#e9e0cf}
+.ck-act-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.ck-act-body b{font-size:13.5px;color:#3B2F26}
+.ck-act-body span{font-size:11.5px;color:#8b8069;margin-top:2px}
+.ck-act-btn{flex:none}
+.ck-done{color:#5a9e6f;font-weight:800;font-size:12.5px}
+.ck-lock{color:#a89c83;font-size:12px}
+.ck-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.ck-week span{text-align:center;font-size:11.5px;color:#8b8069}
+.ck-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ck-cell{position:relative;aspect-ratio:3/3.4;border-radius:10px;background:#f6f1e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+.ck-cell.off{background:transparent}
+.ck-cell.fut{opacity:.35}
+.ck-cell.got{background:#e7f0e4}
+.ck-cell.today{outline:2px solid #f0b93f}
+.ck-dn{font-weight:700;color:#3B2F26}
+.ck-beer{font-size:11px}
+.ck-ok{color:#5a9e6f;font-weight:900}
+.ck-makeup{font-size:9px;color:#b57a2e;line-height:1.1;text-align:center}
+.ck-today{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.ck-chip{font-size:11.5px;background:#f6f1e6;border-radius:8px;padding:3px 7px;color:#5a4a35}
+.ck-monthly{margin-top:12px;border-top:1px dashed #efe6d3;padding-top:10px}
+.ck-monthly-info{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
 .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);flex-shrink:0}
 .topbar .title{font-weight:600;font-size:16px;flex:1}
 .cloudbadge{font-size:15px;margin-left:6px;opacity:.92;line-height:1}
@@ -1834,7 +1860,7 @@ function towerSkinMap(d){ d = d || D; if(!d.towerSkin || typeof d.towerSkin !== 
 function towerSkinOf(type){ if(typeof D === 'undefined' || !D) return ''; return towerSkinMap()[type] || ''; }
 /* 皮肤：商城购买解锁，给微量属性加成（塔 +2% 伤害 / 英雄 +2% 攻击） */
 const TOWER_SKIN_PRICE = {xmas:800, cny:800, dh:1200};
-const HERO_SKIN_PRICE = {wan:1500, zhezhi:1500, archimedes:1500};
+const HERO_SKIN_PRICE = {wan:2300, zhezhi:2300, archimedes:2300, ruibao_xmas:2300, ruibao_dh:2300, ruibao_cny:2300, dracula_blood:2300};
 const TOWER_SKIN_BUFF = 0.02, HERO_SKIN_BUFF = 0.02;
 function skinOwnMap(d){
   d = d || D;
@@ -1849,9 +1875,10 @@ function towerSkinOwned(id){
   if(tm.arrow===id||tm.cannon===id||tm.rune===id||tm.hero===id) return true;   // 老档已在用的当已拥有
   return !!skinOwnMap().tower[id];
 }
-function heroSkinOwned(hid){
-  if(D && D.skins && D.skins[hid]) return true;
-  return !!skinOwnMap().hero[hid];
+function heroSkinOwned(skinKey){
+  if(!skinKey) return false;
+  if(D && D.skins && D.skins[skinKey]) return true;
+  return !!skinOwnMap().hero[skinKey];
 }
 function applyTowerSkinAll(id){
   const m = towerSkinMap();
@@ -2312,19 +2339,22 @@ function limitedScheduleCard(){
 }
 const ART_TRE={ "01":"@@A232@@","02":"@@A233@@","03":"@@A234@@","04":"@@A235@@","05":"@@A236@@","06":"@@A237@@","07":"@@A238@@","08":"@@A239@@","09":"@@A240@@","10":"@@A220@@","11":"@@A221@@","12":"@@A222@@","13":"@@A223@@","14":"@@A224@@","15":"@@A225@@","16":"@@A226@@","17":"@@A227@@","18":"@@A228@@","19":"@@A229@@","20":"@@A230@@","21":"@@A231@@" };
 const TREASURES=[{id:"01",name:"钱包",rarity:"普通",desc:"鼓鼓的旧皮钱包，装过不少人的私房钱。"},{id:"02",name:"货物箱",rarity:"普通",desc:"边贸商队的货箱，木板上还留着封条。"},{id:"03",name:"陶罐",rarity:"普通",desc:"城郊出土的陶罐，罐口有道细裂纹。"},{id:"04",name:"钥匙",rarity:"普通",desc:"一把黄铜钥匙，不知道开哪扇门。"},{id:"05",name:"罗盘",rarity:"普通",desc:"指针总是偏向城墙的方向。"},{id:"06",name:"手表",rarity:"稀有",desc:"停在某个夜晚的旧表，上弦还能走。"},{id:"07",name:"墨镜",rarity:"稀有",desc:"守城军师的必备装束，据说能看穿风向。"},{id:"08",name:"水晶球",rarity:"稀有",desc:"摇一摇，里面会飘起细雪。"},{id:"09",name:"海盗旗",rarity:"稀有",desc:"从沉船桅杆上摘下的旗，还带着咸味。"},{id:"10",name:"玉佩",rarity:"稀有",desc:"温润的和田玉，雕着缠枝纹。"},{id:"11",name:"钻石",rarity:"珍贵",desc:"切面多到数不清，光一晃就发烫。"},{id:"12",name:"戒指",rarity:"珍贵",desc:"镶着一圈碎钻的老式戒，内壁刻着名字。"},{id:"13",name:"项链",rarity:"珍贵",desc:"银链上挂着一枚小小的月牙坠。"},{id:"14",name:"高跟鞋",rarity:"珍贵",desc:"只找到一只，另一只下落不明。"},{id:"15",name:"金元宝",rarity:"珍贵",desc:"沉甸甸的，真金，敲一下有声。"},{id:"16",name:"翡翠白菜",rarity:"珍贵",desc:"菜叶上的虫子都雕出来了，寓意百财。"},{id:"17",name:"王冠",rarity:"传说",desc:"不知道是哪位旧王的，戴着有点沉。"},{id:"18",name:"石像",rarity:"传说",desc:"半人高的石雕，神情严肃得让人不敢多看。"},{id:"19",name:"宝箱",rarity:"传说",desc:"铜锁早锈死了，摇一摇里面有响动。"},{id:"20",name:"夜明珠",rarity:"传说",desc:"关灯后会亮一整夜，照得墙影发蓝。"},{id:"21",name:"传国玉玺",rarity:"传说",desc:"据说碰过它的人，都会做同一个梦。"}];
-const SKIN={wan:{name:"奇迹之夜",art:"skin_wan"},zhezhi:{name:"一梦敦煌",art:"skin_zhezhi"},archimedes:{name:"天岁当兴",art:"skin_archimedes"}};
-const ART={alchemist:"@@A688@@",archer:"@@A25@@",archimedes:"@@A26@@",bomber:"@@A27@@",cowboy:"@@A28@@",detective:"@@A29@@",diangong:"@@A30@@",dracula:"@@A31@@",dragon:"@@A32@@",fairy:"@@A33@@",falconer:"@@A34@@",fengine:"@@A35@@",genie:"@@A36@@",guanxing:"@@A37@@",heiran:"@@A38@@",inquisitor:"@@A39@@",king:"@@A40@@",magician:"@@A41@@",mecha:"@@A42@@",mermaid:"@@A43@@",meteor:"@@A44@@",missionary:"@@A45@@",mystic:"@@A46@@",navigator:"@@A47@@",poseidon:"@@A48@@",qin:"@@A49@@",raphael:"@@A50@@",scorching:"@@A51@@",shenghen:"@@A52@@",shiyiren:"@@A53@@",shopkeeper:"@@A54@@",suiren:"@@A55@@",swordsman:"@@A56@@",unicorn:"@@A57@@",wan:"@@A58@@",windwhisperer:"@@A59@@",xuenv:"@@A60@@",zhezhi:"@@A61@@",zhupaoshi:"@@A62@@",bell:"@@A63@@",ecko:"@@A64@@",bulwark:"@@A65@@",ranger:"@@A66@@",ash:"@@A67@@",pile:"@@A68@@",bellona:"@@A69@@",relic:"@@A70@@",liangtian:"@@A71@@",bamboo:"@@A72@@",skin_wan:"@@A73@@",skin_zhezhi:"@@A74@@",skin_archimedes:"@@A75@@",luban:"@@A763@@",lumiere:"@@A367@@",palasha:"@@A368@@",michael:"@@A369@@",hypatia:"@@A370@@",nightwake:"@@A371@@",hengji:"@@A372@@",dagululu:"@@A373@@",xingdou:"@@A374@@",qingdeng:"@@A375@@",feixian:"@@A376@@",baihe:"@@A377@@",zuchongzhi:"@@A378@@",shuangsheng:"@@A379@@",jiepai:"@@A380@@",layi:"@@A381@@",tiexiu:"@@A382@@",caomengshi:"@@A383@@",icarus:"@@A384@@",pascal:"@@A385@@",turing:"@@A386@@",tuoyinjia:"@@A387@@",yaolishi:"@@A388@@",galileo:"@@A389@@",zhushike:"@@A390@@",mo:"@@A391@@",muheng:"@@A392@@",chuipaoren:"@@A393@@",jianyingren:"@@A394@@",kezishi:"@@A395@@",moyaoshi:"@@A396@@",penjingshi:"@@A397@@",tingzhuzhe:"@@A398@@",xiaocaifeng:"@@A399@@",xiubujiang:"@@A400@@",huoqishi:"@@A401@@",zhongbiaojiang:"@@A402@@",lingpaoyuan:"@@A403@@",zhushenjiang:"@@A404@@",dengyuzhe:"@@A405@@",biluzhe:"@@A406@@",medusa:"@@A768@@",libai:"@@A770@@",huayin:"@@A772@@",starknight:"@@A774@@",magicalgirl:"@@A775@@",satan:"@@A776@@",fallen:"@@A777@@",qinglong:"@@A778@@",cybergirl:"@@A779@@",haiwang:"@@A780@@",chixiao:"@@A781@@",alice:"@@A782@@",kyogenshi:"@@A783@@",binder:"@@A784@@",ruibao:"@@A785@@",longjun:"@@A798@@",jiutail:"@@A799@@",leiming:"@@A800@@",canglong:"@@A804@@",weixiu:"@@A806@@",cuifeng:"@@A807@@",zhiyu:"@@A808@@"};
-const ART_THUMB={  alchemist:'@@A745@@', archer:'@@A490@@', archimedes:'@@A491@@', ash:'@@A492@@', baihe:'@@A493@@', bamboo:'@@A494@@', bell:'@@A495@@', bellona:'@@A496@@', biluzhe:'@@A497@@', bomber:'@@A498@@', bulwark:'@@A499@@', caomengshi:'@@A500@@', chuipaoren:'@@A501@@', cowboy:'@@A502@@', dagululu:'@@A503@@', dengyuzhe:'@@A504@@', detective:'@@A505@@', diangong:'@@A506@@', dracula:'@@A507@@', dragon:'@@A508@@', ecko:'@@A509@@', fairy:'@@A510@@', falconer:'@@A511@@', feixian:'@@A512@@', fengine:'@@A513@@', galileo:'@@A514@@', genie:'@@A515@@', guanxing:'@@A516@@', heiran:'@@A517@@', hengji:'@@A518@@', huoqishi:'@@A519@@', hypatia:'@@A520@@', icarus:'@@A521@@', inquisitor:'@@A522@@', jianyingren:'@@A523@@', jiepai:'@@A524@@', kezishi:'@@A525@@', king:'@@A526@@', layi:'@@A527@@', liangtian:'@@A528@@', lingpaoyuan:'@@A529@@', luban:'@@A530@@', lumiere:'@@A531@@', magician:'@@A532@@', mecha:'@@A533@@', mermaid:'@@A534@@', meteor:'@@A535@@', michael:'@@A536@@', missionary:'@@A537@@', mo:'@@A538@@', moyaoshi:'@@A539@@', muheng:'@@A540@@', mystic:'@@A541@@', navigator:'@@A542@@', nightwake:'@@A543@@', palasha:'@@A544@@', pascal:'@@A545@@', penjingshi:'@@A546@@', pile:'@@A547@@', poseidon:'@@A548@@', qin:'@@A549@@', qingdeng:'@@A550@@', ranger:'@@A551@@', raphael:'@@A552@@', relic:'@@A553@@', scorching:'@@A554@@', shenghen:'@@A555@@', shiyiren:'@@A556@@', shopkeeper:'@@A557@@', shuangsheng:'@@A558@@', skin_archimedes:'@@A559@@', skin_wan:'@@A560@@', skin_zhezhi:'@@A561@@', suiren:'@@A562@@', swordsman:'@@A563@@', tiexiu:'@@A564@@', tingzhuzhe:'@@A565@@', tuoyinjia:'@@A566@@', turing:'@@A567@@', unicorn:'@@A568@@', wan:'@@A569@@', windwhisperer:'@@A570@@', xiaocaifeng:'@@A571@@', xingdou:'@@A572@@', xiubujiang:'@@A573@@', xuenv:'@@A574@@', yaolishi:'@@A575@@', zhezhi:'@@A576@@', zhongbiaojiang:'@@A577@@', zhupaoshi:'@@A578@@', zhushenjiang:'@@A579@@', zhushike:'@@A580@@', zuchongzhi:'@@A581@@', medusa:'@@A769@@', libai:'@@A771@@', huayin:'@@A773@@',starknight:'@@A786@@',magicalgirl:'@@A787@@',satan:'@@A788@@',fallen:'@@A789@@',qinglong:'@@A790@@',cybergirl:'@@A791@@',haiwang:'@@A792@@',chixiao:'@@A793@@',alice:'@@A794@@',kyogenshi:'@@A795@@',binder:'@@A796@@',ruibao:'@@A797@@',longjun:'@@A801@@',jiutail:'@@A802@@',leiming:'@@A803@@',canglong:'@@A805@@',weixiu:'@@A809@@',cuifeng:'@@A810@@',zhiyu:'@@A811@@'  }
+const SKIN={wan:{owner:"wan",name:"奇迹之夜",art:"skin_wan"},zhezhi:{owner:"zhezhi",name:"一梦敦煌",art:"skin_zhezhi"},archimedes:{owner:"archimedes",name:"天岁当兴",art:"skin_archimedes"},ruibao_xmas:{owner:"ruibao",name:"冬夜暖喵",art:"skin_ruibao_xmas",shop:false},ruibao_dh:{owner:"ruibao",name:"金珞飞喵",art:"skin_ruibao_dh",shop:true},ruibao_cny:{owner:"ruibao",name:"瑞喵贺岁",art:"skin_ruibao_cny",shop:false},dracula_blood:{owner:"dracula",name:"血月公爵",art:"skin_dracula_blood",shop:true}};
+function skinItemsOf(owner){return Object.keys(SKIN).filter(k=>SKIN[k].owner===owner).map(k=>({key:k,...SKIN[k]}));}
+function wornSkinKey(hid){const w=D&&D.skins&&D.skins[hid];if(!w)return "";if(w===true){const it=skinItemsOf(hid)[0];return it?it.key:"";}return w;}
+function wornSkinDef(hid){const k=wornSkinKey(hid);return k?SKIN[k]:null;}
+const ART={alchemist:"@@A688@@",archer:"@@A25@@",archimedes:"@@A26@@",bomber:"@@A27@@",cowboy:"@@A28@@",detective:"@@A29@@",diangong:"@@A30@@",dracula:"@@A31@@",dragon:"@@A32@@",fairy:"@@A33@@",falconer:"@@A34@@",fengine:"@@A35@@",genie:"@@A36@@",guanxing:"@@A37@@",heiran:"@@A38@@",inquisitor:"@@A39@@",king:"@@A40@@",magician:"@@A41@@",mecha:"@@A42@@",mermaid:"@@A43@@",meteor:"@@A44@@",missionary:"@@A45@@",mystic:"@@A46@@",navigator:"@@A47@@",poseidon:"@@A48@@",qin:"@@A49@@",raphael:"@@A50@@",scorching:"@@A51@@",shenghen:"@@A52@@",shiyiren:"@@A53@@",shopkeeper:"@@A54@@",suiren:"@@A55@@",swordsman:"@@A56@@",unicorn:"@@A57@@",wan:"@@A58@@",windwhisperer:"@@A59@@",xuenv:"@@A60@@",zhezhi:"@@A61@@",zhupaoshi:"@@A62@@",bell:"@@A63@@",ecko:"@@A64@@",bulwark:"@@A65@@",ranger:"@@A66@@",ash:"@@A67@@",pile:"@@A68@@",bellona:"@@A69@@",relic:"@@A70@@",liangtian:"@@A71@@",bamboo:"@@A72@@",skin_wan:"@@A73@@",skin_zhezhi:"@@A74@@",skin_archimedes:"@@A75@@",luban:"@@A763@@",lumiere:"@@A367@@",palasha:"@@A368@@",michael:"@@A369@@",hypatia:"@@A370@@",nightwake:"@@A371@@",hengji:"@@A372@@",dagululu:"@@A373@@",xingdou:"@@A374@@",qingdeng:"@@A375@@",feixian:"@@A376@@",baihe:"@@A377@@",zuchongzhi:"@@A378@@",shuangsheng:"@@A379@@",jiepai:"@@A380@@",layi:"@@A381@@",tiexiu:"@@A382@@",caomengshi:"@@A383@@",icarus:"@@A384@@",pascal:"@@A385@@",turing:"@@A386@@",tuoyinjia:"@@A387@@",yaolishi:"@@A388@@",galileo:"@@A389@@",zhushike:"@@A390@@",mo:"@@A391@@",muheng:"@@A392@@",chuipaoren:"@@A393@@",jianyingren:"@@A394@@",kezishi:"@@A395@@",moyaoshi:"@@A396@@",penjingshi:"@@A397@@",tingzhuzhe:"@@A398@@",xiaocaifeng:"@@A399@@",xiubujiang:"@@A400@@",huoqishi:"@@A401@@",zhongbiaojiang:"@@A402@@",lingpaoyuan:"@@A403@@",zhushenjiang:"@@A404@@",dengyuzhe:"@@A405@@",biluzhe:"@@A406@@",medusa:"@@A768@@",libai:"@@A770@@",huayin:"@@A772@@",starknight:"@@A774@@",magicalgirl:"@@A775@@",satan:"@@A776@@",skin_dracula_blood:"@@A777@@",qinglong:"@@A778@@",cybergirl:"@@A779@@",haiwang:"@@A780@@",chixiao:"@@A781@@",alice:"@@A782@@",kyogenshi:"@@A783@@",binder:"@@A784@@",ruibao:"@@A785@@",longjun:"@@A798@@",jiutail:"@@A799@@",leiming:"@@A800@@",canglong:"@@A804@@",weixiu:"@@A806@@",cuifeng:"@@A807@@",zhiyu:"@@A808@@",skin_ruibao_xmas:"@@A880@@",skin_ruibao_dh:"@@A881@@",skin_ruibao_cny:"@@A882@@"};
+const ART_THUMB={  alchemist:'@@A745@@', archer:'@@A490@@', archimedes:'@@A491@@', ash:'@@A492@@', baihe:'@@A493@@', bamboo:'@@A494@@', bell:'@@A495@@', bellona:'@@A496@@', biluzhe:'@@A497@@', bomber:'@@A498@@', bulwark:'@@A499@@', caomengshi:'@@A500@@', chuipaoren:'@@A501@@', cowboy:'@@A502@@', dagululu:'@@A503@@', dengyuzhe:'@@A504@@', detective:'@@A505@@', diangong:'@@A506@@', dracula:'@@A507@@', dragon:'@@A508@@', ecko:'@@A509@@', fairy:'@@A510@@', falconer:'@@A511@@', feixian:'@@A512@@', fengine:'@@A513@@', galileo:'@@A514@@', genie:'@@A515@@', guanxing:'@@A516@@', heiran:'@@A517@@', hengji:'@@A518@@', huoqishi:'@@A519@@', hypatia:'@@A520@@', icarus:'@@A521@@', inquisitor:'@@A522@@', jianyingren:'@@A523@@', jiepai:'@@A524@@', kezishi:'@@A525@@', king:'@@A526@@', layi:'@@A527@@', liangtian:'@@A528@@', lingpaoyuan:'@@A529@@', luban:'@@A530@@', lumiere:'@@A531@@', magician:'@@A532@@', mecha:'@@A533@@', mermaid:'@@A534@@', meteor:'@@A535@@', michael:'@@A536@@', missionary:'@@A537@@', mo:'@@A538@@', moyaoshi:'@@A539@@', muheng:'@@A540@@', mystic:'@@A541@@', navigator:'@@A542@@', nightwake:'@@A543@@', palasha:'@@A544@@', pascal:'@@A545@@', penjingshi:'@@A546@@', pile:'@@A547@@', poseidon:'@@A548@@', qin:'@@A549@@', qingdeng:'@@A550@@', ranger:'@@A551@@', raphael:'@@A552@@', relic:'@@A553@@', scorching:'@@A554@@', shenghen:'@@A555@@', shiyiren:'@@A556@@', shopkeeper:'@@A557@@', shuangsheng:'@@A558@@', skin_archimedes:'@@A559@@', skin_wan:'@@A560@@', skin_zhezhi:'@@A561@@', suiren:'@@A562@@', swordsman:'@@A563@@', tiexiu:'@@A564@@', tingzhuzhe:'@@A565@@', tuoyinjia:'@@A566@@', turing:'@@A567@@', unicorn:'@@A568@@', wan:'@@A569@@', windwhisperer:'@@A570@@', xiaocaifeng:'@@A571@@', xingdou:'@@A572@@', xiubujiang:'@@A573@@', xuenv:'@@A574@@', yaolishi:'@@A575@@', zhezhi:'@@A576@@', zhongbiaojiang:'@@A577@@', zhupaoshi:'@@A578@@', zhushenjiang:'@@A579@@', zhushike:'@@A580@@', zuchongzhi:'@@A581@@', medusa:'@@A769@@', libai:'@@A771@@', huayin:'@@A773@@',starknight:'@@A786@@',magicalgirl:'@@A787@@',satan:'@@A788@@',skin_dracula_blood:'@@A789@@',qinglong:'@@A790@@',cybergirl:'@@A791@@',haiwang:'@@A792@@',chixiao:'@@A793@@',alice:'@@A794@@',kyogenshi:'@@A795@@',binder:'@@A796@@',ruibao:'@@A797@@',longjun:'@@A801@@',jiutail:'@@A802@@',leiming:'@@A803@@',canglong:'@@A805@@',weixiu:'@@A809@@',cuifeng:'@@A810@@',zhiyu:'@@A811@@',skin_ruibao_xmas:'@@A883@@',skin_ruibao_dh:'@@A884@@',skin_ruibao_cny:'@@A885@@'  }
 function heroThumbSrc(h){
-  const sk = SKIN[h.id];
-  if(sk && D && D.skins && D.skins[h.id] && ART_THUMB[sk.art]) return ART_THUMB[sk.art];
+  const sk = wornSkinDef(h.id);
+  if(sk && ART_THUMB[sk.art]) return ART_THUMB[sk.art];
   return ART_THUMB[h.id] || ART[h.id] || '';
 }
 ;
 /* ---------- 立绘素材（内嵌，离线可用） ---------- */
 function heroArtSrc(h){
-  const sk = SKIN[h.id];
-  if(sk && D && D.skins && D.skins[h.id] && ART[sk.art]) return ART[sk.art];
+  const sk = wornSkinDef(h.id);
+  if(sk && ART[sk.art]) return ART[sk.art];
   return ART[h.id] || '';
 }
 /* 通用无图徽章：名称首字，替代 emoji 图标 */
@@ -2565,7 +2595,6 @@ const HEROES = [{"id":"detective","name":"侦探","emoji":"🕵️","star":3,"el
   {"id":"starknight","name":"星骑士","emoji":"⚔️","star":3,"element":"emotion","baseAtk":90,"limited":false,"skillName":"星辉双斩","skillIcon":"⚔️","desc":["被动：我方情感伤害 +8%；主动：星辉双斩——对最前排敌人造成相当于攻击力 140% 的情感伤害并定身 1.5 秒，城墙获得 1 层屏障","被动：我方情感伤害 +10%；主动：星辉双斩——对最前排敌人造成相当于攻击力 180% 的情感伤害并定身 2 秒，城墙获得 1 层屏障","被动：我方情感伤害 +12%；主动：星辉双斩——对最前排敌人造成相当于攻击力 220% 的情感伤害并定身 2.5 秒，城墙获得 2 层屏障"],"levels":[{"cost":25,"cd":20,"manaEff":8,"sknEmotionPct":8,"sknDmgPct":140,"sknRootSec":1.5,"sknBarrier":1},{"cost":25,"cd":20,"manaEff":10,"sknEmotionPct":10,"sknDmgPct":180,"sknRootSec":2.0,"sknBarrier":1},{"cost":25,"cd":20,"manaEff":12,"sknEmotionPct":12,"sknDmgPct":220,"sknRootSec":2.5,"sknBarrier":2}]},
   {"id":"magicalgirl","name":"魔法少女","emoji":"🌟","star":3,"element":"memory","baseAtk":90,"limited":false,"skillName":"星辉祝福","skillIcon":"🌟","desc":["被动：我方记忆伤害 +8%；主动：星辉祝福——对全场敌人造成相当于攻击力 120% 的记忆伤害，祝福全队 5 秒内机关威力 +12%、攻击间隔 -10%","被动：我方记忆伤害 +10%；主动：星辉祝福——对全场敌人造成相当于攻击力 160% 的记忆伤害，祝福全队 6 秒内机关威力 +16%、攻击间隔 -14%","被动：我方记忆伤害 +12%；主动：星辉祝福——对全场敌人造成相当于攻击力 200% 的记忆伤害，祝福全队 7 秒内机关威力 +20%、攻击间隔 -18%"],"levels":[{"cost":20,"cd":20,"manaEff":8,"mgMemoryPct":8,"mgDmgPct":120,"mgAtkPct":12,"mgSpdPct":10,"mgDur":5},{"cost":20,"cd":20,"manaEff":10,"mgMemoryPct":10,"mgDmgPct":160,"mgAtkPct":16,"mgSpdPct":14,"mgDur":6},{"cost":20,"cd":20,"manaEff":12,"mgMemoryPct":12,"mgDmgPct":200,"mgAtkPct":20,"mgSpdPct":18,"mgDur":7}]},
   {"id":"satan","name":"撒旦","emoji":"😈","star":4,"element":"memory","baseAtk":155,"limited":false,"skillName":"魔王黑焰","skillIcon":"😈","desc":["被动：我方记忆伤害 +10%；主动：魔王黑焰——对全场敌人造成相当于攻击力 180% 的记忆伤害，挂 25% 易伤（8 秒），黑焰灼烧 3 秒","被动：我方记忆伤害 +15%；主动：魔王黑焰——对全场敌人造成相当于攻击力 240% 的记忆伤害，挂 35% 易伤（8 秒），黑焰灼烧 4 秒","被动：我方记忆伤害 +20%；主动：魔王黑焰——对全场敌人造成相当于攻击力 300% 的记忆伤害，挂 45% 易伤（10 秒），黑焰灼烧 5 秒"],"levels":[{"cost":30,"cd":22,"manaEff":12,"satMemBuffPct":10,"satDmgPct":180,"satVulnPct":25,"satVulnDur":8,"satBurnSec":3},{"cost":30,"cd":22,"manaEff":13,"satMemBuffPct":15,"satDmgPct":240,"satVulnPct":35,"satVulnDur":8,"satBurnSec":4},{"cost":30,"cd":20,"manaEff":15,"satMemBuffPct":20,"satDmgPct":300,"satVulnPct":45,"satVulnDur":10,"satBurnSec":5}]},
-  {"id":"fallen","name":"堕天","emoji":"🦇","star":4,"element":"memory","baseAtk":155,"limited":false,"skillName":"堕天之拥","skillIcon":"🦇","desc":["被动：我方记忆伤害 +10%；主动：堕天之拥——狙击最强敌人，造成相当于攻击力 300% 的记忆伤害，目标每损失 10% 生命伤害再 +10%，伤害溅射周围敌人","被动：我方记忆伤害 +15%；主动：堕天之拥——狙击最强敌人，造成相当于攻击力 360% 的记忆伤害，目标每损失 10% 生命伤害再 +10%，伤害溅射周围敌人","被动：我方记忆伤害 +20%；主动：堕天之拥——狙击最强敌人，造成相当于攻击力 420% 的记忆伤害，目标每损失 10% 生命伤害再 +10%，伤害溅射周围敌人"],"levels":[{"cost":30,"cd":22,"manaEff":12,"flMemBuffPct":10,"flDmgPct":300,"flExecutePct":10},{"cost":30,"cd":22,"manaEff":13,"flMemBuffPct":15,"flDmgPct":360,"flExecutePct":10},{"cost":30,"cd":20,"manaEff":15,"flMemBuffPct":20,"flDmgPct":420,"flExecutePct":10}]},
   {"id":"qinglong","name":"青龙","emoji":"🐉","star":4,"element":"memory","baseAtk":150,"limited":false,"skillName":"青龙风域","skillIcon":"🐉","desc":["被动：我方记忆伤害 +10%；主动：青龙风域——召唤风域持续 5 秒，每秒对随机敌人造成相当于攻击力 80% 的记忆伤害，并使其减速 25%","被动：我方记忆伤害 +15%；主动：青龙风域——召唤风域持续 6 秒，每秒对随机敌人造成相当于攻击力 105% 的记忆伤害，并使其减速 30%","被动：我方记忆伤害 +20%；主动：青龙风域——召唤风域持续 7 秒，每秒对随机敌人造成相当于攻击力 130% 的记忆伤害，并使其减速 35%"],"levels":[{"cost":30,"cd":22,"manaEff":12,"qlMemBuffPct":10,"qlDmgPct":80,"qlSlowPct":25,"qlDur":5},{"cost":30,"cd":22,"manaEff":13,"qlMemBuffPct":15,"qlDmgPct":105,"qlSlowPct":30,"qlDur":6},{"cost":30,"cd":20,"manaEff":15,"qlMemBuffPct":20,"qlDmgPct":130,"qlSlowPct":35,"qlDur":7}]},
   {"id":"cybergirl","name":"赛博少女","emoji":"🤖","star":3,"element":"memory","baseAtk":90,"limited":false,"skillName":"赛博脉冲","skillIcon":"📡","desc":["被动：我方记忆伤害 +6%；主动：赛博脉冲——发射 3 枚数据弹随机打击敌人，每枚造成相当于攻击力 120% 的记忆伤害，并使其受伤 +12%（5 秒）","被动：我方记忆伤害 +9%；主动：赛博脉冲——发射 3 枚数据弹随机打击敌人，每枚造成相当于攻击力 150% 的记忆伤害，并使其受伤 +16%（5 秒）","被动：我方记忆伤害 +12%；主动：赛博脉冲——发射 3 枚数据弹随机打击敌人，每枚造成相当于攻击力 180% 的记忆伤害，并使其受伤 +20%（6 秒）"],"levels":[{"cost":22,"cd":20,"manaEff":8,"cyMemBuffPct":6,"cyDmgPct":120,"cyVulnPct":12,"cyVulnDur":5},{"cost":22,"cd":20,"manaEff":9,"cyMemBuffPct":9,"cyDmgPct":150,"cyVulnPct":16,"cyVulnDur":5},{"cost":22,"cd":18,"manaEff":10,"cyMemBuffPct":12,"cyDmgPct":180,"cyVulnPct":20,"cyVulnDur":6}]},
   {"id":"haiwang","name":"海望","emoji":"🧜","star":3,"element":"emotion","baseAtk":85,"limited":false,"skillName":"海之祝福","skillIcon":"🌊","desc":["被动：我方情感伤害 +6%；主动：海之祝福——全队攻击 +10% 并修复 8% 生命，持续 6 秒","被动：我方情感伤害 +9%；主动：海之祝福——全队攻击 +15% 并修复 10% 生命，持续 7 秒","被动：我方情感伤害 +12%；主动：海之祝福——全队攻击 +20% 并修复 12% 生命，持续 8 秒"],"levels":[{"cost":25,"cd":22,"manaEff":8,"hwEmotionPct":6,"hwAtkPct":10,"hwHealPct":8,"hwDur":6},{"cost":25,"cd":22,"manaEff":9,"hwEmotionPct":9,"hwAtkPct":15,"hwHealPct":10,"hwDur":7},{"cost":25,"cd":20,"manaEff":10,"hwEmotionPct":12,"hwAtkPct":20,"hwHealPct":12,"hwDur":8}]},
@@ -2752,7 +2781,7 @@ function freshSaveData(name){
   return {
     name, created: Date.now(),
     coins: 0, gems: 600, jade: 20, level: 1, exp: 0,
-    heroes: ['detective','archer','alchemist'], // 初始赠送 R 英雄
+    heroes: ['detective','archer','alchemist','ruibao'], // 初始赠送 R 英雄（瑞宝为活动签到兜底：新注册即送角色卡，皮肤需签到/商城获取）
     heroLevels: {}, team: ['detective','archer','alchemist'],
     breaks: {}, wallLv: 1,
     mats: {wood:30, stone:30, iron:6, copper:3, mithril:1, scroll:5, beer:10, wine:3, forget:1, sweep:3, tea:2},
@@ -2789,7 +2818,7 @@ function sanitizeSave(raw){
   const d = raw && typeof raw === 'object' ? Object.assign({}, def, raw) : Object.assign({}, def);
   // 数组/对象字段类型校验，缺失或类型错就补默认值
   const arr = ['heroes','team','treasures','recruitRecords','invitedHistory','wrongBook','mail','teams','qRecent','weapons'];
-  const obj = ['shards','skillLv','heroLv','heroLvExp','heroLvBreak','attrPts','pity','pityUp','mats','pet','cloud','home','mine','workshop','question','heroUse','equip','heroLevels','breaks','codexKill','codexMap','codexFarm','seals','killStat','skins'];
+  const obj = ['shards','skillLv','heroLv','heroLvExp','heroLvBreak','attrPts','pity','pityUp','mats','pet','cloud','home','mine','workshop','question','heroUse','equip','heroLevels','breaks','codexKill','codexMap','codexFarm','seals','killStat','skins','checkin'];
   // 旧档里 skins 曾按数组存过，这里转成对象（{英雄id:true} 表示穿着这套皮肤）
   if(Array.isArray(d.skins)){ const _so={}; d.skins.forEach(function(k){ if(typeof k==='string') _so[k]=true; }); d.skins=_so; }
   arr.forEach(k=>{ if(!Array.isArray(d[k])) d[k] = Array.isArray(def[k])? def[k].slice() : []; });
@@ -2825,13 +2854,13 @@ function fixHeroIds(d){
   };
   if(Array.isArray(d.heroes)){
     const out = [];
-    d.heroes.forEach(id=>{ const x = fix(id); if(!out.includes(x)) out.push(x); });
+    d.heroes.forEach(id=>{ const x = fix(id); if(x && HERO_MAP[x] && !out.includes(x)) out.push(x); });
     d.heroes = out;
   }
   ['team','teamMain2','teamMain3'].forEach(k=>{
-    if(Array.isArray(d[k])) d[k] = [...new Set(d[k].map(fix))].filter(x=>HERO_MAP[x] || true);
+    if(Array.isArray(d[k])) d[k] = [...new Set(d[k].map(fix))].filter(x=>x && HERO_MAP[x]);
   });
-  if(Array.isArray(d.teams)) d.teams = d.teams.map(t=>({ ...t, heroes: Array.isArray(t.heroes)? [...new Set(t.heroes.map(fix))] : [] }));
+  if(Array.isArray(d.teams)) d.teams = d.teams.map(t=>({ ...t, heroes: Array.isArray(t.heroes)? [...new Set(t.heroes.map(fix))].filter(x=>x && HERO_MAP[x]) : [] }));
   if(d.teamMain && !HERO_MAP[d.teamMain]) d.teamMain = fix(d.teamMain);
 }
 function addExp(d, amount){
@@ -3901,6 +3930,7 @@ function accBoot(id){
   writeSaveData(id, D);
   closeModal();
   buildShell(); go('home');
+  setTimeout(openCheckinAuto, 1200);
 }
 /* 登录：有密码就验，没密码先让他设一个 */
 function gateEnter(id){
@@ -4307,6 +4337,194 @@ function grantPack(rw){
   });
   return parts.join(' · ');
 }
+
+/* ================= 每日签到 ================= */
+const CHECKIN_MAKEUP_COST=50;
+const CHECKIN_MONTH_START='2027-01';
+const CHECKIN_MONTHLY_DAYS=21;
+const CHECKIN_MONTHLY_GEM=1000;
+const CHECKIN_MONTHLY_SKIN=null;   // 月度赠送皮肤 key，归属待定；null 则只发点券
+const CHECKIN_DAILY=[
+  {gem:100, tea:1, sweep:2},    // 周日
+  {gem:60,  beer:1, scroll:2},  // 周一（额外啤酒）
+  {gem:40,  wood:60, scroll:2}, // 周二
+  {gem:40,  tea:1, iron:4},     // 周三
+  {gem:50,  sweep:1, scroll:3}, // 周四
+  {gem:60,  cryM:2},             // 周五
+  {gem:80,  scroll:4, cryM:1},  // 周六
+];
+const CHECKIN_EMOJI={gem:'💎',beer:'🍺',wine:'🍾',tea:'🍵',scroll:'📜',sweep:'🎫',wood:'🪵',stone:'🪨',iron:'⛓️',copper:'🟠',mithril:'💠',cryE:'💗',cryR:'🔷',cryM:'🟣',feed:'🥣'};
+const CHECKIN_ACT=[
+  {date:'2026-12-24', kind:'hero', id:'ruibao',       title:'新英雄 · 瑞宝',       sub:'签到即送黑猫看板娘'},
+  {date:'2026-12-25', kind:'skin', id:'ruibao_xmas',  title:'瑞宝皮肤 · 冬夜暖喵', sub:'圣诞换装 · 明日预告'},
+];
+function _ckNum(s){ const p=String(s).split('-').map(Number); return p[0]*372+p[1]*31+p[2]; }
+function _ckMonthNum(mk){ const p=mk.split('-').map(Number); return p[0]*12+p[1]; }
+function _ckToday(){ return new Date(); }
+function _ckKey(dt){ return dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate(); }
+function _ckMonth(dt){ return dt.getFullYear()+'-'+(dt.getMonth()+1); }
+function checkinState(){
+  if(!D.checkin || typeof D.checkin!=='object') D.checkin={};
+  const c=D.checkin;
+  if(!c.days || typeof c.days!=='object') c.days={};
+  if(!c.act || typeof c.act!=='object') c.act={};
+  const mk=_ckMonth(_ckToday());
+  if(c.month!==mk){ c.month=mk; c.monthDays=0; c.monthClaimed=false; }
+  return c;
+}
+function checkinMonthActive(){ return _ckMonthNum(_ckMonth(_ckToday())) >= _ckMonthNum(CHECKIN_MONTH_START); }
+function ckTodayKey(){ return _ckKey(_ckToday()); }
+function ckSignedToday(){ return !!checkinState().days[ckTodayKey()]; }
+function ckActStatus(a){
+  const t=_ckNum(ckTodayKey());
+  if(_ckNum(a.date)<t) return 'past';
+  if(_ckNum(a.date)===t) return 'today';
+  return 'future';
+}
+function ckPackIcons(rw){
+  return Object.keys(rw||{}).filter(k=>rw[k]).map(k=>{
+    const it=ITEM_BY_KEY[k]; const ic=CHECKIN_EMOJI[k]||(it&&it.emoji)||'🎁';
+    return `<span class="ck-chip">${ic} ${(it&&it.name)||k}×${rw[k]}</span>`;
+  }).join('');
+}
+function ckActHead(a){
+  if(a.kind==='hero'){ const h=HERO_MAP[a.id]; return `<img src="${heroArtSrc(h)||''}">`; }
+  const sk=SKIN[a.id]; return `<img src="${ART[sk.art]||''}">`;
+}
+function refreshHomeSilent(){ try{ if(typeof NAV_CURRENT!=='undefined' && NAV_CURRENT==='home' && typeof PAGES!=='undefined' && PAGES.home) PAGES.home(); }catch(e){} }
+function openCheckin(){
+  refreshHomeSilent();
+  const c=checkinState();
+  const now=_ckToday(); const y=now.getFullYear(), m=now.getMonth();
+  const daysIn=new Date(y,m+1,0).getDate();
+  const firstDow=(new Date(y,m,1).getDay()+6)%7;
+  const tk=ckTodayKey();
+  const todayRw=CHECKIN_DAILY[now.getDay()]||CHECKIN_DAILY[0];
+  const actCards=CHECKIN_ACT.map((a,i)=>{
+    const st=ckActStatus(a); const claimed=!!c.act[a.date];
+    let btn='';
+    if(st==='today' && !claimed) btn=`<button class="btn orange sm" data-ckact="${i}">领取</button>`;
+    else if(claimed) btn=`<span class="ck-done">✓ 已领取</span>`;
+    else if(st==='future') btn=`<span class="ck-lock">🔒 未开放</span>`;
+    else btn=`<span class="ck-lock">已结束</span>`;
+    return `<div class="ck-act ${st}">${ckActHead(a)}<div class="ck-act-body"><b>${a.title}</b><span>${a.sub}</span></div><div class="ck-act-btn">${btn}</div></div>`;
+  }).join('');
+  let cells='';
+  for(let i=0;i<firstDow;i++) cells+='<div class="ck-cell off"></div>';
+  const nd=new Date(); nd.setHours(0,0,0,0);
+  for(let d=1;d<=daysIn;d++){
+    const dt=new Date(y,m,d); dt.setHours(0,0,0,0);
+    const key=_ckKey(dt); const signed=!!c.days[key];
+    const isToday=key===tk; const future=dt>nd; const past=dt<nd;
+    const dow=dt.getDay();
+    let cls='ck-cell'; if(signed)cls+=' got'; if(isToday)cls+=' today'; if(future)cls+=' fut';
+    let inner=`<span class="ck-dn">${d}</span>`;
+    if(dow===1) inner+='<span class="ck-beer">🍺</span>';
+    if(!signed && past) inner+=`<span class="ck-makeup">补签 ${CHECKIN_MAKEUP_COST}💎</span>`;
+    else if(signed) inner+='<span class="ck-ok">✓</span>';
+    cells+=`<div class="${cls}" ${(!signed&&past)?`data-ckmakeup="${key}"`:''}>${inner}</div>`;
+  }
+  const monthOn=checkinMonthActive();
+  const md=c.monthDays||0; const canMonthly=monthOn && md>=CHECKIN_MONTHLY_DAYS && !c.monthClaimed;
+  const monthlySkinNote=CHECKIN_MONTHLY_SKIN&&SKIN[CHECKIN_MONTHLY_SKIN]?(' + '+SKIN[CHECKIN_MONTHLY_SKIN].name):'';
+  modal(`
+  <h2>🎁 每日签到</h2>
+  <div class="ck-month">本月已签 <b>${monthOn?md:'—'}</b>/${CHECKIN_MONTHLY_DAYS} 天 ${monthOn?'':'（月度奖励下月起统计）'}</div>
+  <div class="ck-acts">${actCards}</div>
+  <div class="ck-week">${['一','二','三','四','五','六','日'].map(x=>`<span>${x}</span>`).join('')}</div>
+  <div class="ck-grid">${cells}</div>
+  <div class="ck-today">今日奖励：${ckPackIcons(todayRw)}</div>
+  <div class="row mt12">
+    ${ckSignedToday()
+      ? '<button class="btn secondary" style="width:100%" disabled>今日已签到</button>'
+      : `<button class="btn orange" style="width:100%" id="ckTodayBtn">签到领取</button>`}
+  </div>
+  <div class="ck-monthly">
+    <div class="ck-monthly-info"><b>📦 月度累计奖励</b><span>${monthOn?`${Math.min(md,CHECKIN_MONTHLY_DAYS)}/${CHECKIN_MONTHLY_DAYS}`:'未开启'}</span></div>
+    <div class="small" style="color:#8b8069">累计签到 ${CHECKIN_MONTHLY_DAYS} 天：${CHECKIN_MONTHLY_GEM} 点券${monthlySkinNote||'（赠送皮肤待定）'}</div>
+    <div class="row mt8">${canMonthly?`<button class="btn orange sm" id="ckMonthlyBtn">领取月度奖励</button>`:`<button class="btn secondary sm" disabled>${c.monthClaimed?'已领取':'未达标'}</button>`}</div>
+  </div>
+  <div class="row mt12"><button class="btn ghost" style="width:100%" onclick="closeModal()">关闭</button></div>`);
+  const tb=document.getElementById('ckTodayBtn'); if(tb) tb.onclick=doCheckinToday;
+  const mb=document.getElementById('ckMonthlyBtn'); if(mb) mb.onclick=claimMonthly;
+  document.querySelectorAll('[data-ckact]').forEach(b=>b.onclick=()=>claimAct(+b.dataset.ckact));
+  document.querySelectorAll('[data-ckmakeup]').forEach(b=>b.onclick=()=>makeupCheckin(b.dataset.ckmakeup));
+}
+function doCheckinToday(){
+  const c=checkinState(), tk=ckTodayKey();
+  if(c.days[tk]){ toast('今天已经签到过啦'); return; }
+  const now=_ckToday(); const rw=CHECKIN_DAILY[now.getDay()]||CHECKIN_DAILY[0];
+  const txt=grantPack(rw);
+  c.days[tk]='normal';
+  if(checkinMonthActive()) c.monthDays=(c.monthDays||0)+1;
+  writeSaveData(currentSaveId(),D); renderRes();
+  toast(`签到成功：${txt}`);
+  openCheckin();
+}
+function makeupCheckin(key){
+  const c=checkinState();
+  if(c.days[key]){ return; }
+  const pa=key.split('-').map(Number); const dt=new Date(pa[0],pa[1]-1,pa[2]); dt.setHours(0,0,0,0);
+  const nd=new Date(); nd.setHours(0,0,0,0);
+  if(dt>=nd){ toast('还没到这一天，不能补签'); return; }
+  if(_ckMonth(dt)!==_ckMonth(nd)){ toast('只能补签本月遗漏的日期'); return; }
+  if(D.gems<CHECKIN_MAKEUP_COST){ toast('点券不足，无法补签'); return; }
+  D.gems-=CHECKIN_MAKEUP_COST;
+  const rw=CHECKIN_DAILY[dt.getDay()]||CHECKIN_DAILY[0];
+  const txt=grantPack(rw);
+  c.days[key]='makeup';
+  if(checkinMonthActive()) c.monthDays=(c.monthDays||0)+1;
+  writeSaveData(currentSaveId(),D); renderRes();
+  toast(`补签成功：${txt}`);
+  openCheckin();
+}
+function claimAct(i){
+  const c=checkinState(); const a=CHECKIN_ACT[i]; if(!a) return;
+  if(ckActStatus(a)!=='today'){ toast('当前不是活动领取日'); return; }
+  if(c.act[a.date]){ toast('这份活动奖励已领取'); return; }
+  if(a.kind==='hero'){
+    const dup=D.heroes.includes(a.id);
+    if(dup){ shardAdd(a.id,12,D); } else { D.heroes.push(a.id); }
+    c.act[a.date]=true;
+    writeSaveData(currentSaveId(),D); renderRes();
+    const h=HERO_MAP[a.id];
+    const res=[dup?{kind:'dupe',heroId:a.id,text:`重复英雄 ${h.name}，转碎片`}:{kind:'hero',heroId:a.id,text:`新英雄：${h.name}`}];
+    openCheckin();
+    showGacha(res);
+    return;
+  }
+  if(a.kind==='skin'){
+    skinOwnMap().hero[a.id]=1; c.act[a.date]=true;
+    writeSaveData(currentSaveId(),D); renderRes();
+    toast(`已领取皮肤「${SKIN[a.id].name}」，可在衣橱换上`);
+    openCheckin();
+  }
+}
+function claimMonthly(){
+  const c=checkinState();
+  if(!checkinMonthActive()){ toast('月度累计奖励下月起统计'); return; }
+  if((c.monthDays||0)<CHECKIN_MONTHLY_DAYS){ toast(`还差 ${CHECKIN_MONTHLY_DAYS-(c.monthDays||0)} 天`); return; }
+  if(c.monthClaimed){ toast('本月月度奖励已领取'); return; }
+  const txt=grantPack({gem:CHECKIN_MONTHLY_GEM});
+  let extra='';
+  if(CHECKIN_MONTHLY_SKIN && SKIN[CHECKIN_MONTHLY_SKIN]){ skinOwnMap().hero[CHECKIN_MONTHLY_SKIN]=1; extra=' · '+SKIN[CHECKIN_MONTHLY_SKIN].name; }
+  c.monthClaimed=true;
+  writeSaveData(currentSaveId(),D); renderRes();
+  toast(`月度奖励：${txt}${extra}`);
+  openCheckin();
+}
+function openCheckinAuto(){
+  if(!D) return;
+  if(document.getElementById('guideLayer')){ setTimeout(openCheckinAuto,600); return; }
+  if(!ckSignedToday()) openCheckin();
+}
+function checkinTileSub(){
+  const c=checkinState();
+  if(!c.days[ckTodayKey()]) return '今日可签到 · 领材料道具';
+  const md=c.monthDays||0;
+  return md>=CHECKIN_MONTHLY_DAYS?'月度奖励可领':`本月已签 ${md}/${CHECKIN_MONTHLY_DAYS}`;
+}
+
 function rwText(rw){
   return Object.keys(rw || {}).filter(k=>rw[k]).map(k=>`${(ITEM_BY_KEY[k] || {}).name || (k === 'gem' ? '点券' : k)}×${rw[k]}`).join(' · ');
 }
@@ -5685,6 +5903,7 @@ PAGES.home = function(){
   const tiles = [
     ['logi','🧰','后勤整备', (()=>{ try{ const t=teamsInit(); const n=(t[D.teamMain||0].team||[]).length; return `编队 ${n} 人 · 城墙 Lv.${D.wallLv||1} · 背包道具`; }catch(e){ return '编队 · 防御工事 · 背包'; } })(),'purple'],
     ['quests','📋','任务与邮件', (()=>{ const n=(typeof taskTotalClaimable==='function'?taskTotalClaimable():0)+(typeof mailPending==='function'?mailPending():0); return n? `有 ${n} 份奖励可领` : '新手任务 · 每日 · 活动 · 班级邮件'; })(),'purple'],
+    ['checkin','🎁','每日签到', checkinTileSub(), 'orange'],
     ['hs','🌾','家园', (()=>{ try{ const n=hsReadyCount(); return `🪙 ${hsCoin()} · ${n? n+' 块地可摘':'可在长'}`; }catch(e){ return '开新田 · 耕种 · 牧场'; } })(),'green'],
     ['shop','🛒','王城商城',`啤酒 ${matHave('beer')} · 红酒 ${matHave('wine')}`,'orange'],
     ['codex','🗂️','图鉴收藏',`英雄 ${D.heroes.length} · 宝物 ${gotT} · 区域 ${MAPS.length}`,'blue'],
@@ -5717,7 +5936,7 @@ PAGES.home = function(){
   </div>
   ${petCardHtml()}
   <p class="home-foot">答对续火力 · 答错熄火扣金币 ·<button class="footlink" data-go="guide">📖 攻略</button> · <button class="footlink" id="openGuide">❓ 新手引导</button></p>`;
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ if(b.dataset.go==='checkin'){ openCheckin(); return; } go(b.dataset.go); });
   const og = document.getElementById('openGuide');
   if(og) og.onclick = ()=>showGuide();
   bindPet();
@@ -6328,18 +6547,18 @@ const _shopRender = function(){
           : `<button class="btn orange sm" data-buyskin="${sk.id}" ${D.gems<price?'disabled':''}>${D.gems<price?'点券不足':'购买'}</button>`}
       </div>`;
     }).join('');
-    const heroCards = Object.keys(SKIN).map(hid=>{
-      const sk = SKIN[hid], h = HERO_MAP[hid], own = !!tm.hero[hid];
-      const on = !!(D.skins && D.skins[hid]);
-      const price = HERO_SKIN_PRICE[hid]||1500;
+    const heroCards = Object.keys(SKIN).filter(key=>SKIN[key].shop!==false).map(key=>{
+      const sk = SKIN[key], h = HERO_MAP[sk.owner], own = !!skinOwnMap().hero[key];
+      const on = wornSkinKey(sk.owner)===key;
+      const price = HERO_SKIN_PRICE[key]||1500;
       return `<div class="skcard ${own?'own':''}">
         <img src="${ART[sk.art]||''}" alt="${sk.name}">
         <b>${h?h.name:'—'} · ${sk.name}</b>
         <div class="skbuff">该英雄攻击 +2%</div>
         <div class="skprice">${own?(on?'穿着中':'已拥有'):price+' 点券'}</div>
         ${own
-          ? `<button class="btn ${on?'ghost':'orange'} sm" data-wearskin="${hid}" ${on?'disabled':''}>${on?'使用中':'穿上'}</button>`
-          : `<button class="btn orange sm" data-buyskinhero="${hid}" ${D.gems<price?'disabled':''}>${D.gems<price?'点券不足':'购买'}</button>`}
+          ? `<button class="btn ${on?'ghost':'orange'} sm" data-wearskin="${key}" ${on?'disabled':''}>${on?'使用中':'穿上'}</button>`
+          : `<button class="btn orange sm" data-buyskinhero="${key}" ${D.gems<price?'disabled':''}>${D.gems<price?'点券不足':'购买'}</button>`}
       </div>`;
     }).join('');
     document.getElementById('page_shop').innerHTML = tabBar + `
@@ -6359,11 +6578,11 @@ const _shopRender = function(){
       PAGES.shop();
     });
     document.querySelectorAll('[data-buyskinhero]').forEach(b=>b.onclick=()=>{
-      const hid = b.dataset.buyskinhero, price = HERO_SKIN_PRICE[hid]||1500;
+      const key = b.dataset.buyskinhero, price = HERO_SKIN_PRICE[key]||1500;
       if(D.gems < price){ toast('点券不足'); return; }
-      D.gems -= price; skinOwnMap().hero[hid] = 1;
+      D.gems -= price; skinOwnMap().hero[key] = 1;
       writeSaveData(currentSaveId(), D); renderRes();
-      toast(`已解锁「${SKIN[hid].name}」`);
+      toast(`已解锁「${SKIN[key].name}」`);
       PAGES.shop();
     });
     document.querySelectorAll('[data-tskinall]').forEach(b=>b.onclick=()=>{
@@ -6371,11 +6590,12 @@ const _shopRender = function(){
       PAGES.shop();
     });
     document.querySelectorAll('[data-wearskin]').forEach(b=>b.onclick=()=>{
-      const hid = b.dataset.wearskin;
+      const key = b.dataset.wearskin, owner = SKIN[key].owner;
       D.skins = D.skins || {};
-      D.skins[hid] = !D.skins[hid];
+      const cur = wornSkinKey(owner);
+      D.skins[owner] = (cur===key) ? false : key;
       writeSaveData(currentSaveId(), D);
-      toast(D.skins[hid] ? '已穿上皮肤' : '已换回默认外观');
+      toast(D.skins[owner] ? `已穿上「${SKIN[key].name}」` : '已换回默认外观');
       PAGES.shop();
     });
     return;
@@ -6836,23 +7056,27 @@ function renderHeroDetail(id){
   </div>`;
 
   // 英雄衣橱：卡片式切换外观
-  const skDef = SKIN[id];
-  const skinOn = !!(D.skins && D.skins[id]);
-  const skinOwn = skDef ? (skinOn || (typeof heroSkinOwned==='function' && heroSkinOwned(id))) : false;
+  const items = skinItemsOf(id);
+  const worn = wornSkinKey(id);
+  const skinOn = !!worn;
+  const ownedCount = items.filter(it=>!!skinOwnMap().hero[it.key]).length;
   const cardSkin = `<div class="upcard hd-wardrobe">
-    <div class="uptitle">英雄衣橱 <span class="upstage">${skDef?`${skinOwn?2:1}/2 套`:'只有默认外观'}</span></div>
-    <div class="upsub">${skDef?'点下面的卡片换外观，立绘、头像和战斗里会一起变':`${h.name} 目前只有一套默认外观，以后上架新皮肤会出现在这里`}</div>
+    <div class="uptitle">英雄衣橱 <span class="upstage">${items.length?`${ownedCount}/${items.length} 套`:'只有默认外观'}</span></div>
+    <div class="upsub">${items.length?'点下面的卡片换外观，立绘、头像和战斗里会一起变':`${h.name} 目前只有一套默认外观，以后上架新皮肤会出现在这里`}</div>
     <div class="wr-grid">
       <button class="wr-cell${skinOn?'':' on'}" data-skin="">
         <div class="wr-pic"><img src="${ART[id]||''}" alt="默认外观">${skinOn?'':'<span class="wr-badge">穿着中</span>'}</div>
         <div class="wr-nm">默认外观</div>
       </button>
-      ${skDef?`<button class="wr-cell${skinOn?' on':''}${skinOwn?'':' lock'}" data-skin="${skDef.art}">
-        <div class="wr-pic"><img src="${ART[skDef.art]||ART_THUMB[skDef.art]||''}" alt="${skDef.name}">${skinOn?'<span class="wr-badge">穿着中</span>':(skinOwn?'':'<span class="wr-badge">未解锁</span>')}</div>
-        <div class="wr-nm">${skDef.name}</div>
-      </button>`:''}
+      ${items.map(it=>{
+        const own = !!skinOwnMap().hero[it.key], on = worn===it.key;
+        return `<button class="wr-cell${on?' on':''}${own?'':' lock'}" data-skin="${it.key}">
+        <div class="wr-pic"><img src="${ART[it.art]||ART_THUMB[it.art]||''}" alt="${it.name}">${on?'<span class="wr-badge">穿着中</span>':(own?'':'<span class="wr-badge">未解锁</span>')}</div>
+        <div class="wr-nm">${it.name}</div>
+      </button>`;
+      }).join('')}
     </div>
-    <div class="wr-tip">${skDef ? (skinOwn ? '皮肤只改外观，穿着时攻击 +2%，就这一点加成，不影响平衡' : '这套还没解锁 · 去「王城商城 → 皮肤」买') : '以后上架新外观，抽到就会出现在这里'}</div>
+    <div class="wr-tip">${items.length ? (ownedCount ? '皮肤只改外观，穿着时攻击 +2%，就这一点加成，不影响平衡' : '这套还没解锁 · 去「王城商城 → 皮肤」买') : '以后上架新外观，抽到就会出现在这里'}</div>
   </div>`;
 
   const cardLevel = `<div class="upcard">
@@ -6964,8 +7188,7 @@ function renderHeroDetail(id){
   on(`[data-sv="${id}"]`, ()=>{ playSkillVideo(id); });
   pg&&pg.querySelectorAll('[data-skin]').forEach(cell=>cell.onclick=()=>{
     const key = cell.getAttribute('data-skin') || '';
-    const cur = !!(D.skins && D.skins[id]);
-    const sk = SKIN[id];
+    const cur = wornSkinKey(id);
     if(!key){
       if(!cur){ toast('现在就是默认外观'); return; }
       D.skins[id] = false;
@@ -6973,10 +7196,10 @@ function renderHeroDetail(id){
       toast(`${h.name} 换回默认外观`);
       renderHeroDetail(id); return;
     }
-    if(cur){ toast(`已经穿着「${sk?sk.name:'这套'}」了`); return; }
-    if(!sk){ return; }
-    if(typeof heroSkinOwned==='function' && !heroSkinOwned(id)){ toast('这套皮肤还没解锁，去「王城商城 → 皮肤」买'); return; }
-    D.skins = D.skins || {}; D.skins[id] = true;
+    const sk = SKIN[key]; if(!sk) return;
+    if(cur===key){ toast(`已经穿着「${sk.name}」了`); return; }
+    if(!skinOwnMap().hero[key]){ toast('这套皮肤还没解锁，去「王城商城 → 皮肤」买'); return; }
+    D.skins = D.skins || {}; D.skins[id] = key;
     writeSaveData(currentSaveId(), D);
     toast(`${h.name} 换上了「${sk.name}」`);
     renderHeroDetail(id);
@@ -7047,8 +7270,15 @@ window.hasSkillVideo = function(id){ return svHas(id); };
 function svIsHttp(){
   try{ return location.protocol==='http:' || location.protocol==='https:'; }catch(e){ return false; }
 }
+function svResolve(id){
+  var sk='';
+  try{ sk = wornSkinKey(id) || ''; }catch(e){ sk=''; }
+  return { skin: sk, hero: id, skinSrc: sk ? ('skin_'+sk) : '' };
+}
 function svDataSrc(id){
   if(!ensureVidPack()) return '';
+  var r = svResolve(id);
+  if(r.skinSrc && window.VID && window.VID[r.skinSrc]) return window.VID[r.skinSrc];
   return (window.VID && window.VID[id]) || '';
 }
 function svHas(id){
@@ -7173,13 +7403,12 @@ function playSkillVideo(id, opts){
     if(mode==='detail'){ mask.classList.add('ended'); mask.classList.remove('playing'); }
     else setTimeout(finish, 240);
   });
-  var fbTried = false;
+  var r = svResolve(id);
+  var fbStage = 0; // 0 皮肤url 1 本体url 2 base64
+  function svRetryPlay(){ try{ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }
   v.addEventListener('error', ()=>{
-    if(!fbTried){
-      fbTried = true;
-      var d = dataOf();
-      if(d){ v.src = d; try{ var pr2=v.play(); if(pr2&&pr2.catch) pr2.catch(function(){}); }catch(e){} return; }
-    }
+    if(fbStage===0 && r.skinSrc){ fbStage=1; v.src='videos/'+r.hero+'.mp4'; svRetryPlay(); return; }
+    if(fbStage<=1){ var d=dataOf(); if(d){ fbStage=2; v.src=d; svRetryPlay(); return; } }
     var ld = mask.querySelector('.svLoad');
     if(ld){ ld.textContent = '视频加载失败'; ld.style.display = 'flex'; }
     setTimeout(finish, 900);
@@ -7190,7 +7419,7 @@ function playSkillVideo(id, opts){
     if(mask.classList.contains('ended')){ try{ v.currentTime=0; v.play(); }catch(e){} mask.classList.remove('ended'); svNext=1.2; svEnded=false; return; }
     if(v.paused){ try{ v.play(); }catch(e){} } else { try{ v.pause(); }catch(e){} }
   };
-  v.src = useUrl ? ('videos/' + id + '.mp4') : dataOf();
+  v.src = useUrl ? (r.skinSrc ? ('videos/'+r.skinSrc+'.mp4') : ('videos/'+r.hero+'.mp4')) : dataOf();
   svBoot();
   function svBoot(){
     var pr = null;
@@ -7248,8 +7477,14 @@ window.showHeroModal = showHeroModal;
 
 function toggleSkin(id){
   D.skins = D.skins || {};
-  if(!D.skins[id] && typeof heroSkinOwned==='function' && !heroSkinOwned(id)){ toast('这套皮肤还没解锁，去「王城商城 → 皮肤」买'); return; }
-  D.skins[id] = !D.skins[id];
+  const cur = wornSkinKey(id);
+  if(cur){ D.skins[id] = false; }
+  else{
+    const it = skinItemsOf(id)[0];
+    if(!it) return;
+    if(!skinOwnMap().hero[it.key]){ toast('这套皮肤还没解锁，去「王城商城 → 皮肤」买'); return; }
+    D.skins[id] = it.key;
+  }
   writeSaveData(currentSaveId(), D);
   if(HERO_DETAIL_ID===id) renderHeroDetail(id); else PAGES.heroes();
 }
@@ -7801,7 +8036,7 @@ const AV_ART = {
   liangtian:'@@A317@@',
   relic:'@@A318@@',   luban:'@@A764@@',   lumiere:'@@A408@@',   palasha:'@@A409@@',   michael:'@@A410@@',   hypatia:'@@A411@@',   nightwake:'@@A412@@',   hengji:'@@A413@@',   dagululu:'@@A414@@',   xingdou:'@@A415@@',   qingdeng:'@@A416@@',   feixian:'@@A417@@',   baihe:'@@A418@@',   zuchongzhi:'@@A419@@',   shuangsheng:'@@A420@@',   jiepai:'@@A421@@',   layi:'@@A422@@',   tiexiu:'@@A423@@',   caomengshi:'@@A424@@',   icarus:'@@A425@@',   pascal:'@@A426@@',   turing:'@@A427@@',   tuoyinjia:'@@A428@@',   yaolishi:'@@A429@@',   galileo:'@@A430@@',   zhushike:'@@A748@@',   mo:'@@A432@@',   muheng:'@@A433@@',   chuipaoren:'@@A434@@',   jianyingren:'@@A435@@',   kezishi:'@@A749@@',   moyaoshi:'@@A437@@',   penjingshi:'@@A438@@',   tingzhuzhe:'@@A439@@',   xiaocaifeng:'@@A440@@',   xiubujiang:'@@A441@@',   huoqishi:'@@A442@@',   zhongbiaojiang:'@@A443@@',   lingpaoyuan:'@@A444@@',   zhushenjiang:'@@A445@@',   dengyuzhe:'@@A446@@',   biluzhe:'@@A447@@',
   longjun:'@@A812@@',jiutail:'@@A813@@',leiming:'@@A814@@',canglong:'@@A815@@',weixiu:'@@A816@@',cuifeng:'@@A817@@',zhiyu:'@@A818@@',
-  medusa:'@@A833@@',libai:'@@A834@@',huayin:'@@A835@@',starknight:'@@A836@@',magicalgirl:'@@A837@@',satan:'@@A838@@',fallen:'@@A839@@',qinglong:'@@A840@@',cybergirl:'@@A841@@',haiwang:'@@A842@@',chixiao:'@@A843@@',alice:'@@A844@@',kyogenshi:'@@A845@@',binder:'@@A846@@'
+  medusa:'@@A833@@',libai:'@@A834@@',huayin:'@@A835@@',starknight:'@@A836@@',magicalgirl:'@@A837@@',satan:'@@A838@@',qinglong:'@@A840@@',cybergirl:'@@A841@@',haiwang:'@@A842@@',chixiao:'@@A843@@',alice:'@@A844@@',kyogenshi:'@@A845@@',binder:'@@A846@@'
 };
 const CD_ART = {
   detective:'@@A270@@',
@@ -7864,9 +8099,9 @@ const CD_ART = {
   cd_col20:'@@A364@@',
   cd_tre10:'@@A365@@',   luban:'@@A448@@',   lumiere:'@@A449@@',   palasha:'@@A450@@',   michael:'@@A695@@',   hypatia:'@@A452@@',   nightwake:'@@A697@@',   hengji:'@@A454@@',   dagululu:'@@A693@@',   xingdou:'@@A701@@',   qingdeng:'@@A699@@',   feixian:'@@A694@@',   baihe:'@@A691@@',   zuchongzhi:'@@A460@@',   shuangsheng:'@@A461@@',   jiepai:'@@A462@@',   layi:'@@A463@@',   tiexiu:'@@A464@@',   caomengshi:'@@A465@@',   icarus:'@@A466@@',   pascal:'@@A467@@',   turing:'@@A468@@',   tuoyinjia:'@@A469@@',   yaolishi:'@@A470@@',   galileo:'@@A471@@',   zhushike:'@@A472@@',   mo:'@@A473@@',   muheng:'@@A696@@',   chuipaoren:'@@A475@@',   jianyingren:'@@A476@@',   kezishi:'@@A477@@',   moyaoshi:'@@A478@@',   penjingshi:'@@A479@@',   tingzhuzhe:'@@A480@@',   xiaocaifeng:'@@A481@@',   xiubujiang:'@@A482@@',   huoqishi:'@@A483@@',   zhongbiaojiang:'@@A484@@',   lingpaoyuan:'@@A485@@',   zhushenjiang:'@@A486@@',   dengyuzhe:'@@A487@@',   biluzhe:'@@A488@@',
   longjun:'@@A819@@',jiutail:'@@A820@@',leiming:'@@A821@@',canglong:'@@A822@@',weixiu:'@@A823@@',cuifeng:'@@A824@@',zhiyu:'@@A825@@',
-  medusa:'@@A847@@',libai:'@@A848@@',huayin:'@@A849@@',starknight:'@@A850@@',magicalgirl:'@@A851@@',satan:'@@A852@@',fallen:'@@A853@@',qinglong:'@@A854@@',cybergirl:'@@A855@@',haiwang:'@@A856@@',chixiao:'@@A857@@',alice:'@@A858@@',kyogenshi:'@@A859@@',binder:'@@A860@@',ruibao:'@@A861@@'
+  medusa:'@@A847@@',libai:'@@A848@@',huayin:'@@A849@@',starknight:'@@A850@@',magicalgirl:'@@A851@@',satan:'@@A852@@',qinglong:'@@A854@@',cybergirl:'@@A855@@',haiwang:'@@A856@@',chixiao:'@@A857@@',alice:'@@A858@@',kyogenshi:'@@A859@@',binder:'@@A860@@',ruibao:'@@A861@@'
 };
-const CD_THUMB = {  alchemist:'@@A582@@', archer:'@@A583@@', archimedes:'@@A584@@', ash:'@@A585@@', baihe:'@@A702@@', bamboo:'@@A587@@', bell:'@@A703@@', bellona:'@@A589@@', biluzhe:'@@A590@@', bomber:'@@A591@@', bulwark:'@@A592@@', caomengshi:'@@A593@@', cd_col20:'@@A594@@', cd_default:'@@A595@@', cd_grp_a:'@@A596@@', cd_grp_b:'@@A597@@', cd_l10:'@@A598@@', cd_l15:'@@A599@@', cd_l20:'@@A600@@', cd_l5:'@@A601@@', cd_task:'@@A602@@', cd_tre10:'@@A603@@', chuipaoren:'@@A604@@', cowboy:'@@A605@@', dagululu:'@@A704@@', dengyuzhe:'@@A607@@', detective:'@@A608@@', diangong:'@@A609@@', dracula:'@@A610@@', dragon:'@@A611@@', ecko:'@@A612@@', fairy:'@@A613@@', falconer:'@@A614@@', feixian:'@@A705@@', fengine:'@@A616@@', galileo:'@@A617@@', genie:'@@A618@@', guanxing:'@@A619@@', heiran:'@@A620@@', hengji:'@@A621@@', huoqishi:'@@A622@@', hypatia:'@@A623@@', icarus:'@@A624@@', inquisitor:'@@A625@@', jianyingren:'@@A626@@', jiepai:'@@A627@@', kezishi:'@@A628@@', king:'@@A629@@', layi:'@@A630@@', liangtian:'@@A631@@', lingpaoyuan:'@@A632@@', luban:'@@A633@@', lumiere:'@@A634@@', magician:'@@A635@@', mecha:'@@A636@@', mermaid:'@@A637@@', meteor:'@@A638@@', michael:'@@A706@@', missionary:'@@A640@@', mo:'@@A641@@', moyaoshi:'@@A642@@', muheng:'@@A707@@', mystic:'@@A644@@', navigator:'@@A645@@', nightwake:'@@A708@@', palasha:'@@A647@@', pascal:'@@A648@@', penjingshi:'@@A649@@', pile:'@@A650@@', poseidon:'@@A651@@', qin:'@@A709@@', qingdeng:'@@A710@@', ranger:'@@A654@@', raphael:'@@A655@@', relic:'@@A656@@', scorching:'@@A657@@', shenghen:'@@A658@@', shiyiren:'@@A659@@', shopkeeper:'@@A660@@', shuangsheng:'@@A661@@', suiren:'@@A662@@', swordsman:'@@A663@@', tiexiu:'@@A664@@', tingzhuzhe:'@@A665@@', tuoyinjia:'@@A666@@', turing:'@@A667@@', unicorn:'@@A668@@', wan:'@@A669@@', windwhisperer:'@@A711@@', xiaocaifeng:'@@A671@@', xingdou:'@@A712@@', xiubujiang:'@@A673@@', xuenv:'@@A674@@', yaolishi:'@@A675@@', zhezhi:'@@A676@@', zhongbiaojiang:'@@A677@@', zhupaoshi:'@@A678@@', zhushenjiang:'@@A679@@', zhushike:'@@A680@@', zuchongzhi:'@@A681@@', longjun:'@@A826@@',jiutail:'@@A827@@',leiming:'@@A828@@',canglong:'@@A829@@',weixiu:'@@A830@@',cuifeng:'@@A831@@',zhiyu:'@@A832@@', medusa:'@@A862@@',libai:'@@A863@@',huayin:'@@A864@@',starknight:'@@A865@@',magicalgirl:'@@A866@@',satan:'@@A867@@',fallen:'@@A868@@',qinglong:'@@A869@@',cybergirl:'@@A870@@',haiwang:'@@A871@@',chixiao:'@@A872@@',alice:'@@A873@@',kyogenshi:'@@A874@@',binder:'@@A875@@',ruibao:'@@A876@@'  };
+const CD_THUMB = {  alchemist:'@@A582@@', archer:'@@A583@@', archimedes:'@@A584@@', ash:'@@A585@@', baihe:'@@A702@@', bamboo:'@@A587@@', bell:'@@A703@@', bellona:'@@A589@@', biluzhe:'@@A590@@', bomber:'@@A591@@', bulwark:'@@A592@@', caomengshi:'@@A593@@', cd_col20:'@@A594@@', cd_default:'@@A595@@', cd_grp_a:'@@A596@@', cd_grp_b:'@@A597@@', cd_l10:'@@A598@@', cd_l15:'@@A599@@', cd_l20:'@@A600@@', cd_l5:'@@A601@@', cd_task:'@@A602@@', cd_tre10:'@@A603@@', chuipaoren:'@@A604@@', cowboy:'@@A605@@', dagululu:'@@A704@@', dengyuzhe:'@@A607@@', detective:'@@A608@@', diangong:'@@A609@@', dracula:'@@A610@@', dragon:'@@A611@@', ecko:'@@A612@@', fairy:'@@A613@@', falconer:'@@A614@@', feixian:'@@A705@@', fengine:'@@A616@@', galileo:'@@A617@@', genie:'@@A618@@', guanxing:'@@A619@@', heiran:'@@A620@@', hengji:'@@A621@@', huoqishi:'@@A622@@', hypatia:'@@A623@@', icarus:'@@A624@@', inquisitor:'@@A625@@', jianyingren:'@@A626@@', jiepai:'@@A627@@', kezishi:'@@A628@@', king:'@@A629@@', layi:'@@A630@@', liangtian:'@@A631@@', lingpaoyuan:'@@A632@@', luban:'@@A633@@', lumiere:'@@A634@@', magician:'@@A635@@', mecha:'@@A636@@', mermaid:'@@A637@@', meteor:'@@A638@@', michael:'@@A706@@', missionary:'@@A640@@', mo:'@@A641@@', moyaoshi:'@@A642@@', muheng:'@@A707@@', mystic:'@@A644@@', navigator:'@@A645@@', nightwake:'@@A708@@', palasha:'@@A647@@', pascal:'@@A648@@', penjingshi:'@@A649@@', pile:'@@A650@@', poseidon:'@@A651@@', qin:'@@A709@@', qingdeng:'@@A710@@', ranger:'@@A654@@', raphael:'@@A655@@', relic:'@@A656@@', scorching:'@@A657@@', shenghen:'@@A658@@', shiyiren:'@@A659@@', shopkeeper:'@@A660@@', shuangsheng:'@@A661@@', suiren:'@@A662@@', swordsman:'@@A663@@', tiexiu:'@@A664@@', tingzhuzhe:'@@A665@@', tuoyinjia:'@@A666@@', turing:'@@A667@@', unicorn:'@@A668@@', wan:'@@A669@@', windwhisperer:'@@A711@@', xiaocaifeng:'@@A671@@', xingdou:'@@A712@@', xiubujiang:'@@A673@@', xuenv:'@@A674@@', yaolishi:'@@A675@@', zhezhi:'@@A676@@', zhongbiaojiang:'@@A677@@', zhupaoshi:'@@A678@@', zhushenjiang:'@@A679@@', zhushike:'@@A680@@', zuchongzhi:'@@A681@@', longjun:'@@A826@@',jiutail:'@@A827@@',leiming:'@@A828@@',canglong:'@@A829@@',weixiu:'@@A830@@',cuifeng:'@@A831@@',zhiyu:'@@A832@@', medusa:'@@A862@@',libai:'@@A863@@',huayin:'@@A864@@',starknight:'@@A865@@',magicalgirl:'@@A866@@',satan:'@@A867@@',qinglong:'@@A869@@',cybergirl:'@@A870@@',haiwang:'@@A871@@',chixiao:'@@A872@@',alice:'@@A873@@',kyogenshi:'@@A874@@',binder:'@@A875@@',ruibao:'@@A876@@'  };
 const AV_SYS = [
   {k:'sys_gm', art:'gen_m', nm:'将军 · 男', cond:'默认拥有'},
   {k:'sys_gf', art:'gen_f', nm:'将军 · 女', cond:'默认拥有'},
@@ -9537,7 +9772,6 @@ function teamElemMul(elem){
     if(h.id==='starknight' && elem==='emotion') m += (L.sknEmotionPct||0)/100;
     if(h.id==='magicalgirl' && elem==='memory') m += (L.mgMemoryPct||0)/100;
     if(h.id==='satan' && elem==='memory') m += (L.satMemBuffPct||0)/100;
-    if(h.id==='fallen' && elem==='memory') m += (L.flMemBuffPct||0)/100;
     if(h.id==='qinglong' && elem==='memory') m += (L.qlMemBuffPct||0)/100;
     if(h.id==='cybergirl' && elem==='memory') m += (L.cyMemBuffPct||0)/100;
     if(h.id==='haiwang' && elem==='emotion') m += (L.hwEmotionPct||0)/100;
@@ -9850,7 +10084,6 @@ const SKILL_RULES = [
   ['sknDmgPct', L=>({exec:'control', pick:'front', root:L.sknRootSec, dmgPct:L.sknDmgPct, barrier:L.sknBarrier})],
   ['mgDmgPct', L=>({exec:'global', pct:L.mgDmgPct, buff:{atk:1+L.mgAtkPct/100, spd:1-L.mgSpdPct/100, dur:L.mgDur}})],
   ['satDmgPct', L=>({exec:'global', pct:L.satDmgPct, vuln:L.satVulnPct, vulnDur:L.satVulnDur, burn:{sec:L.satBurnSec}})],
-  ['flDmgPct', L=>({exec:'nuke', pick:'strong', pct:L.flDmgPct, execute:L.flExecutePct, splash:true})],
   ['qlDmgPct', L=>({exec:'storm', sec:L.qlDur, tick:1, pct:L.qlDmgPct, slow:L.qlSlowPct, rand:true})],
   ['cyDmgPct', L=>({exec:'multi', n:3, pct:L.cyDmgPct, rand:true, vuln:L.cyVulnPct, vulnDur:L.cyVulnDur})],
   ['hwAtkPct', L=>({exec:'buff', atk:1+L.hwAtkPct/100, spd:1, dur:L.hwDur, heal:L.hwHealPct})],
