@@ -2140,7 +2140,7 @@ const ITEMS=[
  {id:'08',key:'scroll',name:'经验卷轴',kind:'材料',desc:'英雄升级用，每升 1 级吃 1 张；主要来自知识点关和推层。'},
  {id:'09',key:'beer', name:'啤酒', kind:'道具', desc:'普通池用：单抽 1 瓶，十连 9 瓶。'},
  {id:'10',key:'wine', name:'红酒', kind:'道具', desc:'限定池用：单抽 1 瓶，十连 9 瓶。'},
- {id:'11',key:'forget',name:'忘情水',kind:'道具',desc:'把一位英雄的主动/被动技能重设回 Lv.1，退回已花碎片的 70%（王城商城 240 点券）。'},
+ {id:'11',key:'forget',name:'遗忘水',kind:'道具',desc:'把一位英雄的五维能力加点全部清零，已投入的点数回到未分配池（技能等级不变，王城商城 240 点券）。'},
  {id:'12',key:'cryE', name:'情感结晶',kind:'材料',emoji:'💗',desc:'情感阵营英雄突破时用。'},
  {id:'13',key:'cryR', name:'理性结晶',kind:'材料',emoji:'🔷',desc:'理性阵营英雄突破时用。'},
  {id:'14',key:'cryM', name:'记忆结晶',kind:'材料',emoji:'🟣',desc:'记忆阵营英雄突破时用。'},
@@ -7130,7 +7130,6 @@ function renderHeroDetail(id){
     <div class="mt8">${nodeRow('p', P, `被动技能 10 级效果（已点 ${P} 级）`)}</div>
     ${P<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="p" ${shardOf(id)<pCost?'disabled':''}>升到 Lv.${P+1} · 碎片 ${pCost}</button>`
       :`<div class="updone">被动技能已满级</div>`}
-    ${(A>1||P>1)?`<button class="btn secondary mt8" style="width:100%" data-forget="${id}" ${matHave('forget')<1?'disabled':''}>💧 用忘情水重设技能（主动/被动都回 Lv.1 · 返还 70% 碎片）${matHave('forget')<1?' · 没有忘情水':''}</button>`:''}
   </div>`;
 
   const cardAttr = `<div class="upcard">
@@ -7147,6 +7146,7 @@ function renderHeroDetail(id){
       </div>`;
     }).join('')}
     <div class="small mt8">可用点数 <b>${free}</b> / 已用 ${used} / 上限 ${ATTR_TOTAL}（历练 Lv.${hl}${hb>=4?' + 突破奖励 1':''}）</div>
+    ${used>0?`<button class="btn secondary mt8" style="width:100%" data-forget="${id}" ${matHave('forget')<1?'disabled':''}>💧 用遗忘水清零五维加点（点数回到未分配池）${matHave('forget')<1?' · 没有遗忘水':''}</button>`:''}
   </div>`;
 
   const cardStory = `<details class="hd-story">
@@ -7220,25 +7220,22 @@ function renderHeroDetail(id){
   on('[data-skill="a"]', ()=>{ if(skillUp(id,'a')) renderHeroDetail(id); });  on('[data-skill="p"]', ()=>{ if(skillUp(id,'p')) renderHeroDetail(id); });
   on(`[data-forget="${id}"]`, ()=>{
     const have = matHave('forget');
-    if(have<1){ toast('没有忘情水：王城商城 240 点券一瓶'); return; }
-    const cur = skillLvOf(id);
-    let back=0;
-    for(let x=1;x<cur.a;x++) back+=skillUpCost('a',x);
-    for(let x=1;x<cur.p;x++) back+=skillUpCost('p',x);
-    back = Math.max(1, Math.round(back*0.7));
-    modal(`<h2>用忘情水重设技能？</h2>
-      <p class="small mt8">${heroMini(h)} <b>${h.name}</b> 的技能会清空重来：</p>
-      <p class="small mt8">主动技能 <b>Lv.${cur.a}</b> → <b>Lv.1</b><br>被动技能 <b>Lv.${cur.p}</b> → <b>Lv.1</b></p>
-      <p class="small mt8">返还碎片 <b>×${back}</b>（已花碎片的 70%），消耗忘情水 1 瓶（现有 ${have} 瓶）。</p>
-      <p class="small mt8" style="color:#b3541e">重设后要重新点技能，退不回来。</p>
-      <div class="row mt16"><button class="btn secondary" onclick="closeModal()">再想想</button><button class="btn" id="doForget">确认重设</button></div>`);
+    if(have<1){ toast('没有遗忘水：王城商城 240 点券一瓶'); return; }
+    const used = attrUsed(h);
+    if(used<=0){ toast('这个英雄还没加过点'); return; }
+    modal(`<h2>用遗忘水清零加点？</h2>
+      <p class="small mt8">${heroMini(h)} <b>${h.name}</b> 的五维加点会全部清空：</p>
+      <p class="small mt8">已投入 <b>${used}</b> 点回到未分配池，技能等级与历练等级不变。</p>
+      <p class="small mt8">消耗遗忘水 1 瓶（现有 ${have} 瓶）。</p>
+      <p class="small mt8" style="color:#b3541e">清零后要重新分配，退不回遗忘水。</p>
+      <div class="row mt16"><button class="btn secondary" onclick="closeModal()">再想想</button><button class="btn" id="doForget">确认清零</button></div>`);
     document.getElementById('doForget').onclick = ()=>{
-      if(matHave('forget')<1){ closeModal(); toast('没有忘情水了'); return; }
-      matAdd('forget',-1); shardAdd(id, back);
-      const m = skillLvMap(); m[id] = {a:1, p:1};
+      if(matHave('forget')<1){ closeModal(); toast('没有遗忘水了'); return; }
+      matAdd('forget',-1);
+      const am = attrMap(); am[id] = {};
       writeSaveData(currentSaveId(),D);
       closeModal();
-      toast(`技能已重设：主动/被动都回到 Lv.1，返还碎片 ×${back}`);
+      toast(`五维加点已清零，${used} 点回到未分配池`);
       renderHeroDetail(id);
     };
   });
