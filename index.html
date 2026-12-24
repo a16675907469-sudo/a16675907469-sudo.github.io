@@ -2223,6 +2223,37 @@ function heroSkillLv(h){ return skillLvOf(h.id).ult; }      // 决战技等级�
 function heroPassiveLv(h){ return skillLvOf(h.id).passive; }    // 被动技等级
 function heroEntryLv(h){ return skillLvOf(h.id).entry; }    // 入场技等级
 function heroLinkLv(h){ return skillLvOf(h.id).link; }      // 连携技等级
+/* ---------- 入场技（开局仅一次）/ 连携技（同属性队友放决战时助战）执行器；具体数值在英雄 entry/link 段，未配置则空跑 ---------- */
+function entryMul(h){ return 1 + (heroEntryLv(h)-1)*0.06; }
+function linkMul(h){ return 1 + (heroLinkLv(h)-1)*0.06; }
+function runEntrySkill(h){
+  if(!B || !h || !h.entry) return;
+  const p = h.entry, m = entryMul(h);
+  if(p.mana)  B.mana  = Math.min(B.manaMax, B.mana + Math.round(p.mana*m));
+  if(p.shield) addShield(Math.round(p.shield*m));
+  if(p.gold)  B.gold  = (B.gold||0) + Math.round(p.gold*m);
+  if(p.hearts) B.hearts = Math.min(B.heartsCap, B.hearts + Math.round(p.hearts*m));
+  if(p.atkPct) B.entryAtkMul = (B.entryAtkMul||1) * (1 + p.atkPct/100);   // 开局全队攻击加成（预留，由 heroAtkOf 读取）
+  if(B.floats) B.floats.push({text:`✨ ${h.name} · 入场技`, x:0.5, y:0.26, life:1.2, color:'#7fb06a'});
+}
+function runLinkSkill(trigger, h){
+  if(!B || !h || !h.link || !trigger) return;
+  const p = h.link, m = linkMul(h);
+  if(p.mana) B.mana = Math.min(B.manaMax, B.mana + Math.round(p.mana*m));
+  if(p.cdCut && B.skillCd){ Object.keys(B.skillCd).forEach(k=>{ B.skillCd[k] = Math.max(0, B.skillCd[k] - p.cdCut*m); }); }
+  if(p.pct){
+    const elem = h.element||'reason', list = aliveList();
+    if(list.length){
+      const ts = pickTargets(list, 1, p.pick||'strong');
+      const atk = heroAtkOf(h);
+      ts.forEach(t=>{
+        hitEnemy(t, atk*(p.pct/100)*m, elem);
+        const MP = monsterPos(t); if(MP) pulse(MP.x, MP.y, '#ffe08a', 0.04);
+      });
+    }
+  }
+  if(B.floats) B.floats.push({text:`🤝 ${h.name} · 连携助战`, x:0.5, y:0.34, life:1.1, color:'#8a5fe8'});
+}
 function skillUp(id, kind){
   const h = HERO_MAP[id]; if(!h) return false;
   const cur = skillLvOf(id)[kind];
@@ -2316,7 +2347,7 @@ function heroAtkOf(h){
   const attrAtk = attrOf(h).atk*0.006;
   const wpn = (typeof weaponOfHero === 'function') ? weaponOfHero(h.id) : null;
   const skinB = (D && D.skins && D.skins[h.id]) ? HERO_SKIN_BUFF : 0;   // 皮肤微量加成
-  return Math.round((h.baseAtk||0)*(1 + 0.06*brk + passiveAtk + attrAtk + (wpn ? (wpn.atk||0) : 0) + skinB) * echoMulFor(h));   // 同属性回响
+  return Math.round((h.baseAtk||0)*(1 + 0.06*brk + passiveAtk + attrAtk + (wpn ? (wpn.atk||0) : 0) + skinB) * echoMulFor(h) * (B && B.entryAtkMul ? B.entryAtkMul : 1));   // 同属性回响 + 入场技开局加成
 }
 function mats(){ D.mats = D.mats || {}; return D.mats; }
 function matHave(k){ const m=mats(); if(k==='coins'||k==='gem') return D.gems; return m[k]||0; }
@@ -9582,6 +9613,7 @@ function startBattle(mapId, hard, endless){
     selectedTower: null, zones: [], towerBuff: null,
   };
   if(B.team && B.team[0] && heroSkillLv(B.team[0])>=10) B.mana += 15;   // 主动 Lv10：开局多 15 能量
+  (B.team||[]).forEach(x=>runEntrySkill(x));   // 入场技：战斗开始各触发一次
   try{ const _e = echoBest(); if(_e.pct) setTimeout(()=>toast(`⚡ 同属性回响：${ECHO_CN[_e.elem]} ×${_e.n}，${ECHO_CN[_e.elem]}英雄攻击 +${_e.pct}%`), 1400); }catch(e){}
   // 地图机制
   const _mod = (typeof MAP_MODS!=='undefined' && MAP_MODS[bmap.id]) || null;
@@ -10034,6 +10066,8 @@ function castSkill(id){
     try { runSkill(h, L, SK*((L.ssDoublePct||50)/100), plan); } finally { B.skillPower = _save2; }
     B.floats.push({text:'🎤 二重唱 · 追加一次', x:0.5, y:0.33, life:1.3, color:'#8a5fe8'});
   }
+  // 连携技：同属性队友释放决战技时助战一次
+  (B.team||[]).forEach(x=>{ if(x.id!==h.id && x.element===h.element) runLinkSkill(h, x); });
   if(c6){ B.mana = Math.min(B.manaMax, B.mana + 12); }   // 六命返还能量
   B.floats.push({text:`${h.skillName}${tag?' · '+tag:''}${c6?' · 终焉 ×1.6':''}`, x:0.5, y:0.30, life:1.5, color:'#8a5fe8', big:true});
   renderSkillBtns();
