@@ -7811,10 +7811,13 @@ PAGES.treasure = function(){
 /* ---------- 页面：攻略指南 ---------- */
 /* ---------- 页面：攻略排行（英雄强度榜 / 主流强队榜） ---------- */
 function heroDescTxt(h){ return (h.desc && h.desc[2]) || ''; }
+/* 强度锚点档位加成：顶点 T0 李白/高斯/妄；次顶级 折枝/鲁班/卢米埃尔；比肩 SSR 圣龙君/苍龙君/白鹤/衡玑/达古琉璐；帕拉莎 UR 内偏弱。常驻老英雄基础档下调，自然落 T1~2。 */
+const NEW_TIER_SSR = new Set(['longjun','canglong','baihe','hengji','dagululu']);
+const POWER_TIER_BONUS = { wan:10, luban:24, lumiere:20, baihe:23, hengji:29, dagululu:22, palasha:-6 };
 function heroPowerScore(h){
   var d = heroDescTxt(h), L = (h.levels && h.levels[2]) || {};
   var s = (h.baseAtk || 80) * 0.30;
-  s += ({3:8, 4:16, 5:26})[h.star] || 10;
+  s += h.star===5 ? ((h.limited || NEW_TIER_SSR.has(h.id)) ? 26 : 12) : (({3:8,4:16})[h.star] || 10);
   if(h.limited) s += 6;
   if(/全场|全体|所有敌人/.test(d)) s += 18;
   else if(/范围|周围|多名|3 名|随机 3|区域内|大范围/.test(d)) s += 10;
@@ -7829,6 +7832,7 @@ function heroPowerScore(h){
   m.forEach(function(x){ var v = parseInt(x, 10); if(v > mx) mx = v; });
   s += Math.min(28, mx * 0.07);
   s += Math.max(0, 45 - (L.cd || 25)) * 0.6;
+  s += POWER_TIER_BONUS[h.id] || 0;
   return Math.round(s * 10) / 10;
 }
 function heroRarityTxt(h){
