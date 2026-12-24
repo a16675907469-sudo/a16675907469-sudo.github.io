@@ -3879,15 +3879,24 @@ function isTeacherName(n){ return String(n||'') === TEACHER_NAME; }
 function ensureTeacherAccount(){
   try{
     const list = saveList();
-    let t = list.find(function(x){ return x.name===TEACHER_NAME; });
     const TEA_PWD = accHash('3205862');
+    let t = list.find(function(x){ return x.id==='teacher'; });
+    if(!t){
+      // 兼容历史上用别的 id / 别名存下的教师记录：按名字找回并归正
+      const legacy = list.find(function(x){ return isTeacherName(x.name); });
+      if(legacy){ legacy.id='teacher'; t=legacy; }
+    }
     if(!t){
       t = { id:'teacher', name:TEACHER_NAME, pwd:TEA_PWD, created:Date.now() };
-      list.push(t); Storage.set('saves', list);
-      writeSaveData('teacher', sanitizeSave(freshSaveData(TEACHER_NAME)));
-    }else if(!t.pwd){
-      t.pwd = TEA_PWD; Storage.set('saves', list);
+      list.push(t);
+    }else{
+      // 清掉其余同名的重复教师记录
+      for(let i=list.length-1;i>=0;i--){ if(list[i]!==t && isTeacherName(list[i].name)) list.splice(i,1); }
+      if(t.name!==TEACHER_NAME) t.name=TEACHER_NAME;
+      if(!t.pwd) t.pwd=TEA_PWD;
     }
+    Storage.set('saves', list);
+    writeSaveData('teacher', sanitizeSave(freshSaveData(TEACHER_NAME)));
     return t;
   }catch(e){ return null; }
 }
@@ -3934,7 +3943,11 @@ function accBoot(id){
 }
 /* 登录：有密码就验，没密码先让他设一个 */
 function gateEnter(id){
-  const m = accMetaOf(id);
+  let m = accMetaOf(id);
+  if(!m && id==='teacher'){
+    const t = ensureTeacherAccount();
+    m = accMetaOf('teacher') || t;
+  }
   if(!m){ toast('找不到这个账号'); return; }
   if(!m.pwd){ openSetPwd(id); return; }
   modal(`<h2>🔐 输入密码</h2>
