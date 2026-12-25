@@ -2151,7 +2151,7 @@ const ITEMS=[
 ];
 const ITEM_BY_KEY=Object.fromEntries(ITEMS.map(i=>[i.key,i]));
 const WALL_MAX=10, BREAK_MAX=5;
-const SKILL_LV_MAX=10;                 // 技能养成：主动 / 被动各 Lv1~10
+const SKILL_LV_MAX=10;                 // 技能养成：入场/被动/决战/连携各 Lv1~10
 const HERO_LV_MAX=100;                 // 历练等级上限
 const LV_BREAK_AT=[20,40,60,80];       // 每 20 级一次突破
 const ATTR_MAX=30, ATTR_TOTAL=100;     // 单维上限 30 点，总计 100 点
@@ -2180,18 +2180,18 @@ const SKILL_NODES={
     {lv:10,text:'英雄攻击再 +4%，被动技能整体更强'},
   ],
   entry:[
-    {lv:2, text:'入场技效果强化（后续版本实装）'},
-    {lv:4, evolve:true, text:'入场技效果强化（后续版本实装）'},
-    {lv:6, text:'入场技效果强化（后续版本实装）'},
-    {lv:8, evolve:true, text:'入场技效果强化（后续版本实装）'},
-    {lv:10,text:'入场技效果强化（后续版本实装）'},
+    {lv:2, text:'入场技效果 +6%（开局攻击与能量增益同步提升）'},
+    {lv:4, evolve:true, text:'质变：开局全队攻击增益额外强化'},
+    {lv:6, text:'开局能量回复进一步提升'},
+    {lv:8, evolve:true, text:'质变：入场技效果再上一档'},
+    {lv:10,text:'入场技效果圆满，开局增益达到满额'},
   ],
   link:[
-    {lv:2, text:'连携技效果强化（后续版本实装）'},
-    {lv:4, evolve:true, text:'连携技效果强化（后续版本实装）'},
-    {lv:6, text:'连携技效果强化（后续版本实装）'},
-    {lv:8, evolve:true, text:'连携技效果强化（后续版本实装）'},
-    {lv:10,text:'连携技效果强化（后续版本实装）'},
+    {lv:2, text:'连携技效果 +6%（助战伤害同步提升）'},
+    {lv:4, evolve:true, text:'质变：助战伤害额外提升'},
+    {lv:6, text:'助战回蓝进一步提升'},
+    {lv:8, evolve:true, text:'质变：连携技效果再上一档'},
+    {lv:10,text:'连携技效果圆满，助战伤害达到满额'},
   ],
 };
 const CRY_KEY={emotion:'cryE', reason:'cryR', memory:'cryM'};
@@ -2224,7 +2224,7 @@ function heroPassiveLv(h){ return skillLvOf(h.id).passive; }    // 被动技等�
 function heroEntryLv(h){ return skillLvOf(h.id).entry; }    // 入场技等级
 function heroLinkLv(h){ return skillLvOf(h.id).link; }      // 连携技等级
 /* ---------- 入场技（开局仅一次）/ 连携技（同属性队友放决战时助战）执行器；具体数值在英雄 entry/link 段，未配置则空跑 ---------- */
-/* UR 入场/连携基础默认值（其余英雄留待后续版本逐英雄实装） */
+/* UR 专属入场/连携默认值；其余英雄按稀有度档位补全 */
 const ENTRY_DEFAULTS = {
   libai:{atkPct:8, mana:10}, archimedes:{shield:2, mana:10}, wan:{gold:120, mana:10},
   zhezhi:{atkPct:6, mana:8}, luban:{shield:2, gold:80}, lumiere:{mana:12}, palasha:{shield:1, hearts:1}
@@ -2233,11 +2233,32 @@ const LINK_DEFAULTS = {
   libai:{pct:120, mana:6}, archimedes:{pct:110}, wan:{pct:100, mana:6},
   zhezhi:{pct:90}, luban:{cdCut:2, pct:80}, lumiere:{pct:90, mana:6}, palasha:{mana:8}
 };
+function rarityTier(h){ return h.limited?'UR':(h.star===5?'SSR':h.star===4?'SR':'R'); }
+/* 入场技（开局一次）档位：全队攻击 + 开局能量；数值随入场技等级每级 +6% */
+const ENTRY_TIER = {
+  UR:{atkPct:8, mana:10}, SSR:{atkPct:5, mana:8}, SR:{atkPct:3, mana:6}, R:{atkPct:2, mana:4}
+};
+/* 连携技（同属性队友放决战时助战）档位：助战伤害 + 回蓝；数值随连携技等级每级 +6% */
+const LINK_TIER = {
+  UR:{pct:110, mana:6}, SSR:{pct:90, mana:4}, SR:{pct:75, mana:3}, R:{pct:60}
+};
+function entryDefaultFor(h){ return ENTRY_TIER[rarityTier(h)]; }
+function linkDefaultFor(h){ return LINK_TIER[rarityTier(h)]; }
+function entryDescOf(h){
+  const t = ENTRY_TIER[rarityTier(h)];
+  return `战斗开始立即生效：全队攻击 +${t.atkPct}%，开局能量 +${t.mana}（随入场技等级成长）`;
+}
+function linkDescOf(h){
+  const t = LINK_TIER[rarityTier(h)];
+  let s = `同属性队友释放决战技时助战：以 ${t.pct}% 攻击力打击最强敌人`;
+  if(t.mana) s += `，并回复 ${t.mana} 点能量`;
+  return s + '（随连携技等级成长）';
+}
 function entryMul(h){ return 1 + (heroEntryLv(h)-1)*0.06; }
 function linkMul(h){ return 1 + (heroLinkLv(h)-1)*0.06; }
 function runEntrySkill(h){
   if(!B || !h) return;
-  const p = h.entry || ENTRY_DEFAULTS[h.id]; if(!p) return;
+  const p = h.entry || ENTRY_DEFAULTS[h.id] || entryDefaultFor(h); if(!p) return;
   const m = entryMul(h);
   if(p.mana)  B.mana  = Math.min(B.manaMax, B.mana + Math.round(p.mana*m));
   if(p.shield) addShield(Math.round(p.shield*m));
@@ -2248,7 +2269,7 @@ function runEntrySkill(h){
 }
 function runLinkSkill(trigger, h){
   if(!B || !h || !trigger) return;
-  const p = h.link || LINK_DEFAULTS[h.id]; if(!p) return;
+  const p = h.link || LINK_DEFAULTS[h.id] || linkDefaultFor(h); if(!p) return;
   const m = linkMul(h);
   if(p.mana) B.mana = Math.min(B.manaMax, B.mana + Math.round(p.mana*m));
   if(p.cdCut && B.skillCd){ Object.keys(B.skillCd).forEach(k=>{ B.skillCd[k] = Math.max(0, B.skillCd[k] - p.cdCut*m); }); }
@@ -7199,7 +7220,7 @@ function renderHeroDetail(id){
   const cardEntry = `<div class="upcard">
     <div class="uptitle">入场技 <span class="upstage">Lv.${E}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">战斗开始时立即释放，整场仅一次</div>
-    <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${h.entryDesc||'该英雄的入场技效果将在后续版本实装'}</div>
+    <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${entryDescOf(h)}</div>
     <div class="mt8">${nodeRow('entry', E, `入场技 10 级效果（已点 ${E} 级）`)}</div>
     ${E<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="entry" ${shardOf(id)<eCost?'disabled':''}>升到 Lv.${E+1} · 碎片 ${eCost}</button>`
       :`<div class="updone">入场技已满级</div>`}
@@ -7208,7 +7229,7 @@ function renderHeroDetail(id){
   const cardLink = `<div class="upcard">
     <div class="uptitle">连携技 <span class="upstage">Lv.${L}/${SKILL_LV_MAX}</span></div>
     <div class="upsub">同属性队友释放决战技时，协助出战</div>
-    <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${h.linkDesc||'该英雄的连携技效果将在后续版本实装'}</div>
+    <div class="card mt8 small" style="border-left:3px solid var(--accent)">实战效果：${linkDescOf(h)}</div>
     <div class="mt8">${nodeRow('link', L, `连携技 10 级效果（已点 ${L} 级）`)}</div>
     ${L<SKILL_LV_MAX?`<button class="btn mt8" style="width:100%" data-skill="link" ${shardOf(id)<lCost?'disabled':''}>升到 Lv.${L+1} · 碎片 ${lCost}</button>`
       :`<div class="updone">连携技已满级</div>`}
@@ -7817,7 +7838,7 @@ const POWER_TIER_BONUS = { wan:10, luban:24, lumiere:20, baihe:23, hengji:29, da
 function heroPowerScore(h){
   var d = heroDescTxt(h), L = (h.levels && h.levels[2]) || {};
   var s = (h.baseAtk || 80) * 0.30;
-  s += h.star===5 ? ((h.limited || NEW_TIER_SSR.has(h.id)) ? 26 : 12) : (({3:8,4:16})[h.star] || 10);
+  s += h.limited ? 26 : (h.star===5 ? (NEW_TIER_SSR.has(h.id) ? 24 : 18) : (({3:8,4:16})[h.star] || 10));
   if(h.limited) s += 6;
   if(/全场|全体|所有敌人/.test(d)) s += 18;
   else if(/范围|周围|多名|3 名|随机 3|区域内|大范围/.test(d)) s += 10;
