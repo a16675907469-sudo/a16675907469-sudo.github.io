@@ -2918,6 +2918,10 @@ function sanitizeSave(raw){
   ['gems','jade','level','exp','wallLv','highestLayer','weaponSeq','created','endlessLv','endlessBest'].forEach(k=>{ if(typeof d[k]!=='number') d[k]=def[k]||0; });
   if(typeof d.coins!=='number') d.coins = 0;
   fixHeroIds(d);
+  /* 瑞宝为全员免费兜底英雄：任何旧存档（含备份/导入存档）缺少时自动补发，不覆盖已有进度 */
+  if(HERO_MAP['ruibao'] && Array.isArray(d.heroes) && !d.heroes.includes('ruibao')){
+    d.heroes.push('ruibao');
+  }
   d.saveVersion = SAVE_VERSION;
   return d;
 }
