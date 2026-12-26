@@ -2897,6 +2897,7 @@ function freshSaveData(name){
     endlessLv: 51, endlessBest: 0,             // 边境之外（无尽层）：当前挑战层 / 历史最深层
     codexKill: {}, codexMap: {}, codexFarm: {}, seals: {},   // 收藏：击败过的敌人 / 通关过的区域 / 收获过的作物动物 / 已解锁纪念章
     killStat: {normal:0, elite:0, boss:0},
+    flags: {ruibaoPending:false},
   };
 }
 /* ---------- 存档版本与兜底合并（读档时补齐缺失字段，不清空旧档） ---------- */
@@ -2906,7 +2907,7 @@ function sanitizeSave(raw){
   const d = raw && typeof raw === 'object' ? Object.assign({}, def, raw) : Object.assign({}, def);
   // 数组/对象字段类型校验，缺失或类型错就补默认值
   const arr = ['heroes','team','treasures','recruitRecords','invitedHistory','wrongBook','mail','teams','qRecent','weapons'];
-  const obj = ['shards','skillLv','heroLv','heroLvExp','heroLvBreak','attrPts','pity','pityUp','mats','pet','cloud','home','mine','workshop','question','heroUse','equip','heroLevels','breaks','codexKill','codexMap','codexFarm','seals','killStat','skins','checkin'];
+  const obj = ['shards','skillLv','heroLv','heroLvExp','heroLvBreak','attrPts','pity','pityUp','mats','pet','cloud','home','mine','workshop','question','heroUse','equip','heroLevels','breaks','codexKill','codexMap','codexFarm','seals','killStat','skins','checkin','flags'];
   // 旧档里 skins 曾按数组存过，这里转成对象（{英雄id:true} 表示穿着这套皮肤）
   if(Array.isArray(d.skins)){ const _so={}; d.skins.forEach(function(k){ if(typeof k==='string') _so[k]=true; }); d.skins=_so; }
   arr.forEach(k=>{ if(!Array.isArray(d[k])) d[k] = Array.isArray(def[k])? def[k].slice() : []; });
@@ -2918,9 +2919,10 @@ function sanitizeSave(raw){
   ['gems','jade','level','exp','wallLv','highestLayer','weaponSeq','created','endlessLv','endlessBest'].forEach(k=>{ if(typeof d[k]!=='number') d[k]=def[k]||0; });
   if(typeof d.coins!=='number') d.coins = 0;
   fixHeroIds(d);
-  /* 瑞宝为全员免费兜底英雄：任何旧存档（含备份/导入存档）缺少时自动补发，不覆盖已有进度 */
-  if(HERO_MAP['ruibao'] && Array.isArray(d.heroes) && !d.heroes.includes('ruibao')){
-    d.heroes.push('ruibao');
+  /* 瑞宝为全员免费兜底英雄：旧存档缺少时先标记待领，登录后弹窗由玩家确认入编，不覆盖已有进度 */
+  if(HERO_MAP['ruibao'] && Array.isArray(d.heroes) && !d.heroes.includes('ruibao') && !d.heroes.includes('ruibao')){
+    if(!d.flags || typeof d.flags!=='object') d.flags={};
+    d.flags.ruibaoPending = true;
   }
   d.saveVersion = SAVE_VERSION;
   return d;
@@ -4020,6 +4022,35 @@ function migratePwdMeta(){
   });
   if(ch) Storage.set('saves', list);
 }
+/* 瑞宝兜底领取：登录后检测到待领则弹窗，确认后入编；已领/已拥有不再弹 */
+function claimRuibaoPopup(){
+  if(!D || !HERO_MAP['ruibao']) return;
+  const has = Array.isArray(D.heroes) && D.heroes.includes('ruibao');
+  const pending = !has && D.flags && D.flags.ruibaoPending;
+  if(!pending) return;
+  const h = HERO_MAP['ruibao'];
+  const art = heroArtSrc(h) || '';
+  modal(`
+    <div style="text-align:center;padding:6px 2px">
+      <div style="font-size:15px;font-weight:800;margin-bottom:4px">🎁 免费英雄 · 瑞宝</div>
+      <div style="font-size:12.5px;color:#8b8069;margin-bottom:12px">签到活动已结束，特为所有玩家补发黑猫看板娘</div>
+      <img src="${art}" alt="${h.name}" style="width:150px;height:150px;object-fit:cover;border-radius:14px;margin:0 auto 12px;display:block;background:#2b2418">
+      <div style="font-size:14px;font-weight:700">${h.emoji||''} ${h.name}</div>
+      <div style="font-size:12px;color:#8b8069;margin:4px 0 14px">${h.skillName||''}</div>
+      <button class="btn orange" style="width:100%" id="rbClaimBtn">收下瑞宝</button>
+    </div>`);
+  const btn=document.getElementById('rbClaimBtn');
+  if(btn) btn.onclick=()=>{
+    if(!Array.isArray(D.heroes)) D.heroes=[];
+    if(!D.heroes.includes('ruibao')) D.heroes.push('ruibao');
+    if(!D.flags || typeof D.flags!=='object') D.flags={};
+    D.flags.ruibaoPending=false;
+    D.flags.ruibaoGranted=true;
+    writeSaveData(currentSaveId(), D);
+    closeModal();
+    toast('已入编：瑞宝 🐈‍⬛');
+  };
+}
 function accBoot(id){
   const m = accMetaOf(id) || {};
   Storage.set('currentSave', id);
@@ -4031,6 +4062,7 @@ function accBoot(id){
   writeSaveData(id, D);
   closeModal();
   buildShell(); go('home');
+  setTimeout(claimRuibaoPopup, 900);
   setTimeout(openCheckinAuto, 1200);
 }
 /* 登录：有密码就验，没密码先让他设一个 */
@@ -5184,6 +5216,7 @@ function cloudRestore(){
       D.name = D.name || keepName;
       writeSaveData(id, D);
       closeModal(); renderRes(); buildShell(); go('home');
+      setTimeout(claimRuibaoPopup, 900);
       toast('☁️ 已同步云端存档');
     };
   })();
@@ -5212,6 +5245,7 @@ async function cloudBootPrompt(){
     D = migrateSave(sanitizeSave(remote));
     D.cloud=Object.assign({},keepCloud); D.name=D.name||keepName;
     writeSaveData(id,D); closeModal(); renderRes(); buildShell(); go('home');
+    setTimeout(claimRuibaoPopup, 900);
     toast('☁️ 已同步云端存档');
   };
 }
